@@ -1,0 +1,266 @@
+:root {
+  --paper: #f5f6f8;
+  --card: #ffffff;
+  --ink: #17191e;
+  --muted: #6b707b;
+  --line: #e2e4e9;
+  --accent: #3b5bdb;
+  color-scheme: light dark;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #16181c;
+    --card: #1f2227;
+    --ink: #e9ebef;
+    --muted: #9298a3;
+    --line: #2f333a;
+    --accent: #7b93ff;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 380px;
+  max-height: 600px;
+}
+
+main {
+  padding: 0 12px 14px;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -12px 10px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.host {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.took {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rescan {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.rescan:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.rescan:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.loading,
+.error,
+.empty {
+  margin: 16px 4px;
+  color: var(--muted);
+}
+
+.error {
+  color: #d9480f;
+}
+
+/* Framework stack: one band per layer, top layer is the most specific framework */
+.stack {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+}
+
+.layer {
+  position: relative;
+  padding: 9px 12px 9px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.layer:first-child {
+  border-top: 0;
+}
+
+.layer::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--brand);
+}
+
+.layer-primary {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  background: color-mix(in srgb, var(--brand) 9%, var(--card));
+}
+
+.layer-role {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.layer-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.layer-name {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.layer-primary .layer-name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.layer-version,
+.library-version {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.layer-primary .layer-version {
+  font-size: 15px;
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.mode {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--brand, var(--accent)) 14%, transparent);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.mode-small {
+  --brand: var(--muted);
+  font-size: 11px;
+}
+
+.tag {
+  padding: 0 6px;
+  border: 1px dashed var(--muted);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rendering {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 4px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.dot-server {
+  background: #2f9e44;
+}
+
+.dot-client {
+  background: #f59f00;
+}
+
+.group {
+  margin-top: 14px;
+}
+
+.group h2 {
+  margin: 0 4px 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.library {
+  padding: 7px 10px;
+  border-top: 1px solid var(--line);
+}
+
+.library:first-child {
+  border-top: 0;
+}
+
+.library-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.library-name {
+  font-weight: 600;
+}
