@@ -3,6 +3,13 @@ import { win } from "../page";
 
 const MOTION_PROPS = ["whileHover", "whileInView", "whileTap", "layoutId"];
 
+const NUMBER_FLOW_ELEMENTS = [
+  ["number-flow-react", "React"],
+  ["number-flow-vue", "Vue"],
+  ["number-flow-svelte", "Svelte"],
+  ["number-flow", "Web Component"],
+] as const;
+
 export const animationDefinitions: Definition[] = [
   {
     id: "motion",
@@ -65,5 +72,13 @@ export const animationDefinitions: Definition[] = [
     name: "AOS",
     category: "animation",
     signals: [{ global: "AOS" }, { selector: "[data-aos]" }],
+  },
+  {
+    id: "number-flow",
+    name: "NumberFlow",
+    category: "animation",
+    modes: () =>
+      NUMBER_FLOW_ELEMENTS.filter(([tag]) => customElements.get(tag)).map(([, mode]) => mode),
+    signals: [{ when: () => NUMBER_FLOW_ELEMENTS.some(([tag]) => customElements.get(tag)) }],
   },
 ];

@@ -34,6 +34,7 @@ import heap from "@thesvg/icons/heap";
 import highcharts from "@thesvg/icons/highcharts";
 import hotjar from "@thesvg/icons/hotjar";
 import htmx from "@thesvg/icons/htmx";
+import hubspot from "@thesvg/icons/hubspot";
 import inertia from "@thesvg/icons/inertia";
 import ionic from "@thesvg/icons/ionic";
 import jquery from "@thesvg/icons/jquery";
@@ -48,6 +49,7 @@ import maplibre from "@thesvg/icons/maplibre";
 import marko from "@thesvg/icons/marko";
 import matomo from "@thesvg/icons/matomo";
 import meta from "@thesvg/icons/meta";
+import microsoftBing from "@thesvg/icons/microsoft-bing";
 import mixpanel from "@thesvg/icons/mixpanel";
 import mobx from "@thesvg/icons/mobx";
 import motion from "@thesvg/icons/motion";
@@ -69,7 +71,9 @@ import radixUi from "@thesvg/icons/radix-ui";
 import react from "@thesvg/icons/react";
 import reactAria from "@thesvg/icons/react-aria";
 import reactRouter from "@thesvg/icons/react-router";
+import reddit from "@thesvg/icons/reddit";
 import redux from "@thesvg/icons/redux";
+import rekaUi from "@thesvg/icons/reka-ui";
 import relay from "@thesvg/icons/relay";
 import remix from "@thesvg/icons/remix";
 import rspack from "@thesvg/icons/rspack";
@@ -79,6 +83,7 @@ import shopify from "@thesvg/icons/shopify";
 import simpleAnalytics from "@thesvg/icons/simple-analytics";
 import solid from "@thesvg/icons/solid";
 import squarespace from "@thesvg/icons/squarespace";
+import statsig from "@thesvg/icons/statsig";
 import stimulus from "@thesvg/icons/stimulus";
 import styledComponents from "@thesvg/icons/styled-components";
 import svelte from "@thesvg/icons/svelte";
@@ -102,6 +107,7 @@ import webflow from "@thesvg/icons/webflow";
 import webpack from "@thesvg/icons/webpack";
 import wix from "@thesvg/icons/wix";
 import wordpress from "@thesvg/icons/wordpress";
+import x from "@thesvg/icons/x";
 import yandex from "@thesvg/icons/yandex";
 
 const ICONS: Record<string, IconModule> = {
@@ -114,17 +120,21 @@ const ICONS: Record<string, IconModule> = {
   "google-tag-manager": googleTagManager,
   heap,
   hotjar,
+  hubspot,
   "linkedin-insight": linkedin,
   matomo,
   "meta-pixel": meta,
+  "microsoft-uet": microsoftBing,
   mixpanel,
   plausible: plausibleAnalytics,
   posthog,
+  "reddit-pixel": reddit,
   "simple-analytics": simpleAnalytics,
   "tiktok-pixel": tiktok,
   umami,
   "vercel-analytics": vercel,
   "vercel-speed-insights": vercel,
+  "x-pixel": x,
   "yandex-metrica": yandex,
   amp,
   antd: antDesign,
@@ -144,9 +154,11 @@ const ICONS: Record<string, IconModule> = {
   nextra,
   "phoenix-liveview": phoenixFramework,
   pixi: pixijs,
+  "reka-ui": rekaUi,
   sentry,
   squarespace,
   starlight: astro,
+  statsig,
   swiper,
   vike,
   webflow,
@@ -239,6 +251,8 @@ const INVERT_ON_DARK = new Set([
   "amplitude",
   "clarity",
   "yandex-metrica",
+  "x-pixel",
+  "microsoft-uet",
 ]);
 
 /** Wordmark logos that are unreadable at 14px; they use the square mono mark filled with the brand color */

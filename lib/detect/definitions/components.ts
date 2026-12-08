@@ -15,6 +15,12 @@ export const componentDefinitions: Definition[] = [
     signals: [{ idPrefix: "base-ui-" }, { attribute: /^data-base-ui-/ }],
   },
   {
+    id: "reka-ui",
+    name: "Reka UI",
+    category: "components",
+    signals: [{ attribute: /^data-reka-/ }],
+  },
+  {
     id: "headlessui",
     name: "Headless UI",
     category: "components",

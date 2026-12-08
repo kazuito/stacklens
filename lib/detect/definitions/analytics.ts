@@ -189,4 +189,37 @@ export const analyticsDefinitions: Definition[] = [
     category: "analytics",
     signals: [{ global: "TiktokAnalyticsObject" }, { script: /analytics\.tiktok\.com\// }],
   },
+  {
+    id: "x-pixel",
+    name: "X Pixel",
+    category: "analytics",
+    signals: [{ global: "twq.exe" }, { script: /static\.ads-twitter\.com\/uwt\.js/ }],
+  },
+  {
+    id: "reddit-pixel",
+    name: "Reddit Pixel",
+    category: "analytics",
+    signals: [{ global: "rdt.sendEvent" }, { script: /redditstatic\.com\/ads\/pixel\.js/ }],
+  },
+  {
+    id: "microsoft-uet",
+    name: "Microsoft UET",
+    category: "analytics",
+    signals: [{ global: "UET" }, { script: /bat\.bing\.com\/bat\.js/ }],
+  },
+  {
+    id: "hubspot",
+    name: "HubSpot",
+    category: "analytics",
+    signals: [
+      { when: () => Array.isArray(win._hsq) },
+      { script: /\/\/js(?:-\w+)?\.hs-(?:scripts|analytics)\.(?:com|net)\// },
+    ],
+  },
+  {
+    id: "rudderstack",
+    name: "RudderStack",
+    category: "analytics",
+    signals: [{ global: "rudderanalytics.track" }, { script: /cdn\.rudderlabs\.com\// }],
+  },
 ];
