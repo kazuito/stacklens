@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Stack Lens</title>
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d4d4d8"/>
+    </linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a1a1aa"/>
+      <stop offset="1" stop-color="#52525b"/>
+    </linearGradient>
+    <linearGradient id="right" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f3f46"/>
+      <stop offset="1" stop-color="#09090b"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 9L111.63 36.5V91.5L64 119L16.37 91.5V36.5Z" fill="#000" stroke="#000" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M64 64L16.37 36.5L64 9L111.63 36.5Z" fill="url(#top)"/>
+  <path d="M64 64V119L16.37 91.5V36.5Z" fill="url(#left)"/>
+  <path d="M64 64L111.63 36.5V91.5L64 119Z" fill="url(#right)"/>
+  <path d="M16.37 36.5L64 64L111.63 36.5M64 64V119" fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="1.5"/>
+  <path d="M64 9L111.63 36.5V91.5L64 119L16.37 91.5V36.5Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+</svg>
