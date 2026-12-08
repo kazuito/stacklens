@@ -57,6 +57,6 @@
   }
 
   body {
-    @apply max-h-150 w-90 bg-bg font-sans text-body/normal text-fg antialiased;
+    @apply min-h-72 max-h-150 w-90 bg-bg font-sans text-body/normal text-fg antialiased;
   }
 }
