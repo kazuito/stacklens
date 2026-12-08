@@ -1,7 +1,6 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: React fibers are internal, untyped structures
 
-import type { Collector } from "./collector";
-import { type PageSnapshot, readProp, win } from "./page";
+import type { PageSnapshot } from "./page";
 
 const FIBER_LIMIT = 40_000;
 const CONTEXT_PROVIDER_TAG = 10;
@@ -87,40 +86,4 @@ export function walkReact(snapshot: PageSnapshot): ReactTree | null {
     if (fiber.child) stack.push(fiber.child);
   }
   return tree;
-}
-
-function rendererVersions(): string[] {
-  const renderers: Map<number, any> | undefined = win.__REACT_DEVTOOLS_GLOBAL_HOOK__?.renderers;
-  if (!renderers?.values) return [];
-  return [...renderers.values()]
-    .map((renderer) => renderer?.version)
-    .filter((version): version is string => typeof version === "string");
-}
-
-function rootGeneration(root: any): { label: string; version?: string } | null {
-  const fiberRoot = root?.stateNode;
-  if (!fiberRoot) return null;
-  if (fiberRoot.tag === 0) return { label: "Legacy root (ReactDOM.render)" };
-  if ("onUncaughtError" in fiberRoot) return { label: "createRoot / hydrateRoot", version: "19+" };
-  if ("onRecoverableError" in fiberRoot)
-    return { label: "createRoot / hydrateRoot", version: "18" };
-  return { label: "Concurrent root" };
-}
-
-export function detectReact(collector: Collector, snapshot: PageSnapshot, tree: ReactTree | null) {
-  const hasFiber = [...snapshot.expandos.keys()].some((key) => key.startsWith("__reactFiber$"));
-  const exactVersion = rendererVersions()[0] ?? readProp(win, "React.version");
-
-  if (!hasFiber && !tree && !exactVersion) {
-    if (document.querySelector("[data-reactroot]")) {
-      collector.framework("react", "React", "runtime", { version: "≤17", confidence: "likely" });
-    }
-    return;
-  }
-
-  const generation = tree ? rootGeneration(tree.roots[0]) : null;
-  collector.framework("react", "React", "runtime", {
-    version: exactVersion ?? generation?.version,
-    modes: [generation?.label, tree && tree.roots.length > 1 ? `${tree.roots.length} roots` : null],
-  });
 }

@@ -54,11 +54,6 @@ export function meta(name: string): string | null {
   return document.querySelector(`meta[name="${name}"]`)?.getAttribute("content") ?? null;
 }
 
-export function hasClassMatching(snapshot: PageSnapshot, pattern: RegExp): string | null {
-  for (const token of snapshot.classTokens) if (pattern.test(token)) return token;
-  return null;
-}
-
 export function hasAttributeMatching(snapshot: PageSnapshot, pattern: RegExp): string | null {
   for (const name of snapshot.attributeNames) if (pattern.test(name)) return name;
   return null;

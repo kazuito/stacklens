@@ -24,24 +24,55 @@ Run `pnpm compile`, `pnpm lint` and `pnpm build` before finishing a change.
 
 ## Layout
 
-- `lib/detect/index.ts`: entry; fetches the initial HTML and stylesheets, takes a DOM snapshot, runs the detectors.
-- `lib/detect/collector.ts`: `Collector` merges findings by id. Calling without `confidence` means `"certain"`; pass `"likely"` for heuristics.
+- `lib/detect/index.ts`: entry; fetches the initial HTML and stylesheets, takes a DOM snapshot, walks React, runs all definitions, then reports the `<meta name="generator">` as a fallback library.
+- `lib/detect/definition.ts`: the declarative `Definition` / `Signal` / `VersionSource` types, `DetectContext` and `derive()`.
+- `lib/detect/engine.ts`: evaluates definitions in order and feeds matches into the `Collector`. Each definition runs in its own try/catch.
+- `lib/detect/definitions/`: one file per area (`react`, `vue`, `frameworks`, `styling`, `components`, `animation`, `state`, `build`); `index.ts` fixes the evaluation order.
+- `lib/detect/collector.ts`: `Collector` merges findings by id.
 - `lib/detect/page.ts`: DOM snapshot (capped at 6000 elements) and helpers (`readProp`, `cssVar`, `meta`, ...).
-- `lib/detect/react.ts`: React fiber walk (roots, context provider values, component names, prop names) and React detection.
-- `lib/detect/react-frameworks.ts`: Next.js, React Router (Framework / Data / Declarative mode, route counts), Remix, TanStack Router/Start, Gatsby.
-- `lib/detect/other-frameworks.ts`: Vue/Nuxt, Svelte/SvelteKit, Astro, Angular, Solid, Preact, Qwik, Ember, Lit, Alpine, htmx, jQuery, Hotwire, Inertia, VitePress, Docusaurus.
-- `lib/detect/libraries.ts`: styling (Tailwind v3/v4 and others), UI components (Radix, Base UI, ...), animation (Motion, GSAP, ...), state, build tools.
+- `lib/detect/react.ts`: React fiber walk (roots, context provider values, component names, prop names).
 - `lib/detect/styles.ts`: reads the CSSOM and stylesheet text (Tailwind header comment, v4 `@property` / `@layer`).
 - `lib/detect/rendering.ts`: re-fetches `location.href` to judge server- vs client-rendered from the initial HTML text length; also passes response headers along.
 - `lib/logos.ts`: maps finding ids to logos from `@thesvg/icons` (bundled, light/dark variants). Add an entry when you add a detector whose logo exists on thesvg.org; others fall back to a monogram.
+
+## Adding a detector
+
+Add an object to the matching file in `lib/detect/definitions/` (and a logo entry in `lib/logos.ts`). Frameworks take a `role`, libraries a `category`.
+
+```ts
+{
+  id: "htmx",
+  name: "htmx",
+  role: "runtime",
+  version: [{ global: "htmx.version" }],
+},
+{
+  id: "radix",
+  name: "Radix UI",
+  category: "components",
+  signals: [{ idPrefix: "radix-" }, { attribute: /^data-radix-/ }],
+  modes: () => [document.querySelector(".radix-themes") ? "Radix Themes" : "Primitives"],
+},
+```
+
+Rules:
+
+- A definition matches when any `signals` entry hits or any `version` source resolves.
+- A resolved `version` source counts as proof (`"certain"`). The first one that resolves wins.
+- `likely: true` marks a heuristic signal. A match backed only by heuristic signals is `"likely"`.
+- A signal can carry `mode` (added when it hits) and `version` (a fallback such as `"5.x"`, used only when no version source resolves).
+- Signal types: `global`, `selector`, `attribute`, `className` (+`min`), `idPrefix`, `cssVar` (+`on: "body"`), `meta` + `pattern`, `windowKey`, `context` (React context value predicate). The escape hatch is `when: (ctx) => ...`.
+- `when` on the definition is a precondition, e.g. `when: (ctx) => ctx.has("preact")`. `ctx.has()` only sees definitions listed earlier in `definitions/index.ts`.
+- Wrap work shared by several definitions in `derive((ctx) => ...)` so it runs once per scan (see `vueRuntime`, `routerContexts`).
+- Keep `lib/detect` free of popup imports (logos, React UI): `detector.js` is injected into every inspected page.
 
 ## Conventions
 
 - UI text is English. Mode strings in detectors are shown in the UI, so keep them short and in English.
 - No evidence/debug strings in findings; collect only what the popup displays.
 - Framework `role`: `meta` (meta-framework) > `router` > `runtime`. The popup sorts layers in that order.
-- Prefer verified runtime signals (globals, attributes, context shapes) over class-name heuristics. Mark heuristics `confidence: "likely"`.
-- Detector code must not throw on odd pages: use `readProp` and guard `typeof` checks.
+- Prefer verified runtime signals (globals, attributes, context shapes) over class-name heuristics. Mark heuristic signals `likely: true`.
+- Detector code should not throw on odd pages: use `readProp` and guard `typeof` checks (the engine still catches per definition).
 - No comments that restate the code.
 
 ## Testing

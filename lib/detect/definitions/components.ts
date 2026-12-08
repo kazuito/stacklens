@@ -1,0 +1,97 @@
+import type { Definition } from "../definition";
+
+export const componentDefinitions: Definition[] = [
+  {
+    id: "radix",
+    name: "Radix UI",
+    category: "components",
+    signals: [{ idPrefix: "radix-" }, { attribute: /^data-radix-/ }],
+    modes: () => [document.querySelector(".radix-themes") ? "Radix Themes" : "Primitives"],
+  },
+  {
+    id: "base-ui",
+    name: "Base UI",
+    category: "components",
+    signals: [{ idPrefix: "base-ui-" }, { attribute: /^data-base-ui-/ }],
+  },
+  {
+    id: "headlessui",
+    name: "Headless UI",
+    category: "components",
+    signals: [{ attribute: /^data-headlessui-state$/ }, { idPrefix: "headlessui-" }],
+  },
+  {
+    id: "react-aria",
+    name: "React Aria",
+    category: "components",
+    signals: [{ attribute: /^data-rac$|^data-react-aria-/ }, { idPrefix: "react-aria" }],
+  },
+  {
+    id: "ark",
+    name: "Ark UI / Zag",
+    category: "components",
+    signals: [{ selector: "[data-scope][data-part]" }],
+  },
+  {
+    id: "mui",
+    name: "MUI",
+    category: "components",
+    signals: [{ className: /^Mui[A-Z]\w*-root$/ }],
+  },
+  { id: "chakra", name: "Chakra UI", category: "components", signals: [{ className: /^chakra-/ }] },
+  {
+    id: "mantine",
+    name: "Mantine",
+    category: "components",
+    signals: [{ className: /^mantine-/ }, { selector: ":root[data-mantine-color-scheme]" }],
+  },
+  {
+    id: "antd",
+    name: "Ant Design",
+    category: "components",
+    signals: [
+      {
+        className:
+          /^ant-(btn|layout|menu|input|table|select|card|modal|form|row|col|space|dropdown|typography)/,
+      },
+    ],
+  },
+  {
+    id: "element-plus",
+    name: "Element Plus",
+    category: "components",
+    signals: [{ className: /^el-(button|input|select|table|dialog|menu|form)/ }],
+  },
+  {
+    id: "prime",
+    name: "PrimeReact / PrimeVue",
+    category: "components",
+    signals: [{ className: /^p-component$/ }],
+  },
+  {
+    id: "fluent",
+    name: "Fluent UI",
+    category: "components",
+    signals: [{ className: /^fui-[A-Z]/ }],
+  },
+  {
+    id: "ionic",
+    name: "Ionic",
+    category: "components",
+    signals: [{ selector: "ion-app" }, { global: "Ionic" }],
+  },
+  {
+    id: "shadcn",
+    name: "shadcn/ui",
+    category: "components",
+    signals: [
+      {
+        when: (ctx) =>
+          (ctx.has("radix") || ctx.has("base-ui")) &&
+          ctx.has("tailwind") &&
+          document.querySelector("[data-slot]"),
+        likely: true,
+      },
+    ],
+  },
+];
