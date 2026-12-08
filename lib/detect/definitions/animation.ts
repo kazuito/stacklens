@@ -27,8 +27,9 @@ export const animationDefinitions: Definition[] = [
     id: "gsap",
     name: "GSAP",
     category: "animation",
-    version: [{ global: "gsap.version" }],
-    modes: () => [win.ScrollTrigger && "ScrollTrigger"],
+    signals: [{ when: (ctx) => ctx.snapshot.expandos.has("_gsap") }],
+    version: [{ global: "gsap.version" }, { global: "gsapVersions.0" }],
+    modes: () => [(win.ScrollTrigger || document.querySelector(".pin-spacer")) && "ScrollTrigger"],
   },
   {
     id: "three",
