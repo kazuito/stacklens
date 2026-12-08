@@ -1,12 +1,30 @@
 import { toBlob } from "html-to-image";
 
+function expandedCopy(node: HTMLElement) {
+  const copy = node.cloneNode(true) as HTMLElement;
+  for (const panel of copy.querySelectorAll<HTMLElement>("[data-capture-expand]")) {
+    panel.removeAttribute("hidden");
+    panel.style.height = "auto";
+  }
+  const frame = document.createElement("div");
+  frame.style.cssText = `position: fixed; top: 0; left: -10000px; width: ${node.offsetWidth}px;`;
+  frame.append(copy);
+  document.body.append(frame);
+  return { copy, dispose: () => frame.remove() };
+}
+
 async function renderPng(node: HTMLElement) {
-  const blob = await toBlob(node, {
-    backgroundColor: getComputedStyle(document.body).backgroundColor,
-    filter: (child) => !(child instanceof Element && child.hasAttribute("data-capture-exclude")),
-  });
-  if (!blob) throw new Error("Couldn't render the image.");
-  return blob;
+  const { copy, dispose } = expandedCopy(node);
+  try {
+    const blob = await toBlob(copy, {
+      backgroundColor: getComputedStyle(document.body).backgroundColor,
+      filter: (child) => !(child instanceof Element && child.hasAttribute("data-capture-exclude")),
+    });
+    if (!blob) throw new Error("Couldn't render the image.");
+    return blob;
+  } finally {
+    dispose();
+  }
 }
 
 export function copyImage(node: HTMLElement) {

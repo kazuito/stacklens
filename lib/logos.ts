@@ -1,5 +1,6 @@
 import alpinejs from "@thesvg/icons/alpinejs";
 import amp from "@thesvg/icons/amp";
+import amplitude from "@thesvg/icons/amplitude";
 import angular from "@thesvg/icons/angular";
 import angularjs from "@thesvg/icons/angularjs";
 import antDesign from "@thesvg/icons/ant-design";
@@ -13,22 +14,31 @@ import bootstrap from "@thesvg/icons/bootstrap";
 import bulma from "@thesvg/icons/bulma";
 import chakraUi from "@thesvg/icons/chakra-ui";
 import chartjs from "@thesvg/icons/chartjs";
+import clarity from "@thesvg/icons/clarity";
+import cloudflare from "@thesvg/icons/cloudflare";
 import cssModules from "@thesvg/icons/css-modules";
 import d3 from "@thesvg/icons/d3";
 import docusaurus from "@thesvg/icons/docusaurus";
 import ember from "@thesvg/icons/ember";
+import fathom from "@thesvg/icons/fathom";
 import framer from "@thesvg/icons/framer";
 import fresh from "@thesvg/icons/fresh";
+import fullstory from "@thesvg/icons/fullstory";
 import gatsby from "@thesvg/icons/gatsby";
+import googleAnalytics from "@thesvg/icons/google-analytics";
 import googleMaps from "@thesvg/icons/google-maps";
+import googleTagManager from "@thesvg/icons/google-tag-manager";
 import gsap from "@thesvg/icons/gsap";
 import headlessUi from "@thesvg/icons/headless-ui";
+import heap from "@thesvg/icons/heap";
 import highcharts from "@thesvg/icons/highcharts";
+import hotjar from "@thesvg/icons/hotjar";
 import htmx from "@thesvg/icons/htmx";
 import inertia from "@thesvg/icons/inertia";
 import ionic from "@thesvg/icons/ionic";
 import jquery from "@thesvg/icons/jquery";
 import leaflet from "@thesvg/icons/leaflet";
+import linkedin from "@thesvg/icons/linkedin";
 import lit from "@thesvg/icons/lit";
 import livewire from "@thesvg/icons/livewire";
 import lottiefiles from "@thesvg/icons/lottiefiles";
@@ -36,6 +46,9 @@ import mantine from "@thesvg/icons/mantine";
 import mapbox from "@thesvg/icons/mapbox";
 import maplibre from "@thesvg/icons/maplibre";
 import marko from "@thesvg/icons/marko";
+import matomo from "@thesvg/icons/matomo";
+import meta from "@thesvg/icons/meta";
+import mixpanel from "@thesvg/icons/mixpanel";
 import mobx from "@thesvg/icons/mobx";
 import motion from "@thesvg/icons/motion";
 import mui from "@thesvg/icons/mui";
@@ -47,6 +60,8 @@ import parcel from "@thesvg/icons/parcel";
 import phoenixFramework from "@thesvg/icons/phoenix-framework";
 import pinia from "@thesvg/icons/pinia";
 import pixijs from "@thesvg/icons/pixijs";
+import plausibleAnalytics from "@thesvg/icons/plausible-analytics";
+import posthog from "@thesvg/icons/posthog";
 import preact from "@thesvg/icons/preact";
 import quasar from "@thesvg/icons/quasar";
 import qwik from "@thesvg/icons/qwik";
@@ -61,6 +76,7 @@ import rspack from "@thesvg/icons/rspack";
 import sentry from "@thesvg/icons/sentry";
 import shadcnUi from "@thesvg/icons/shadcn-ui";
 import shopify from "@thesvg/icons/shopify";
+import simpleAnalytics from "@thesvg/icons/simple-analytics";
 import solid from "@thesvg/icons/solid";
 import squarespace from "@thesvg/icons/squarespace";
 import stimulus from "@thesvg/icons/stimulus";
@@ -70,10 +86,13 @@ import swiper from "@thesvg/icons/swiper";
 import tailwindcss from "@thesvg/icons/tailwindcss";
 import tanstack from "@thesvg/icons/tanstack";
 import threejs from "@thesvg/icons/threejs";
+import tiktok from "@thesvg/icons/tiktok";
 import turbo from "@thesvg/icons/turbo";
 import turbopack from "@thesvg/icons/turbopack";
 import type { IconModule } from "@thesvg/icons/types";
+import umami from "@thesvg/icons/umami";
 import unocss from "@thesvg/icons/unocss";
+import vercel from "@thesvg/icons/vercel";
 import vike from "@thesvg/icons/vike";
 import vite from "@thesvg/icons/vite";
 import vitepress from "@thesvg/icons/vitepress";
@@ -83,8 +102,30 @@ import webflow from "@thesvg/icons/webflow";
 import webpack from "@thesvg/icons/webpack";
 import wix from "@thesvg/icons/wix";
 import wordpress from "@thesvg/icons/wordpress";
+import yandex from "@thesvg/icons/yandex";
 
 const ICONS: Record<string, IconModule> = {
+  amplitude,
+  clarity,
+  "cloudflare-web-analytics": cloudflare,
+  fathom,
+  fullstory,
+  "google-analytics": googleAnalytics,
+  "google-tag-manager": googleTagManager,
+  heap,
+  hotjar,
+  "linkedin-insight": linkedin,
+  matomo,
+  "meta-pixel": meta,
+  mixpanel,
+  plausible: plausibleAnalytics,
+  posthog,
+  "simple-analytics": simpleAnalytics,
+  "tiktok-pixel": tiktok,
+  umami,
+  "vercel-analytics": vercel,
+  "vercel-speed-insights": vercel,
+  "yandex-metrica": yandex,
   amp,
   antd: antDesign,
   backbone: backbonedotjs,
@@ -194,6 +235,10 @@ const INVERT_ON_DARK = new Set([
   "react-router",
   "three",
   "unocss",
+  "umami",
+  "amplitude",
+  "clarity",
+  "yandex-metrica",
 ]);
 
 /** Wordmark logos that are unreadable at 14px; they use the square mono mark filled with the brand color */
@@ -217,8 +262,8 @@ export function logoFor(id: string): Logo | null {
     ? variants.mono?.replace("<svg ", `<svg fill="#${icon.hex}" `)
     : undefined;
   return {
-    light: dataUri(mark ?? variants.light ?? variants.default ?? icon.svg),
-    dark: dataUri(mark ?? variants.dark ?? variants.default ?? icon.svg),
+    light: dataUri(mark ?? variants.light ?? variants.icon ?? variants.default ?? icon.svg),
+    dark: dataUri(mark ?? variants.dark ?? variants.icon ?? variants.default ?? icon.svg),
     invertOnDark: INVERT_ON_DARK.has(id),
   };
 }

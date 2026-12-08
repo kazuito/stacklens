@@ -9,7 +9,8 @@ const CATEGORY_ORDER: Record<LibraryCategory, number> = {
   graphics: 3,
   state: 4,
   build: 5,
-  other: 6,
+  analytics: 6,
+  other: 7,
 };
 
 export function sortFrameworks(frameworks: FrameworkFinding[]) {

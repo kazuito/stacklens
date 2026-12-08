@@ -1,4 +1,5 @@
 import type { Definition } from "../definition";
+import { analyticsDefinitions } from "./analytics";
 import { animationDefinitions } from "./animation";
 import { buildDefinitions } from "./build";
 import { componentDefinitions } from "./components";
@@ -21,5 +22,6 @@ export const definitions: Definition[] = [
   ...graphicsDefinitions,
   ...stateDefinitions,
   ...buildDefinitions,
+  ...analyticsDefinitions,
   ...otherDefinitions,
 ];

@@ -3,7 +3,7 @@
 import type { Confidence } from "../types";
 import type { Collector } from "./collector";
 import type { Definition, DetectContext, Mode, Signal, VersionSource } from "./definition";
-import { cssVar, hasAttributeMatching, meta, readProp, win } from "./page";
+import { cssVar, hasAttributeMatching, meta, readProp, scriptMatch, win } from "./page";
 
 function hasIdPrefix(prefix: string): boolean {
   return !!document.querySelector(
@@ -46,6 +46,7 @@ function test(signal: Signal, ctx: DetectContext): boolean {
     const prefix = signal.windowKey;
     return ctx.snapshot.windowKeys.some((key) => key.startsWith(prefix));
   }
+  if ("script" in signal) return !!scriptMatch(ctx.snapshot, signal.script);
   if ("context" in signal) return someContext(ctx, signal.context);
   return !!signal.when(ctx);
 }
@@ -58,6 +59,8 @@ function resolveVersion(source: VersionSource, ctx: DetectContext): string | und
     if (typeof value === "string" && source.prefix) value = `${source.prefix}${value}`;
   } else if ("attribute" in source) {
     value = document.querySelector(source.selector)?.getAttribute(source.attribute);
+  } else if ("script" in source) {
+    value = scriptMatch(ctx.snapshot, source.script)?.[1];
   } else value = meta(source.meta)?.match(source.pattern)?.[1];
   return typeof value === "string" && value ? value : undefined;
 }

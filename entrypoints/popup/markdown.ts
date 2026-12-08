@@ -20,6 +20,7 @@ const CATEGORY_LABEL: Record<LibraryCategory, string> = {
   graphics: "Graphics",
   state: "State",
   build: "Build",
+  analytics: "Analytics",
   other: "Other",
 };
 

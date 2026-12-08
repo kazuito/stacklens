@@ -9,6 +9,7 @@ export type LibraryCategory =
   | "graphics"
   | "state"
   | "build"
+  | "analytics"
   | "other";
 
 interface BaseFinding {

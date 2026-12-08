@@ -11,6 +11,8 @@ export interface PageSnapshot {
   classTokens: Set<string>;
   attributeNames: Set<string>;
   windowKeys: string[];
+  /** URLs of `<script src>` elements and of scripts the page has fetched */
+  scripts: string[];
 }
 
 export function snapshotPage(): PageSnapshot {
@@ -34,7 +36,25 @@ export function snapshotPage(): PageSnapshot {
     classTokens,
     attributeNames,
     windowKeys: Object.keys(window),
+    scripts: scriptUrls(),
   };
+}
+
+function scriptUrls(): string[] {
+  const urls = new Set<string>();
+  for (const script of document.scripts) if (script.src) urls.add(script.src);
+  for (const entry of performance.getEntriesByType("resource") as PerformanceResourceTiming[]) {
+    if (entry.initiatorType === "script") urls.add(entry.name);
+  }
+  return [...urls];
+}
+
+export function scriptMatch(snapshot: PageSnapshot, pattern: RegExp): RegExpMatchArray | null {
+  for (const url of snapshot.scripts) {
+    const match = url.match(pattern);
+    if (match) return match;
+  }
+  return null;
 }
 
 export function readProp(target: unknown, path: string): any {

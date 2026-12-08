@@ -29,6 +29,8 @@ export type SignalTest =
   | { meta: string; pattern: RegExp }
   /** A window key starts with the prefix */
   | { windowKey: string }
+  /** A loaded script URL matches */
+  | { script: RegExp }
   /** Some React context provider value satisfies the predicate */
   | { context: (value: any) => unknown }
   | { when: (ctx: DetectContext) => unknown };
@@ -48,6 +50,8 @@ export type VersionSource =
   | { selector: string; attribute: string }
   /** First capture group of the meta tag's content */
   | { meta: string; pattern: RegExp }
+  /** First capture group of a loaded script URL */
+  | { script: RegExp }
   | ((ctx: DetectContext) => string | null | undefined);
 
 export type Mode = string | false | null | undefined;

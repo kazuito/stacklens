@@ -1,7 +1,7 @@
 import type { Report } from "@/lib/types";
 import { sortFrameworks, sortLibraries } from "../sort";
 import { LayerPlate } from "./LayerPlate";
-import { LibraryChip } from "./LibraryChip";
+import { Analytics, Libraries } from "./LibrarySection";
 import { MoreMenu } from "./MoreMenu";
 import { Stage } from "./Stage";
 import { NoFramework, TopLayer } from "./TopLayer";
@@ -13,7 +13,9 @@ interface ReportViewProps {
 
 export function ReportView({ report, onRescan }: ReportViewProps) {
   const [top, ...rest] = sortFrameworks(report.frameworks);
-  const libraries = sortLibraries(report.libraries);
+  const sorted = sortLibraries(report.libraries);
+  const libraries = sorted.filter((finding) => finding.category !== "analytics");
+  const analytics = sorted.filter((finding) => finding.category === "analytics");
 
   return (
     <main className="pb-4">
@@ -33,24 +35,8 @@ export function ReportView({ report, onRescan }: ReportViewProps) {
         </ol>
       )}
 
-      {libraries.length > 0 && (
-        <section className="mt-5 px-4" aria-labelledby="libraries-title">
-          <h2
-            id="libraries-title"
-            className="mb-2 flex items-center gap-1.5 text-label font-medium text-fg-muted"
-          >
-            Libraries
-            <span className="font-mono text-meta font-normal text-fg-faint">
-              {libraries.length}
-            </span>
-          </h2>
-          <ul className="flex flex-wrap gap-1.5">
-            {libraries.map((finding) => (
-              <LibraryChip key={finding.id} finding={finding} />
-            ))}
-          </ul>
-        </section>
-      )}
+      {libraries.length > 0 && <Libraries findings={libraries} />}
+      {analytics.length > 0 && <Analytics findings={analytics} />}
 
       <p className="mt-4 px-4 text-right font-mono text-meta text-fg-faint" title="Scan time">
         {report.durationMs}ms
