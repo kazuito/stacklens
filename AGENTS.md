@@ -17,6 +17,8 @@ WXT, TypeScript, React 19 + Tailwind CSS 4 (popup only), `@thesvg/icons` (logos)
 
 Run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm build` before finishing a change.
 
+Git hooks (`lefthook.yml`, installed by `pnpm install`): pre-commit runs `biome check --write` on staged files and re-stages the fixes; pre-push runs `pnpm typecheck` and `pnpm test`. Personal overrides go in the gitignored `lefthook-local.yml`; `LEFTHOOK=0 git commit ...` skips the hooks once.
+
 ## How it works
 
 1. `entrypoints/popup/App.tsx` calls `inspectActiveTab()` (`lib/inspect.ts`) when it opens.

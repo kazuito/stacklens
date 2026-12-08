@@ -28,7 +28,7 @@
 ## Develop
 
 ```sh
-pnpm install
+pnpm install    # also installs the lefthook git hooks
 pnpm dev        # Chrome with the extension loaded and hot reload
 pnpm build      # .output/chrome-mv3
 pnpm test       # Vitest unit tests
