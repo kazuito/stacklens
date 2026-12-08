@@ -9,6 +9,7 @@ export default defineConfig({
   manifest: {
     name: "StackLens",
     description: "Inspect the frontend framework and key libraries of the current page.",
+    homepage_url: "https://github.com/kazuito/stacklens",
     permissions: ["activeTab", "scripting"],
     action: { default_title: "StackLens" },
   },
