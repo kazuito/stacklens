@@ -6,6 +6,9 @@ function expandedCopy(node: HTMLElement) {
     panel.removeAttribute("hidden");
     panel.style.height = "auto";
   }
+  for (const element of copy.querySelectorAll<HTMLElement>("[data-capture-plain]")) {
+    element.style.textDecoration = "none";
+  }
   const frame = document.createElement("div");
   frame.style.cssText = `position: fixed; top: 0; left: -10000px; width: ${node.offsetWidth}px;`;
   frame.append(copy);
