@@ -15,11 +15,20 @@ interface StageProps {
   busy?: boolean;
   menu: ReactNode;
   children?: ReactNode;
+  className?: string;
 }
 
-export function Stage({ host, rendering, onRescan, busy = false, menu, children }: StageProps) {
+export function Stage({
+  host,
+  rendering,
+  onRescan,
+  busy = false,
+  menu,
+  children,
+  className,
+}: StageProps) {
   return (
-    <div className="relative overflow-hidden border-b border-line bg-bg-subtle">
+    <div className={cn("relative overflow-hidden border-b border-line bg-bg-subtle", className)}>
       <div
         className="absolute inset-0 bg-[radial-gradient(var(--color-line-strong)_1px,transparent_1px)] bg-size-[12px_12px] mask-[radial-gradient(ellipse_at_50%_55%,black,transparent_70%)]"
         aria-hidden="true"

@@ -1,3 +1,4 @@
+import { InspectError } from "./components/InspectError";
 import { MoreMenu } from "./components/MoreMenu";
 import { ReportView } from "./components/ReportView";
 import { LibrariesSkeleton, StageSkeleton } from "./components/Skeleton";
@@ -9,18 +10,22 @@ export function App() {
 
   if (result?.status === "ok") return <ReportView report={result.report} onRescan={inspect} />;
 
+  if (result) {
+    return (
+      <main className="flex min-h-72 flex-col">
+        <Stage onRescan={inspect} menu={<MoreMenu />} className="flex-1 border-b-0">
+          <InspectError message={result.message} />
+        </Stage>
+      </main>
+    );
+  }
+
   return (
     <main className="pb-4">
-      <Stage onRescan={inspect} busy={!result} menu={<MoreMenu />}>
-        {!result && <StageSkeleton />}
+      <Stage onRescan={inspect} busy menu={<MoreMenu />}>
+        <StageSkeleton />
       </Stage>
-      {result ? (
-        <p className="mx-4 mt-4 rounded-lg border border-[color-mix(in_srgb,var(--color-danger)_35%,var(--color-line))] px-3 py-2.5 text-danger">
-          {result.message}
-        </p>
-      ) : (
-        <LibrariesSkeleton />
-      )}
+      <LibrariesSkeleton />
     </main>
   );
 }
