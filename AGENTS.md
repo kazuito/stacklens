@@ -34,7 +34,7 @@ Run `pnpm compile`, `pnpm lint` and `pnpm build` before finishing a change.
 - `lib/detect/react.ts`: React fiber walk (roots, context provider values, component names, prop names).
 - `lib/detect/styles.ts`: reads the CSSOM and stylesheet text (Tailwind header comment, v4 `@property` / `@layer`).
 - `lib/detect/rendering.ts`: re-fetches `location.href` to judge server- vs client-rendered from the initial HTML text length; also passes response headers along.
-- `entrypoints/popup/`: `App.tsx` composes the popup from `components/`; `useInspection.ts` runs the scan, `sort.ts` orders layers and libraries. `style.css` holds the Tailwind `@theme` tokens (colors, `text-meta`/`label`/`body`/`title`) and their dark overrides.
+- `entrypoints/popup/`: `App.tsx` composes the popup from `components/`. `Stage` is the dot-grid header (host, rendering pill, rescan) holding the top layer (`TopLayer`); lower layers hang under it as `LayerPlate`s, then the library chips; `useInspection.ts` runs the scan, `sort.ts` orders layers and libraries. `style.css` holds the Tailwind `@theme` tokens (colors, `text-meta`/`label`/`body`/`title`) and their dark overrides.
 - `lib/logos.ts`: maps finding ids to logos from `@thesvg/icons` (bundled, light/dark variants). Add an entry when you add a detector whose logo exists on thesvg.org; others fall back to a monogram. Logos with dark fills go in `INVERT_ON_DARK`; wordmarks that can't be read at 14px go in `BRAND_MARK`.
 
 ## Adding a detector
@@ -87,7 +87,7 @@ After touching `lib/logos.ts`, run `pnpm logos` and look at the result:
 
 - `page-N.png`: 24 cards per image, sized to be read without downscaling.
   - Each card shows the light and the dark popup background.
-  - On each background: the logo at 48px, the 40px/32px tiles and a chip, rendered the same way the popup renders them.
+  - On each background: the 60px stage tile (36px logo), a layer plate and a library chip (14px logos), rendered the same way the popup renders them.
   - `%` is the share of logo pixels that stand out from the background. Red cards are below 20%.
 - `sheet.html`: every card on one page, for people to open in a browser. `?page=N` shows one page.
 - stdout: ids without a logo, logo ids with no matching definition, and the low-contrast cards.

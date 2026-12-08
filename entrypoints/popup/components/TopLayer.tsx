@@ -1,0 +1,39 @@
+import type { FrameworkFinding } from "@/lib/types";
+import { Badge, LikelyBadge } from "./Badge";
+import { Logo } from "./Logo";
+import { Version } from "./Version";
+
+export function TopLayer({ finding }: { finding: FrameworkFinding }) {
+  const hasBadges = finding.modes.length > 0 || finding.confidence === "likely";
+
+  return (
+    <div className="text-center">
+      <span className="mx-auto grid size-15 place-items-center rounded-2xl border border-line bg-bg shadow-[0_2px_8px_-2px_rgb(0_0_0/0.1)]">
+        <Logo id={finding.id} name={finding.name} size="stage" />
+      </span>
+      <div className="mt-3 flex items-baseline justify-center gap-2">
+        <h1 className="text-[22px]/[1.2] font-semibold tracking-[-0.04em]">{finding.name}</h1>
+        <Version value={finding.version} className="text-label" />
+      </div>
+      {hasBadges && (
+        <div className="mt-2 flex flex-wrap justify-center gap-1">
+          {finding.confidence === "likely" && <LikelyBadge />}
+          {finding.modes.map((mode) => (
+            <Badge key={mode}>{mode}</Badge>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function NoFramework() {
+  return (
+    <div className="py-4 text-center">
+      <h1 className="font-medium">No framework found</h1>
+      <p className="mt-1 text-label text-fg-muted">
+        The page is static HTML or uses a stack that isn't supported yet.
+      </p>
+    </div>
+  );
+}

@@ -2,8 +2,7 @@ import { logoFor } from "@/lib/logos";
 
 const SIZE = {
   chip: { box: "size-3.5", fallback: "rounded-[3px] bg-bg-muted text-[9px]" },
-  tile: { box: "size-4.5", fallback: "text-meta" },
-  primary: { box: "size-5.5", fallback: "text-meta" },
+  stage: { box: "size-9", fallback: "text-title" },
 } as const;
 
 interface LogoProps {

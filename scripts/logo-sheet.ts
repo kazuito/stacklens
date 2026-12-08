@@ -84,18 +84,15 @@ h1 small { font-weight: 400; color: #555; }
 .theme { min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: var(--bg); color: var(--ink); }
 .light { --bg: #ffffff; --tile: #fafafa; --muted-bg: #f2f2f2; --ink: #171717; --muted: #666666; --line: #ebebeb; }
 .dark { --bg: #0a0a0a; --tile: #111111; --muted-bg: #1a1a1a; --ink: #ededed; --muted: #a1a1a1; --line: #242424; }
-.big { width: 48px; height: 48px; flex: none; }
 .sizes { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.row { display: flex; align-items: center; gap: 6px; }
-.tile { display: grid; place-items: center; flex: none; border: 1px solid var(--line); background: var(--tile); }
-.tile-primary { width: 40px; height: 40px; border-radius: 8px; }
-.tile-layer { width: 32px; height: 32px; border-radius: 6px; }
-.logo { display: block; flex: none; }
+.stage { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; padding: 4px 6px 2px; border-radius: 10px; background: var(--tile); }
+.tile { display: grid; place-items: center; width: 60px; height: 60px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.1); }
+.plate { display: inline-flex; align-items: center; gap: 8px; height: 26px; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; background: var(--tile); font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; }
+.plate .fallback, .logo { display: block; flex: none; }
 .logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .invert img { filter: invert(1) hue-rotate(180deg); }
 .fallback { display: grid; place-items: center; color: var(--muted); font-size: 11px; font-weight: 600; }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; min-width: 0; padding: 0 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; }
-.chip .fallback { border-radius: 3px; background: var(--muted-bg); font-size: 9px; }
 .score { font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--muted); }
 .score.low { color: #e5484d; font-weight: 700; }
 </style>
@@ -192,16 +189,16 @@ async function render() {
     for (const theme of ["light", "dark"]) {
       const side = el("div", "theme " + theme);
       const sizes = el("div", "sizes");
-      const tiles = el("div", "row");
-      const primary = el("span", "tile tile-primary");
-      primary.append(logo(entry, theme, 22));
-      const layer = el("span", "tile tile-layer");
-      layer.append(logo(entry, theme, 18));
-      tiles.append(primary, layer);
+      const stage = el("span", "stage");
+      const tile = el("span", "tile");
+      tile.append(logo(entry, theme, 36));
+      stage.append(tile);
+      const plate = el("span", "plate");
+      plate.append(logo(entry, theme, 14), el("span", null, entry.name));
       const chip = el("span", "chip");
       chip.append(logo(entry, theme, 14), el("span", null, entry.name));
-      sizes.append(tiles, chip);
-      side.append(logo(entry, theme, 48), sizes);
+      sizes.append(plate, chip);
+      side.append(stage, sizes);
       if (entry.logo) {
         let share = null;
         try {
@@ -211,7 +208,7 @@ async function render() {
         if (share == null) issues.push(theme + ": failed to render");
         else if (low) issues.push(theme + ": low contrast");
         const label = share == null ? "broken" : Math.round(share * 100) + "%";
-        tiles.append(el("span", low ? "score low" : "score", label));
+        stage.append(el("span", low ? "score low" : "score", label));
       }
       body.append(side);
     }
