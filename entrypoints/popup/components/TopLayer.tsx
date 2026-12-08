@@ -21,7 +21,10 @@ export function TopLayer({ finding }: { finding: FrameworkFinding }) {
         </Homepage>
       </h1>
       {finding.version && (
-        <p className="mt-0.5 truncate font-mono text-label text-fg-faint" title={finding.version}>
+        <p
+          className="mx-auto mt-0.5 w-fit max-w-full truncate font-mono text-label text-fg-faint"
+          title={finding.version}
+        >
           {/^\d/.test(finding.version) ? `v${finding.version}` : finding.version}
         </p>
       )}
