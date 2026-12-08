@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Rendering } from "@/lib/types";
+import { cn } from "../cn";
 
 const VERDICT = {
   server: { detail: "SSR / SSG", title: "Server-rendered", dot: "bg-ok" },
@@ -42,7 +43,7 @@ function RenderingPill({ verdict }: { verdict: keyof typeof VERDICT }) {
       className="flex h-6 items-center gap-1.5 rounded-full border border-line bg-bg px-2 text-meta font-medium"
       title={title}
     >
-      <span className={`size-1.5 rounded-full ${dot}`} />
+      <span className={cn("size-1.5 rounded-full", dot)} />
       {detail}
     </span>
   );

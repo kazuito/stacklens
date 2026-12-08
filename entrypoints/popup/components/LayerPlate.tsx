@@ -1,4 +1,5 @@
 import type { FrameworkFinding } from "@/lib/types";
+import { cn } from "../cn";
 import { LikelyBadge } from "./Badge";
 import { Logo } from "./Logo";
 import { Version } from "./Version";
@@ -19,7 +20,10 @@ interface LayerPlateProps {
 export function LayerPlate({ finding, depth }: LayerPlateProps) {
   return (
     <li
-      className={`flex h-8 items-center gap-2 rounded-b-lg border border-t-0 border-line bg-bg-subtle px-3 ${INSET[Math.min(depth, INSET.length - 1)]}`}
+      className={cn(
+        "flex h-8 items-center gap-2 rounded-b-lg border border-t-0 border-line bg-bg-subtle px-3",
+        INSET[Math.min(depth, INSET.length - 1)],
+      )}
     >
       <Logo id={finding.id} name={finding.name} size="chip" />
       <span className="text-label font-medium">{finding.name}</span>

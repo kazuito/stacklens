@@ -1,4 +1,5 @@
 import { logoFor } from "@/lib/logos";
+import { cn } from "../cn";
 
 const SIZE = {
   chip: { box: "size-3.5", fallback: "rounded-[3px] bg-bg-muted text-[9px]" },
@@ -18,7 +19,11 @@ export function Logo({ id, name, size }: LogoProps) {
   if (!logo) {
     return (
       <span
-        className={`grid flex-none place-items-center font-semibold text-fg-muted ${box} ${fallback}`}
+        className={cn(
+          "grid flex-none place-items-center font-semibold text-fg-muted",
+          box,
+          fallback,
+        )}
         aria-hidden="true"
       >
         {name.charAt(0)}
@@ -27,7 +32,7 @@ export function Logo({ id, name, size }: LogoProps) {
   }
   return (
     <picture
-      className={`block flex-none ${box} ${logo.invertOnDark ? "dark:invert dark:hue-rotate-180" : ""}`}
+      className={cn("block flex-none", box, logo.invertOnDark && "dark:invert dark:hue-rotate-180")}
     >
       <source srcSet={logo.dark} media="(prefers-color-scheme: dark)" />
       <img src={logo.light} alt="" className="block size-full object-contain" />

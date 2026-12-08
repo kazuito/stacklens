@@ -75,7 +75,7 @@ Rules:
 - Framework `role`: `meta` (meta-framework) > `router` > `runtime`. The popup sorts layers in that order.
 - Prefer verified runtime signals (globals, attributes, context shapes) over class-name heuristics. Mark heuristic signals `likely: true`.
 - Detector code should not throw on odd pages: use `readProp` and guard `typeof` checks (the engine still catches per definition).
-- Popup styling is Tailwind utilities only. Use the theme tokens (`bg-bg-subtle`, `text-fg-muted`, `border-line`, ...) instead of raw colors, and keep class names literal (pick from a map rather than building `dot-${x}`) so Tailwind can find them. Tailwind only scans `entrypoints/popup/`.
+- Popup styling is Tailwind utilities only. Use the theme tokens (`bg-bg-subtle`, `text-fg-muted`, `border-line`, ...) instead of raw colors, and keep class names literal (pick from a map rather than building `dot-${x}`) so Tailwind can find them. Tailwind only scans `entrypoints/popup/`. Merge conditional or passed-in classes with `cn()` from `entrypoints/popup/cn.ts` (the `cn` package extended with the custom `text-*` sizes), not template strings; add a size there when you add one to `@theme`.
 - Keep the popup's logo sizes and backgrounds in sync with `scripts/logo-sheet.ts`.
 - No comments that restate the code.
 

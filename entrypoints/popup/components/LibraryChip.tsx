@@ -1,4 +1,5 @@
 import type { LibraryFinding } from "@/lib/types";
+import { cn } from "../cn";
 import { Logo } from "./Logo";
 
 export function LibraryChip({ finding }: { finding: LibraryFinding }) {
@@ -6,11 +7,14 @@ export function LibraryChip({ finding }: { finding: LibraryFinding }) {
 
   return (
     <li
-      className={`inline-flex h-6.5 max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border bg-bg px-2 ${likely ? "border-dashed border-line-strong" : "border-line"}`}
+      className={cn(
+        "inline-flex h-6.5 max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-bg px-2",
+        likely && "border-dashed border-line-strong",
+      )}
       title={likely ? `${finding.name} (likely)` : finding.name}
     >
       <Logo id={finding.id} name={finding.name} size="chip" />
-      <span className={`text-label font-medium ${likely ? "text-fg-muted" : ""}`}>
+      <span className={cn("text-label font-medium", likely && "text-fg-muted")}>
         {finding.name}
       </span>
       {finding.version && (
