@@ -39,6 +39,7 @@ import reactRouter from "@thesvg/icons/react-router";
 import redux from "@thesvg/icons/redux";
 import relay from "@thesvg/icons/relay";
 import remix from "@thesvg/icons/remix";
+import rspack from "@thesvg/icons/rspack";
 import shadcnUi from "@thesvg/icons/shadcn-ui";
 import solid from "@thesvg/icons/solid";
 import stimulus from "@thesvg/icons/stimulus";
@@ -101,6 +102,7 @@ const ICONS: Record<string, IconModule> = {
   redux,
   relay,
   remix,
+  rspack,
   shadcn: shadcnUi,
   solid,
   stimulus,

@@ -84,3 +84,4 @@ No automated tests. To check detection on a real site, open it with agent-browse
 - React version is exact only when React DevTools is installed; otherwise it's inferred from the FiberRoot shape (`18` / `19+`).
 - tanstack.com reports TanStack Start but no React; this hasn't been investigated yet.
 - No logo on theSVG for Emotion, Lenis, StyleX, AOS, Vuex, Vue I18n, Module Federation (monogram fallback).
+- Rspack is told apart from webpack by its `rspackChunk*` global (2.x default) or the `__webpack_require__.ruid` runtime (1.x default). An Rspack 2 build that sets `chunkLoadingGlobal: "webpackChunk…"` reads as webpack, and ESM output (e.g. rspack.rs) leaves no global at all.
