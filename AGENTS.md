@@ -36,10 +36,11 @@ Run `pnpm compile`, `pnpm lint` and `pnpm build` before finishing a change.
 - `lib/detect/rendering.ts`: re-fetches `location.href` to judge server- vs client-rendered from the initial HTML text length; also passes response headers along.
 - `entrypoints/popup/`: `App.tsx` composes the popup from `components/`. `Stage` is the dot-grid header (host, rendering pill, rescan) holding the top layer (`TopLayer`); lower layers hang under it as `LayerPlate`s (the dotted role label opens `RoleDetails`, a Base UI `Popover` with what the role means and the layer's modes), then the library chips (`LibrarySection.tsx`; `analytics` findings sit in a collapsed Base UI `Collapsible` under them); `useInspection.ts` runs the scan, `sort.ts` orders layers and libraries. `MoreMenu` (Base UI `Menu`, the `…` button) copies the report as Markdown (`markdown.ts`) or the popup as a PNG (`capture.ts`, `html-to-image`; elements with `data-capture-exclude` are left out, `data-capture-expand` panels are opened and `data-capture-plain` loses its underline), switches the theme (`theme.ts`) and opens a prefilled GitHub issue (`feedback.ts`). `style.css` holds the Tailwind `@theme` tokens (colors, `text-meta`/`label`/`body`/`title`) and their dark overrides. Dark mode keys off `data-theme="dark"` on `<html>` (set by `theme.ts` from the saved Auto/Light/Dark choice), not the media query, so use `dark:` rather than `prefers-color-scheme`.
 - `lib/logos.ts`: maps finding ids to logos from `@thesvg/icons` (bundled, light/dark variants). Add an entry when you add a detector whose logo exists on thesvg.org; others fall back to a monogram. Logos with dark fills go in `INVERT_ON_DARK`; wordmarks that can't be read at 14px go in `BRAND_MARK`.
+- `lib/links.ts`: maps finding ids to the official site (GitHub when there is none); the popup links the top layer's name, layer plate names and library chips there (`components/Homepage.tsx`). One link per id, not per mode.
 
 ## Adding a detector
 
-Add an object to the matching file in `lib/detect/definitions/` (and a logo entry in `lib/logos.ts`). Frameworks take a `role`, libraries a `category`.
+Add an object to the matching file in `lib/detect/definitions/` (and a logo entry in `lib/logos.ts` and a homepage in `lib/links.ts`). Frameworks take a `role`, libraries a `category`.
 
 ```ts
 {

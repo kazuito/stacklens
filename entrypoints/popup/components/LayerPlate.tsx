@@ -1,6 +1,7 @@
 import type { FrameworkFinding } from "@/lib/types";
 import { cn } from "../cn";
 import { LikelyBadge } from "./Badge";
+import { Homepage } from "./Homepage";
 import { Logo } from "./Logo";
 import { RoleDetails } from "./RoleDetails";
 import { Version } from "./Version";
@@ -21,7 +22,13 @@ export function LayerPlate({ finding, depth }: LayerPlateProps) {
       )}
     >
       <Logo id={finding.id} name={finding.name} size="chip" />
-      <span className="whitespace-nowrap text-label font-medium">{finding.name}</span>
+      <Homepage
+        id={finding.id}
+        className="whitespace-nowrap rounded-sm text-label font-medium"
+        linkClassName="decoration-fg-faint underline-offset-3 hover:underline"
+      >
+        {finding.name}
+      </Homepage>
       <Version value={finding.version} className="whitespace-nowrap" />
       {finding.confidence === "likely" && <LikelyBadge />}
       <RoleDetails finding={finding} />
