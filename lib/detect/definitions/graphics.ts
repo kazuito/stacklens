@@ -20,7 +20,13 @@ export const graphicsDefinitions: Definition[] = [
     id: "d3",
     name: "D3",
     category: "graphics",
-    signals: [{ when: (ctx) => ctx.snapshot.expandos.has("__data__"), likely: true }],
+    signals: [
+      {
+        when: (ctx) =>
+          ["__data__", "__on", "__zoom", "__brush"].some((key) => ctx.snapshot.expandos.has(key)),
+        likely: true,
+      },
+    ],
     version: [() => (typeof win.d3?.select === "function" ? win.d3.version : undefined)],
   },
   {

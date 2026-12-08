@@ -98,7 +98,7 @@ After touching `lib/logos.ts`, run `pnpm logos` and look at the result:
 ## Known gaps
 
 - React version is exact only when React DevTools is installed; otherwise it's inferred from the FiberRoot shape (`18` / `19+`).
-- tanstack.com reports TanStack Start but no React; this hasn't been investigated yet.
+- tanstack.com reports TanStack Start but no React: its client chunks contain no react-dom and no DOM node carries a fiber, so there is nothing to detect.
 - Some detectors have no theSVG logo and fall back to a monogram; `pnpm logos` lists them. Starlight uses the Astro logo, SvelteKit the Svelte logo (theSVG's SvelteKit icon is a wordmark).
 - Fresh and Stimulus have low contrast on the light background (yellow / mint brand colors).
 - Chart and map libraries are found only in the top document; demos rendered inside iframes (e.g. highcharts.com/demo, echarts.apache.org/examples) show nothing.

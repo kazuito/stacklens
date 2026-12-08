@@ -1,4 +1,5 @@
 import type { Definition } from "../definition";
+import { win } from "../page";
 
 export const stateDefinitions: Definition[] = [
   {
@@ -46,6 +47,10 @@ export const stateDefinitions: Definition[] = [
     id: "mobx",
     name: "MobX",
     category: "state",
-    signals: [{ global: "__mobxGlobals" }, { global: "__mobxInstanceCount" }],
+    signals: [
+      { global: "__mobxGlobals" },
+      /** `isolateGlobalState` drops the count back to 0 and leaves `__mobxGlobals` unset */
+      { when: () => typeof win.__mobxInstanceCount === "number" },
+    ],
   },
 ];

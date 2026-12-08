@@ -134,7 +134,10 @@ export const analyticsDefinitions: Definition[] = [
     id: "clarity",
     name: "Microsoft Clarity",
     category: "analytics",
-    signals: [{ when: () => typeof win.clarity === "function", likely: true }],
+    signals: [
+      { script: /clarity\.ms\/tag\/(?!uet\/)/ },
+      { when: () => typeof win.clarity === "function", likely: true },
+    ],
     version: [{ script: /clarity\.ms\/(?:s\/)?([\d.]+)(?:-\w+)?\/clarity\.js/ }],
   },
   {

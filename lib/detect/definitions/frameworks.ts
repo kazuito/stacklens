@@ -84,7 +84,7 @@ export const frameworkDefinitions: Definition[] = [
       { attribute: /^data-astro-cid-/ },
       { selector: 'link[href*="/_astro/"], script[src*="/_astro/"]', likely: true },
     ],
-    version: [{ meta: "generator", pattern: /^Astro v?([\d.]+)/ }],
+    version: [{ meta: "generator", pattern: /^Astro v?([\d.]+(?:-[\w.]+)?)/ }],
     modes: (ctx) => [
       astroIslands(),
       !!hasAttributeMatching(ctx.snapshot, /^data-astro-transition/) && "View Transitions",
@@ -156,7 +156,10 @@ export const frameworkDefinitions: Definition[] = [
     id: "lit",
     name: "Lit",
     role: "runtime",
-    version: [() => highestVersion(win.litElementVersions ?? win.reactiveElementVersions)],
+    version: [
+      () => highestVersion(win.litElementVersions ?? win.reactiveElementVersions),
+      () => highestVersion(win.litHtmlVersions),
+    ],
   },
   { id: "alpine", name: "Alpine.js", role: "runtime", version: [{ global: "Alpine.version" }] },
   { id: "htmx", name: "htmx", role: "runtime", version: [{ global: "htmx.version" }] },
@@ -168,7 +171,24 @@ export const frameworkDefinitions: Definition[] = [
     role: "router",
     signals: [{ global: "Turbo" }, { selector: "turbo-frame" }],
   },
-  { id: "stimulus", name: "Stimulus", role: "runtime", signals: [{ global: "Stimulus" }] },
+  {
+    id: "stimulus",
+    name: "Stimulus",
+    role: "runtime",
+    signals: [
+      { global: "Stimulus" },
+      {
+        when: () =>
+          !!document.querySelector("[data-controller]") &&
+          [...document.querySelectorAll("[data-action]")].some((element) =>
+            /^(?:[\w:.-]+->)?[\w-]+(?:--[\w-]+)*#\w+/.test(
+              element.getAttribute("data-action") ?? "",
+            ),
+          ),
+        likely: true,
+      },
+    ],
+  },
   { id: "livewire", name: "Livewire", role: "meta", signals: [{ global: "Livewire" }] },
   {
     id: "inertia",
@@ -176,8 +196,12 @@ export const frameworkDefinitions: Definition[] = [
     role: "meta",
     signals: [
       {
-        when: () =>
-          document.querySelector("[data-page]")?.getAttribute("data-page")?.includes('"component"'),
+        when: () => {
+          const page = document.querySelector("[data-page]");
+          const json =
+            page?.tagName === "SCRIPT" ? page.textContent : page?.getAttribute("data-page");
+          return !!json?.includes('"component"');
+        },
       },
     ],
   },
@@ -315,20 +339,20 @@ export const frameworkDefinitions: Definition[] = [
     role: "meta",
     when: (ctx) => ctx.has("vue"),
     signals: [{ global: "__VUEPRESS__" }, { meta: "generator", pattern: /^VuePress/ }],
-    version: [{ meta: "generator", pattern: /^VuePress v?([\d.]+)/ }],
+    version: [{ meta: "generator", pattern: /^VuePress v?([\d.]+(?:-[\w.]+)?)/ }],
   },
   {
     id: "vitepress",
     name: "VitePress",
     role: "meta",
     signals: [{ global: "__VP_SITE_DATA__" }, { global: "__VP_HASH_MAP__" }],
-    version: [{ meta: "generator", pattern: /^VitePress v?([\d.]+)/ }],
+    version: [{ meta: "generator", pattern: /^VitePress v?([\d.]+(?:-[\w.]+)?)/ }],
   },
   {
     id: "docusaurus",
     name: "Docusaurus",
     role: "meta",
     signals: [{ global: "docusaurus" }],
-    version: [{ meta: "generator", pattern: /^Docusaurus v?([\d.]+)/ }],
+    version: [{ meta: "generator", pattern: /^Docusaurus v?([\d.]+(?:-[\w.]+)?)/ }],
   },
 ];

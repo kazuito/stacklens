@@ -190,6 +190,6 @@ export const reactDefinitions: Definition[] = [
       { selector: "#___gatsby" },
       { selector: "style#gatsby-inlined-css" },
     ],
-    version: [{ meta: "generator", pattern: /^Gatsby ([\d.]+)/ }],
+    version: [{ meta: "generator", pattern: /^Gatsby ([\d.]+(?:-[\w.]+)?)/ }],
   },
 ];
