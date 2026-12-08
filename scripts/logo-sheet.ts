@@ -83,7 +83,7 @@ h1 small { font-weight: 400; color: #555; }
 .body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .theme { min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: var(--bg); color: var(--ink); }
 .light { --bg: #ffffff; --tile: #fafafa; --muted-bg: #f2f2f2; --ink: #171717; --muted: #666666; --line: #ebebeb; }
-.dark { --bg: #0a0a0a; --tile: #111111; --muted-bg: #1a1a1a; --ink: #ededed; --muted: #a1a1a1; --line: #242424; }
+.dark { --bg: #141312; --tile: #1b1a19; --muted-bg: #252422; --ink: #ededed; --muted: #a1a1a1; --line: #302e2c; }
 .sizes { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .stage { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; padding: 4px 6px 2px; border-radius: 10px; background: var(--tile); }
 .tile { display: grid; place-items: center; width: 60px; height: 60px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.1); }
@@ -104,7 +104,7 @@ h1 small { font-weight: 400; color: #555; }
 <script>
 const ENTRIES = ${data};
 const PER_PAGE = ${PER_PAGE};
-const BACKGROUNDS = { light: [255, 255, 255], dark: [10, 10, 10] };
+const BACKGROUNDS = { light: [255, 255, 255], dark: [20, 19, 18] };
 const LOW_CONTRAST = 0.2;
 
 const page = Number(new URLSearchParams(location.search).get("page")) || 0;

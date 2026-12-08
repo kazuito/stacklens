@@ -40,14 +40,14 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0a0a0a;
-  --color-bg-subtle: #111111;
-  --color-bg-muted: #1a1a1a;
+  --color-bg: #141312;
+  --color-bg-subtle: #1b1a19;
+  --color-bg-muted: #252422;
   --color-fg: #ededed;
   --color-fg-muted: #a1a1a1;
   --color-fg-faint: #707070;
-  --color-line: #242424;
-  --color-line-strong: #3a3a3a;
+  --color-line: #302e2c;
+  --color-line-strong: #484542;
 }
 
 @layer base {
