@@ -1,7 +1,16 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: page globals and DOM expandos are untyped by nature
 
-import type { Definition } from "../definition";
-import { hasAttributeMatching, win } from "../page";
+import type { Definition, DetectContext } from "../definition";
+import { hasAttributeMatching, readProp, win } from "../page";
+
+function isOxygen(ctx: DetectContext): boolean {
+  return (
+    /\bOxygen\b/.test(ctx.headers?.get("powered-by") ?? "") ||
+    !!document.querySelector(
+      'link[href*="cdn.shopify.com/oxygen"], script[src*="cdn.shopify.com/oxygen"]',
+    )
+  );
+}
 
 function angularModes(): string[] {
   const modes: string[] = [];
@@ -145,6 +154,30 @@ export const frameworkDefinitions: Definition[] = [
           document.querySelector("[data-page]")?.getAttribute("data-page")?.includes('"component"'),
       },
     ],
+  },
+  {
+    id: "shopify",
+    name: "Shopify",
+    role: "meta",
+    signals: [{ when: () => typeof readProp(win, "Shopify.shop") === "string" }],
+    modes: () => {
+      const theme = readProp(win, "Shopify.theme");
+      const name = theme?.schema_name ?? theme?.name;
+      return ["Liquid theme", typeof name === "string" && name];
+    },
+  },
+  {
+    id: "hydrogen",
+    name: "Hydrogen",
+    role: "meta",
+    signals: [
+      { when: (ctx) => /\bHydrogen\b/.test(ctx.headers?.get("powered-by") ?? "") },
+      {
+        when: (ctx) => isOxygen(ctx) && (ctx.has("remix") || ctx.has("react-router")),
+        likely: true,
+      },
+    ],
+    modes: (ctx) => [isOxygen(ctx) && "Oxygen"],
   },
   {
     id: "vitepress",

@@ -41,6 +41,7 @@ import relay from "@thesvg/icons/relay";
 import remix from "@thesvg/icons/remix";
 import rspack from "@thesvg/icons/rspack";
 import shadcnUi from "@thesvg/icons/shadcn-ui";
+import shopify from "@thesvg/icons/shopify";
 import solid from "@thesvg/icons/solid";
 import stimulus from "@thesvg/icons/stimulus";
 import styledComponents from "@thesvg/icons/styled-components";
@@ -75,6 +76,7 @@ const ICONS: Record<string, IconModule> = {
   fresh,
   gatsby,
   gsap,
+  hydrogen: shopify,
   headlessui: headlessUi,
   hotwire: turbo,
   htmx,
@@ -104,6 +106,7 @@ const ICONS: Record<string, IconModule> = {
   remix,
   rspack,
   shadcn: shadcnUi,
+  shopify,
   solid,
   stimulus,
   "styled-components": styledComponents,
