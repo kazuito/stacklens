@@ -177,6 +177,12 @@ describe("confidence", () => {
 });
 
 describe("version sources", () => {
+  it("ignores a global that holds no version number", () => {
+    vi.stubGlobal("Lib", { version: "concealed" });
+
+    expect(runOne(library({ version: [{ global: "Lib.version" }] }))).toBeUndefined();
+  });
+
   it("reads a global with an optional prefix", () => {
     vi.stubGlobal("Lib", { version: "3.1" });
 

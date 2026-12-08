@@ -156,14 +156,18 @@ export const frameworkDefinitions: Definition[] = [
     id: "lit",
     name: "Lit",
     role: "runtime",
-    version: [
-      () => highestVersion(win.litElementVersions ?? win.reactiveElementVersions),
-      () => highestVersion(win.litHtmlVersions),
-    ],
+    signals: [{ global: "litElementVersions" }, { global: "reactiveElementVersions" }],
+    version: [() => highestVersion(win.litHtmlVersions)],
   },
   { id: "alpine", name: "Alpine.js", role: "runtime", version: [{ global: "Alpine.version" }] },
   { id: "htmx", name: "htmx", role: "runtime", version: [{ global: "htmx.version" }] },
-  { id: "jquery", name: "jQuery", role: "runtime", version: [{ global: "jQuery.fn.jquery" }] },
+  {
+    id: "jquery",
+    name: "jQuery",
+    role: "runtime",
+    signals: [{ global: "jQuery.fn.jquery" }],
+    version: [{ global: "jQuery.fn.jquery" }],
+  },
   { id: "backbone", name: "Backbone", role: "runtime", version: [{ global: "Backbone.VERSION" }] },
   {
     id: "hotwire",

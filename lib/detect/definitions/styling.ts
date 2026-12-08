@@ -56,7 +56,7 @@ export const stylingDefinitions: Definition[] = [
     name: "CSS Modules",
     category: "styling",
     signals: [
-      { className: /^[A-Za-z][\w-]*_[\w-]+__[\w-]{5}$/, likely: true },
+      { className: /^[A-Za-z][\w-]*_[\w-]+__(?=[\w-]*[A-Z0-9])[\w-]{5}$/, likely: true },
       { className: /^_[\w-]+_[a-z0-9]{5}_\d+$/, likely: true },
     ],
   },

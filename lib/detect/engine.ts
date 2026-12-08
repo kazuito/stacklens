@@ -56,7 +56,8 @@ function resolveVersion(source: VersionSource, ctx: DetectContext): string | und
   if (typeof source === "function") value = source(ctx);
   else if ("global" in source) {
     value = readProp(win, source.global);
-    if (typeof value === "string" && source.prefix) value = `${source.prefix}${value}`;
+    if (typeof value !== "string" || !/\d/.test(value)) return undefined;
+    if (source.prefix) value = `${source.prefix}${value}`;
   } else if ("attribute" in source) {
     value = document.querySelector(source.selector)?.getAttribute(source.attribute);
   } else if ("script" in source) {

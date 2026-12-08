@@ -92,17 +92,19 @@ describe("Preact and Fresh", () => {
 });
 
 describe("Lit", () => {
-  it("reports the highest registered version, comparing numerically", () => {
-    vi.stubGlobal("reactiveElementVersions", ["1.6.3", "2.0.4", "2.0.10"]);
+  it("reports the highest lit-html version, comparing numerically", () => {
+    vi.stubGlobal("litHtmlVersions", ["3.1.0", "3.2.1", "3.10.0"]);
 
-    expect(detectFrameworks().frameworks.get("lit")?.version).toBe("2.0.10");
+    expect(detectFrameworks().frameworks.get("lit")?.version).toBe("3.10.0");
   });
 
-  it("falls back to lit-html versions", () => {
-    vi.stubGlobal("litElementVersions", []);
-    vi.stubGlobal("litHtmlVersions", ["3.1.0"]);
+  it("ignores lit-element and reactive-element versions, which lag one major behind Lit", () => {
+    vi.stubGlobal("litElementVersions", ["4.1.1"]);
+    vi.stubGlobal("reactiveElementVersions", ["2.0.4"]);
 
-    expect(detectFrameworks().frameworks.get("lit")?.version).toBe("3.1.0");
+    const lit = detectFrameworks().frameworks.get("lit");
+    expect(lit).toBeDefined();
+    expect(lit?.version).toBeUndefined();
   });
 });
 

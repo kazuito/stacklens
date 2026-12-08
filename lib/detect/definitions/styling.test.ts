@@ -78,3 +78,18 @@ describe("styled-components", () => {
     expect(runAll(stylingDefinitions).libraries.get("styled-components")?.version).toBe("6.1.13");
   });
 });
+
+describe("CSS Modules", () => {
+  it("is likely from hashed class names", () => {
+    document.body.innerHTML = '<div class="NewsArticles_gridOne__F8YYp"></div>';
+
+    expect(runAll(stylingDefinitions).libraries.get("css-modules")?.confidence).toBe("likely");
+  });
+
+  it("ignores BEM names whose last element has five letters", () => {
+    document.body.innerHTML =
+      '<button class="splide__toggle__pause"></button><ul class="footer__sitemap__links"></ul>';
+
+    expect(runAll(stylingDefinitions).libraries.has("css-modules")).toBe(false);
+  });
+});
