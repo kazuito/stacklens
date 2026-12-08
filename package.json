@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "postinstall": "wxt prepare",
-    "logos": "tsx scripts/logo-sheet.ts"
+    "logos": "tsx scripts/logo-sheet.ts",
+    "hero": "tsx scripts/hero.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

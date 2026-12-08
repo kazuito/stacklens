@@ -1,4 +1,4 @@
-![StackLens: see the frontend stack of any page the moment you open the popup. The popup in dark mode shows Next.js 16 App Router, React 19, Tailwind CSS 4, Radix UI and more on ui.shadcn.com](.github/assets/hero.webp)
+![StackLens: see the frontend stack of any page the moment you open the popup. The popup, opened from the StackLens button in a sketched Chrome toolbar, shows Next.js 16 App Router, React 19, Tailwind CSS 4, Radix UI and Vercel Analytics on ui.shadcn.com](.github/assets/hero.webp)
 
 # StackLens
 

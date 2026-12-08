@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>StackLens hero</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 675px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        background: #000;
+        color: #ededed;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      }
+      .frame {
+        position: absolute;
+        inset: 0;
+        mask-image: linear-gradient(90deg, transparent 400px, #000 700px),
+          linear-gradient(#000 470px, transparent 675px);
+        mask-composite: intersect;
+      }
+      .frame > img {
+        position: absolute;
+        inset: 0;
+        mask-image: radial-gradient(
+          360px 300px at 1036px 121px,
+          #000 10%,
+          rgb(0 0 0 / 0.3) 80%
+        );
+      }
+      .glow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(40px 40px at 1036px 121px, rgb(255 255 255 / 0.25), transparent);
+      }
+      .action {
+        position: absolute;
+        left: 1022px;
+        top: 107px;
+        display: grid;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 0.2);
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35), 0 0 24px rgb(255 255 255 / 0.35);
+      }
+      .action img {
+        display: block;
+        width: 16px;
+        height: 16px;
+      }
+      .popup {
+        position: absolute;
+        left: 690px;
+        top: 142px;
+        width: 360px;
+        height: 600px;
+        border: 0;
+        background: #131212;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22), 0 24px 64px rgb(0 0 0 / 0.9);
+      }
+      .brand {
+        position: absolute;
+        left: 96px;
+        top: 250px;
+      }
+      .brand h1 {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 50px;
+        font-weight: 650;
+        letter-spacing: -0.045em;
+      }
+      .brand h1 img {
+        width: 54px;
+        height: 54px;
+      }
+      .brand p {
+        margin-top: 22px;
+        color: #a1a1a1;
+        font-size: 18px;
+        line-height: 1.5;
+        letter-spacing: -0.01em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow"></div>
+    <div class="frame">
+      <img src="browser-frame.svg" alt="" />
+      <div class="action"><img src="icon.svg" alt="" /></div>
+    </div>
+    <iframe class="popup" src="popup.html" title="Popup"></iframe>
+    <div class="brand">
+      <h1><img src="icon.svg" alt="" />StackLens</h1>
+      <p>See the frontend stack of any page<br />the moment you open the popup.</p>
+    </div>
+    <script>
+      const popup = document.querySelector(".popup");
+      popup.addEventListener("load", () => {
+        const body = popup.contentDocument.body;
+        new ResizeObserver(() => {
+          popup.style.height = `${body.scrollHeight}px`;
+        }).observe(body);
+      });
+    </script>
+  </body>
+</html>
