@@ -2,13 +2,16 @@ import alpinejs from "@thesvg/icons/alpinejs";
 import amp from "@thesvg/icons/amp";
 import angular from "@thesvg/icons/angular";
 import angularjs from "@thesvg/icons/angularjs";
+import antDesign from "@thesvg/icons/ant-design";
 import apacheEcharts from "@thesvg/icons/apache-echarts";
 import apolloGraphql from "@thesvg/icons/apollo-graphql";
 import arkUi from "@thesvg/icons/ark-ui";
 import astro from "@thesvg/icons/astro";
+import backbonedotjs from "@thesvg/icons/backbonedotjs";
 import baseUi from "@thesvg/icons/base-ui";
 import bootstrap from "@thesvg/icons/bootstrap";
 import bulma from "@thesvg/icons/bulma";
+import chakraUi from "@thesvg/icons/chakra-ui";
 import chartjs from "@thesvg/icons/chartjs";
 import cssModules from "@thesvg/icons/css-modules";
 import d3 from "@thesvg/icons/d3";
@@ -35,6 +38,7 @@ import maplibre from "@thesvg/icons/maplibre";
 import marko from "@thesvg/icons/marko";
 import mobx from "@thesvg/icons/mobx";
 import motion from "@thesvg/icons/motion";
+import mui from "@thesvg/icons/mui";
 import nextjs from "@thesvg/icons/nextjs";
 import nextra from "@thesvg/icons/nextra";
 import nuxt from "@thesvg/icons/nuxt";
@@ -62,7 +66,6 @@ import squarespace from "@thesvg/icons/squarespace";
 import stimulus from "@thesvg/icons/stimulus";
 import styledComponents from "@thesvg/icons/styled-components";
 import svelte from "@thesvg/icons/svelte";
-import svelteKit from "@thesvg/icons/svelte-kit";
 import swiper from "@thesvg/icons/swiper";
 import tailwindcss from "@thesvg/icons/tailwindcss";
 import tanstack from "@thesvg/icons/tanstack";
@@ -83,6 +86,9 @@ import wordpress from "@thesvg/icons/wordpress";
 
 const ICONS: Record<string, IconModule> = {
   amp,
+  antd: antDesign,
+  backbone: backbonedotjs,
+  chakra: chakraUi,
   chartjs,
   d3,
   echarts: apacheEcharts,
@@ -93,6 +99,7 @@ const ICONS: Record<string, IconModule> = {
   mapbox,
   maplibre,
   marko,
+  mui,
   nextra,
   "phoenix-liveview": phoenixFramework,
   pixi: pixijs,
@@ -154,7 +161,7 @@ const ICONS: Record<string, IconModule> = {
   stimulus,
   "styled-components": styledComponents,
   svelte,
-  sveltekit: svelteKit,
+  sveltekit: svelte,
   tailwind: tailwindcss,
   "tanstack-query": tanstack,
   "tanstack-router": tanstack,
@@ -170,8 +177,11 @@ const ICONS: Record<string, IconModule> = {
   webpack,
 };
 
+export const logoIds = Object.keys(ICONS);
+
 /** Logos with dark fills and no dark variant; the popup inverts them on dark backgrounds */
 const INVERT_ON_DARK = new Set([
+  "apollo",
   "mapbox",
   "nextra",
   "pixi",
@@ -182,11 +192,12 @@ const INVERT_ON_DARK = new Set([
   "css-modules",
   "quasar",
   "react-router",
-  "styled-components",
-  "sveltekit",
   "three",
   "unocss",
 ]);
+
+/** Wordmark logos that are unreadable at 14px; they use the square mono mark filled with the brand color */
+const BRAND_MARK = new Set(["jquery", "styled-components"]);
 
 export interface Logo {
   light: string;
@@ -202,9 +213,12 @@ export function logoFor(id: string): Logo | null {
   const icon = ICONS[id];
   if (!icon) return null;
   const { variants } = icon;
+  const mark = BRAND_MARK.has(id)
+    ? variants.mono?.replace("<svg ", `<svg fill="#${icon.hex}" `)
+    : undefined;
   return {
-    light: dataUri(variants.light ?? variants.default ?? icon.svg),
-    dark: dataUri(variants.dark ?? variants.default ?? icon.svg),
+    light: dataUri(mark ?? variants.light ?? variants.default ?? icon.svg),
+    dark: dataUri(mark ?? variants.dark ?? variants.default ?? icon.svg),
     invertOnDark: INVERT_ON_DARK.has(id),
   };
 }

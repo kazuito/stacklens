@@ -4,7 +4,7 @@ Chrome extension (MV3) that inspects the current tab's frontend stack (framework
 
 ## Stack
 
-WXT, TypeScript, React 19 (popup only), `@thesvg/icons` (logos), Biome. Package manager: pnpm.
+WXT, TypeScript, React 19 + Tailwind CSS 4 (popup only), `@thesvg/icons` (logos), Biome. Package manager: pnpm.
 
 ## Commands
 
@@ -12,6 +12,7 @@ WXT, TypeScript, React 19 (popup only), `@thesvg/icons` (logos), Biome. Package 
 - `pnpm build`: build into `.output/chrome-mv3` (load it unpacked from `chrome://extensions`)
 - `pnpm compile`: type check
 - `pnpm check`: Biome format + lint with fixes (`pnpm lint` checks only)
+- `pnpm logos`: render every detector's logo on the popup's light and dark backgrounds into `.output/logo-sheet/` (needs Chrome; set `CHROME_PATH` if it isn't found)
 
 Run `pnpm compile`, `pnpm lint` and `pnpm build` before finishing a change.
 
@@ -33,7 +34,8 @@ Run `pnpm compile`, `pnpm lint` and `pnpm build` before finishing a change.
 - `lib/detect/react.ts`: React fiber walk (roots, context provider values, component names, prop names).
 - `lib/detect/styles.ts`: reads the CSSOM and stylesheet text (Tailwind header comment, v4 `@property` / `@layer`).
 - `lib/detect/rendering.ts`: re-fetches `location.href` to judge server- vs client-rendered from the initial HTML text length; also passes response headers along.
-- `lib/logos.ts`: maps finding ids to logos from `@thesvg/icons` (bundled, light/dark variants). Add an entry when you add a detector whose logo exists on thesvg.org; others fall back to a monogram.
+- `entrypoints/popup/`: `App.tsx` composes the popup from `components/`; `useInspection.ts` runs the scan, `sort.ts` orders layers and libraries. `style.css` holds the Tailwind `@theme` tokens (colors, `text-meta`/`label`/`body`/`title`) and their dark overrides.
+- `lib/logos.ts`: maps finding ids to logos from `@thesvg/icons` (bundled, light/dark variants). Add an entry when you add a detector whose logo exists on thesvg.org; others fall back to a monogram. Logos with dark fills go in `INVERT_ON_DARK`; wordmarks that can't be read at 14px go in `BRAND_MARK`.
 
 ## Adding a detector
 
@@ -73,17 +75,30 @@ Rules:
 - Framework `role`: `meta` (meta-framework) > `router` > `runtime`. The popup sorts layers in that order.
 - Prefer verified runtime signals (globals, attributes, context shapes) over class-name heuristics. Mark heuristic signals `likely: true`.
 - Detector code should not throw on odd pages: use `readProp` and guard `typeof` checks (the engine still catches per definition).
+- Popup styling is Tailwind utilities only. Use the theme tokens (`bg-bg-subtle`, `text-fg-muted`, `border-line`, ...) instead of raw colors, and keep class names literal (pick from a map rather than building `dot-${x}`) so Tailwind can find them. Tailwind only scans `entrypoints/popup/`.
+- Keep the popup's logo sizes and backgrounds in sync with `scripts/logo-sheet.ts`.
 - No comments that restate the code.
 
 ## Testing
 
 No automated tests. To check detection on a real site, open it with agent-browser and evaluate the built `.output/chrome-mv3/detector.js` in the page (wrap it in `Promise.resolve(...)` and print `JSON.stringify` of the result). Sites to compare: linear.app/login (React Router Data mode), reactrouter.com (Framework mode), ui.shadcn.com (Next.js App Router + Tailwind 4 + Radix), nuxt.com, svelte.dev, angular.dev, astro.build, tanstack.com.
 
+After touching `lib/logos.ts`, run `pnpm logos` and look at the result:
+
+- `page-N.png`: 24 cards per image, sized to be read without downscaling.
+  - Each card shows the light and the dark popup background.
+  - On each background: the logo at 48px, the 40px/32px tiles and a chip, rendered the same way the popup renders them.
+  - `%` is the share of logo pixels that stand out from the background. Red cards are below 20%.
+- `sheet.html`: every card on one page, for people to open in a browser. `?page=N` shows one page.
+- stdout: ids without a logo, logo ids with no matching definition, and the low-contrast cards.
+- A low score can be a false alarm. Next.js scores low on dark because its black disc disappears, but the white N stays readable. Check the image before changing anything.
+
 ## Known gaps
 
 - React version is exact only when React DevTools is installed; otherwise it's inferred from the FiberRoot shape (`18` / `19+`).
 - tanstack.com reports TanStack Start but no React; this hasn't been investigated yet.
-- No logo on theSVG for Emotion, Lenis, StyleX, AOS, Vuex, Vue I18n, Module Federation, VuePress, Locomotive Scroll, Barba.js (monogram fallback). Starlight uses the Astro logo.
+- Some detectors have no theSVG logo and fall back to a monogram; `pnpm logos` lists them. Starlight uses the Astro logo, SvelteKit the Svelte logo (theSVG's SvelteKit icon is a wordmark).
+- Fresh and Stimulus have low contrast on the light background (yellow / mint brand colors).
 - Chart and map libraries are found only in the top document; demos rendered inside iframes (e.g. highcharts.com/demo, echarts.apache.org/examples) show nothing.
 - Marko 6 is detected from its default runtime id (`window.M` + `<!--M_` comments); a custom `runtimeId` or Marko 5 without `data-marko` attributes is missed.
 - Rspack is told apart from webpack by its `rspackChunk*` global (2.x default) or the `__webpack_require__.ruid` runtime (1.x default). An Rspack 2 build that sets `chunkLoadingGlobal: "webpackChunk…"` reads as webpack, and ESM output (e.g. rspack.rs) leaves no global at all.
