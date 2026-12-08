@@ -2,6 +2,7 @@
   "name": "stacklens",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Inspect the frontend framework and libraries of the current page",
   "type": "module",
   "packageManager": "pnpm@12.26.0",
