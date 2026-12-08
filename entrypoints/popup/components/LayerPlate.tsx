@@ -24,12 +24,12 @@ export function LayerPlate({ finding, depth }: LayerPlateProps) {
       <Logo id={finding.id} name={finding.name} size="chip" />
       <Homepage
         id={finding.id}
-        className="whitespace-nowrap rounded-sm text-label font-medium"
+        className="min-w-0 truncate rounded-sm text-label font-medium"
         linkClassName="decoration-fg-faint underline-offset-3 hover:underline"
       >
         {finding.name}
       </Homepage>
-      <Version value={finding.version} className="whitespace-nowrap" />
+      <Version value={finding.version} />
       {finding.confidence === "likely" && <LikelyBadge />}
       <RoleDetails finding={finding} />
     </li>
