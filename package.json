@@ -1,5 +1,5 @@
 {
-  "name": "stack-lens",
+  "name": "stacklens",
   "version": "0.1.0",
   "private": true,
   "description": "Inspect the frontend framework and libraries of the current page",

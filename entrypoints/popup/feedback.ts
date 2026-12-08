@@ -1,7 +1,7 @@
 import type { Report } from "@/lib/types";
 import { reportToMarkdown } from "./markdown";
 
-const ISSUES_URL = "https://github.com/kazuito/stack-lens/issues/new";
+const ISSUES_URL = "https://github.com/kazuito/stacklens/issues/new";
 const MAX_URL_LENGTH = 7000;
 
 function issueUrl(title: string | undefined, sections: string[]) {
@@ -22,7 +22,7 @@ export function feedbackUrl(report?: Report) {
     "",
     "## Environment",
     "",
-    `- Stack Lens ${version}`,
+    `- StackLens ${version}`,
     `- ${navigator.userAgent}`,
   ];
   if (!report) return issueUrl(undefined, sections);

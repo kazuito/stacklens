@@ -26,7 +26,7 @@ export function Stage({ host, rendering, onRescan, busy = false, menu, children 
       />
       <header className="relative flex h-11 items-center gap-2 pr-2 pl-4">
         <span className="min-w-0 flex-1 truncate text-label font-medium text-fg-muted">
-          {host ?? "Stack Lens"}
+          {host ?? "StackLens"}
         </span>
         {rendering && rendering.verdict !== "unknown" && (
           <RenderingPill verdict={rendering.verdict} />

@@ -7,9 +7,9 @@ export default defineConfig({
     plugins: [tailwindcss()],
   }),
   manifest: {
-    name: "Stack Lens",
+    name: "StackLens",
     description: "Inspect the frontend framework and key libraries of the current page.",
     permissions: ["activeTab", "scripting"],
-    action: { default_title: "Stack Lens" },
+    action: { default_title: "StackLens" },
   },
 });

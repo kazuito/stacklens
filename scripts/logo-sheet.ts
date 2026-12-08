@@ -60,7 +60,7 @@ function sheetHtml(entries: Entry[]): string {
 <html>
 <head>
 <meta charset="utf-8">
-<title>Stack Lens logos</title>
+<title>StackLens logos</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -98,7 +98,7 @@ h1 small { font-weight: 400; color: #555; }
 </style>
 </head>
 <body>
-<h1>Stack Lens logos <small id="summary"></small></h1>
+<h1>StackLens logos <small id="summary"></small></h1>
 <div class="grid" id="grid"></div>
 <script id="report" type="application/json"></script>
 <script>

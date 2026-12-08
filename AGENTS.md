@@ -1,4 +1,4 @@
-# Stack Lens
+# StackLens
 
 Chrome extension (MV3) that inspects the current tab's frontend stack (frameworks with mode/version, key libraries) the moment the popup opens.
 

@@ -3,7 +3,7 @@
 import { type Definition, derive } from "../definition";
 import { win } from "../page";
 
-const PROBE_CHUNK_ID = "__stack_lens_probe__";
+const PROBE_CHUNK_ID = "__stacklens_probe__";
 
 /** Rspack 1.x injects `__webpack_require__.ruid` by default; a chunk pushed into a live loading global receives `__webpack_require__` */
 const rspackUniqueId = derive((ctx): string | undefined => {

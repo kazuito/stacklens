@@ -48,7 +48,7 @@ export function reportToMarkdown(report: Report) {
     `- Rendering: ${RENDERING_LABEL[verdict]}${
       initialTextLength === null ? "" : `, ${initialTextLength} chars of text in the initial HTML`
     }`,
-    `- Scanned: ${report.scannedAt} by Stack Lens`,
+    `- Scanned: ${report.scannedAt} by StackLens`,
     "",
     "## Frameworks",
     "",
