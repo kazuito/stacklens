@@ -31,11 +31,11 @@ export function Logo({ id, name, size }: LogoProps) {
     );
   }
   return (
-    <picture
+    <span
       className={cn("block flex-none", box, logo.invertOnDark && "dark:invert dark:hue-rotate-180")}
     >
-      <source srcSet={logo.dark} media="(prefers-color-scheme: dark)" />
-      <img src={logo.light} alt="" className="block size-full object-contain" />
-    </picture>
+      <img src={logo.light} alt="" className="block size-full object-contain dark:hidden" />
+      <img src={logo.dark} alt="" className="hidden size-full object-contain dark:block" />
+    </span>
   );
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Rendering } from "@/lib/types";
 import { cn } from "../cn";
+import { IconButton } from "./IconButton";
 
 const VERDICT = {
   server: { detail: "SSR / SSG", title: "Server-rendered", dot: "bg-ok" },
@@ -12,10 +13,11 @@ interface StageProps {
   rendering?: Rendering;
   onRescan: () => void;
   busy?: boolean;
+  menu: ReactNode;
   children?: ReactNode;
 }
 
-export function Stage({ host, rendering, onRescan, busy = false, children }: StageProps) {
+export function Stage({ host, rendering, onRescan, busy = false, menu, children }: StageProps) {
   return (
     <div className="relative overflow-hidden border-b border-line bg-bg-subtle">
       <div
@@ -29,7 +31,10 @@ export function Stage({ host, rendering, onRescan, busy = false, children }: Sta
         {rendering && rendering.verdict !== "unknown" && (
           <RenderingPill verdict={rendering.verdict} />
         )}
-        <RescanButton onClick={onRescan} disabled={busy} />
+        <div className="flex" data-capture-exclude="">
+          <RescanButton onClick={onRescan} disabled={busy} />
+          {menu}
+        </div>
       </header>
       {children && <div className="relative px-4 pt-1 pb-5">{children}</div>}
     </div>
@@ -51,14 +56,7 @@ function RenderingPill({ verdict }: { verdict: keyof typeof VERDICT }) {
 
 function RescanButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
   return (
-    <button
-      type="button"
-      className="grid size-7 cursor-pointer place-items-center rounded-md text-fg-muted transition-colors hover:not-disabled:bg-bg-muted hover:not-disabled:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg disabled:cursor-default disabled:opacity-50"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label="Rescan"
-      title="Rescan"
-    >
+    <IconButton label="Rescan" onClick={onClick} disabled={disabled}>
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
         <path
           d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.75h-2.75"
@@ -69,6 +67,6 @@ function RescanButton({ onClick, disabled }: { onClick: () => void; disabled: bo
           strokeLinejoin="round"
         />
       </svg>
-    </button>
+    </IconButton>
   );
 }

@@ -1,3 +1,4 @@
+import { MoreMenu } from "./components/MoreMenu";
 import { ReportView } from "./components/ReportView";
 import { LibrariesSkeleton, StageSkeleton } from "./components/Skeleton";
 import { Stage } from "./components/Stage";
@@ -10,7 +11,7 @@ export function App() {
 
   return (
     <main className="pb-4">
-      <Stage onRescan={inspect} busy={!result}>
+      <Stage onRescan={inspect} busy={!result} menu={<MoreMenu />}>
         {!result && <StageSkeleton />}
       </Stage>
       {result ? (

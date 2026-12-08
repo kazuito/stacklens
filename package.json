@@ -15,8 +15,10 @@
     "logos": "tsx scripts/logo-sheet.ts"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@thesvg/icons": "^4.1.1",
     "cn": "^0.5.2",
+    "html-to-image": "^1.11.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

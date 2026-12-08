@@ -37,6 +37,8 @@ export async function detect(): Promise<Report> {
 
   return {
     url: location.href,
+    title: document.title,
+    scannedAt: new Date().toISOString(),
     frameworks: [...collector.frameworks.values()],
     libraries: [...collector.libraries.values()],
     rendering: initial.rendering,

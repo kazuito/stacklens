@@ -1,0 +1,76 @@
+import type {
+  FrameworkFinding,
+  FrameworkRole,
+  LibraryCategory,
+  LibraryFinding,
+  Report,
+} from "@/lib/types";
+import { sortFrameworks, sortLibraries } from "./sort";
+
+const ROLE_LABEL: Record<FrameworkRole, string> = {
+  meta: "meta-framework",
+  router: "router",
+  runtime: "runtime",
+};
+
+const CATEGORY_LABEL: Record<LibraryCategory, string> = {
+  styling: "Styling",
+  components: "Components",
+  animation: "Animation",
+  graphics: "Graphics",
+  state: "State",
+  build: "Build",
+  other: "Other",
+};
+
+const RENDERING_LABEL = {
+  server: "Server-rendered (SSR / SSG)",
+  client: "Client-rendered (CSR)",
+  unknown: "Unknown",
+} as const;
+
+function findingLine(
+  { name, version, modes, confidence }: FrameworkFinding | LibraryFinding,
+  kind?: string,
+) {
+  const facts = [kind, ...modes, confidence === "likely" && "likely"].filter(Boolean);
+  return `- **${name}**${version ? ` ${version}` : ""}${facts.length ? ` (${facts.join(", ")})` : ""}`;
+}
+
+export function reportToMarkdown(report: Report) {
+  const { verdict, initialTextLength } = report.rendering;
+  const lines = [
+    `# Frontend stack of ${new URL(report.url).host}`,
+    "",
+    `- URL: ${report.url}`,
+    ...(report.title ? [`- Title: ${report.title}`] : []),
+    `- Rendering: ${RENDERING_LABEL[verdict]}${
+      initialTextLength === null ? "" : `, ${initialTextLength} chars of text in the initial HTML`
+    }`,
+    `- Scanned: ${report.scannedAt} by Stack Lens`,
+    "",
+    "## Frameworks",
+    "",
+  ];
+
+  const frameworks = sortFrameworks(report.frameworks);
+  if (frameworks.length === 0) lines.push("None detected");
+  for (const finding of frameworks) lines.push(findingLine(finding, ROLE_LABEL[finding.role]));
+
+  const libraries = sortLibraries(report.libraries);
+  if (libraries.length > 0) lines.push("", "## Libraries");
+  let category: LibraryCategory | undefined;
+  for (const finding of libraries) {
+    if (finding.category !== category) {
+      category = finding.category;
+      lines.push("", `### ${CATEGORY_LABEL[category]}`, "");
+    }
+    lines.push(findingLine(finding));
+  }
+
+  lines.push(
+    "",
+    "Versions shown as ranges (e.g. `19+`, `5.x`) are inferred. Items marked likely come from heuristics.",
+  );
+  return `${lines.join("\n")}\n`;
+}

@@ -2,6 +2,7 @@ import type { Report } from "@/lib/types";
 import { sortFrameworks, sortLibraries } from "../sort";
 import { LayerPlate } from "./LayerPlate";
 import { LibraryChip } from "./LibraryChip";
+import { MoreMenu } from "./MoreMenu";
 import { Stage } from "./Stage";
 import { NoFramework, TopLayer } from "./TopLayer";
 
@@ -16,7 +17,12 @@ export function ReportView({ report, onRescan }: ReportViewProps) {
 
   return (
     <main className="pb-4">
-      <Stage host={new URL(report.url).host} rendering={report.rendering} onRescan={onRescan}>
+      <Stage
+        host={new URL(report.url).host}
+        rendering={report.rendering}
+        onRescan={onRescan}
+        menu={<MoreMenu report={report} />}
+      >
         {top ? <TopLayer finding={top} /> : <NoFramework />}
       </Stage>
       {rest.length > 0 && (

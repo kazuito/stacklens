@@ -38,6 +38,8 @@ export interface Rendering {
 
 export interface Report {
   url: string;
+  title: string;
+  scannedAt: string;
   frameworks: FrameworkFinding[];
   libraries: LibraryFinding[];
   rendering: Rendering;
