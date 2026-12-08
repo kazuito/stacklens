@@ -159,7 +159,7 @@ function detectAnimation(collector: Collector, snapshot: PageSnapshot, tree: Rea
   const handoff = typeof win.MotionHandoffAnimation === "function";
   const projection = hasAttributeMatching(snapshot, /^data-projection-id$/);
   if (motionContext || handoff || projection || motionProps.length >= 2) {
-    collector.library("motion", "Motion (Framer Motion)", "animation", {
+    collector.library("motion", "Motion", "animation", {
       confidence: motionContext || handoff || projection ? "certain" : "likely",
     });
   }
