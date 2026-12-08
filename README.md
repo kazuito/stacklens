@@ -1,13 +1,8 @@
-<div align="center">
-  <img src=".github/assets/hero.webp" alt="StackLens: see the frontend stack of any page the moment you open the popup. The popup in dark mode shows Next.js 16 App Router, React 19, Tailwind CSS 4, Radix UI and more on ui.shadcn.com">
-  <p>
-    <a href="https://github.com/kazuito/stacklens/releases/latest"><img src="https://img.shields.io/github/v/release/kazuito/stacklens?style=flat-square&color=000&label=release" alt="Latest release"></a>
-    <a href="https://github.com/kazuito/stacklens/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/kazuito/stacklens/ci.yml?style=flat-square&color=000&label=ci" alt="CI"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-000?style=flat-square" alt="MIT license"></a>
-  </p>
-</div>
+![StackLens: see the frontend stack of any page the moment you open the popup. The popup in dark mode shows Next.js 16 App Router, React 19, Tailwind CSS 4, Radix UI and more on ui.shadcn.com](.github/assets/hero.webp)
 
-<br>
+# StackLens
+
+A Chrome extension that shows the frontend stack of any page the moment you open the popup.
 
 ## Features
 
@@ -17,7 +12,7 @@
 - **Private by design.** Runs only when you open the popup, with nothing but `activeTab` and `scripting`. Nothing leaves your browser.
 - **Share it.** Copy the report as Markdown or the popup as an image.
 
-<img src=".github/assets/frameworks.webp" alt="StackLens on nuxt.com showing Nuxt 4, Vue Router and Vue 3.5 in light mode, and on linear.app showing React Router 8 in Data mode with React 19, TanStack Query and MobX in dark mode">
+![StackLens on nuxt.com showing Nuxt 4, Vue Router and Vue 3.5 in light mode, and on linear.app showing React Router 8 in Data mode with React 19, TanStack Query and MobX in dark mode](.github/assets/frameworks.webp)
 
 ## Install
 
