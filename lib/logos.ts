@@ -1,0 +1,156 @@
+import alpinejs from "@thesvg/icons/alpinejs";
+import angular from "@thesvg/icons/angular";
+import angularjs from "@thesvg/icons/angularjs";
+import apolloGraphql from "@thesvg/icons/apollo-graphql";
+import arkUi from "@thesvg/icons/ark-ui";
+import astro from "@thesvg/icons/astro";
+import baseUi from "@thesvg/icons/base-ui";
+import bootstrap from "@thesvg/icons/bootstrap";
+import bulma from "@thesvg/icons/bulma";
+import cssModules from "@thesvg/icons/css-modules";
+import docusaurus from "@thesvg/icons/docusaurus";
+import ember from "@thesvg/icons/ember";
+import fresh from "@thesvg/icons/fresh";
+import gatsby from "@thesvg/icons/gatsby";
+import gsap from "@thesvg/icons/gsap";
+import headlessUi from "@thesvg/icons/headless-ui";
+import htmx from "@thesvg/icons/htmx";
+import inertia from "@thesvg/icons/inertia";
+import ionic from "@thesvg/icons/ionic";
+import jquery from "@thesvg/icons/jquery";
+import lit from "@thesvg/icons/lit";
+import livewire from "@thesvg/icons/livewire";
+import lottiefiles from "@thesvg/icons/lottiefiles";
+import mantine from "@thesvg/icons/mantine";
+import mobx from "@thesvg/icons/mobx";
+import motion from "@thesvg/icons/motion";
+import nextjs from "@thesvg/icons/nextjs";
+import nuxt from "@thesvg/icons/nuxt";
+import pandacss from "@thesvg/icons/pandacss";
+import parcel from "@thesvg/icons/parcel";
+import pinia from "@thesvg/icons/pinia";
+import preact from "@thesvg/icons/preact";
+import quasar from "@thesvg/icons/quasar";
+import qwik from "@thesvg/icons/qwik";
+import radixUi from "@thesvg/icons/radix-ui";
+import react from "@thesvg/icons/react";
+import reactAria from "@thesvg/icons/react-aria";
+import reactRouter from "@thesvg/icons/react-router";
+import redux from "@thesvg/icons/redux";
+import relay from "@thesvg/icons/relay";
+import remix from "@thesvg/icons/remix";
+import shadcnUi from "@thesvg/icons/shadcn-ui";
+import solid from "@thesvg/icons/solid";
+import stimulus from "@thesvg/icons/stimulus";
+import styledComponents from "@thesvg/icons/styled-components";
+import svelte from "@thesvg/icons/svelte";
+import svelteKit from "@thesvg/icons/svelte-kit";
+import tailwindcss from "@thesvg/icons/tailwindcss";
+import tanstack from "@thesvg/icons/tanstack";
+import threejs from "@thesvg/icons/threejs";
+import turbo from "@thesvg/icons/turbo";
+import turbopack from "@thesvg/icons/turbopack";
+import type { IconModule } from "@thesvg/icons/types";
+import unocss from "@thesvg/icons/unocss";
+import vite from "@thesvg/icons/vite";
+import vitepress from "@thesvg/icons/vitepress";
+import vue from "@thesvg/icons/vue";
+import vuetify from "@thesvg/icons/vuetify";
+import webpack from "@thesvg/icons/webpack";
+
+const ICONS: Record<string, IconModule> = {
+  alpine: alpinejs,
+  angular,
+  angularjs,
+  apollo: apolloGraphql,
+  ark: arkUi,
+  astro,
+  "base-ui": baseUi,
+  bootstrap,
+  bulma,
+  "css-modules": cssModules,
+  docusaurus,
+  ember,
+  fresh,
+  gatsby,
+  gsap,
+  headlessui: headlessUi,
+  hotwire: turbo,
+  htmx,
+  inertia,
+  ionic,
+  jquery,
+  lit,
+  livewire,
+  lottie: lottiefiles,
+  mantine,
+  mobx,
+  motion,
+  next: nextjs,
+  nuxt,
+  panda: pandacss,
+  parcel,
+  pinia,
+  preact,
+  quasar,
+  qwik,
+  radix: radixUi,
+  react,
+  "react-aria": reactAria,
+  "react-router": reactRouter,
+  redux,
+  relay,
+  remix,
+  shadcn: shadcnUi,
+  solid,
+  stimulus,
+  "styled-components": styledComponents,
+  svelte,
+  sveltekit: svelteKit,
+  tailwind: tailwindcss,
+  "tanstack-query": tanstack,
+  "tanstack-router": tanstack,
+  "tanstack-start": tanstack,
+  three: threejs,
+  turbopack,
+  unocss,
+  vite,
+  vitepress,
+  vue,
+  "vue-router": vue,
+  vuetify,
+  webpack,
+};
+
+/** Logos with dark fills and no dark variant; the popup inverts them on dark backgrounds */
+const INVERT_ON_DARK = new Set([
+  "alpine",
+  "css-modules",
+  "quasar",
+  "react-router",
+  "styled-components",
+  "sveltekit",
+  "three",
+  "unocss",
+]);
+
+export interface Logo {
+  light: string;
+  dark: string;
+  invertOnDark: boolean;
+}
+
+function dataUri(svg: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+export function logoFor(id: string): Logo | null {
+  const icon = ICONS[id];
+  if (!icon) return null;
+  const { variants } = icon;
+  return {
+    light: dataUri(variants.light ?? variants.default ?? icon.svg),
+    dark: dataUri(variants.dark ?? variants.default ?? icon.svg),
+    invertOnDark: INVERT_ON_DARK.has(id),
+  };
+}

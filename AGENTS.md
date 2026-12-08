@@ -4,7 +4,7 @@ Chrome extension (MV3) that inspects the current tab's frontend stack (framework
 
 ## Stack
 
-WXT, TypeScript, React 19 (popup only), Biome. Package manager: pnpm.
+WXT, TypeScript, React 19 (popup only), `@thesvg/icons` (logos), Biome. Package manager: pnpm.
 
 ## Commands
 
@@ -33,7 +33,7 @@ Run `pnpm compile`, `pnpm lint` and `pnpm build` before finishing a change.
 - `lib/detect/libraries.ts`: styling (Tailwind v3/v4 and others), UI components (Radix, Base UI, ...), animation (Motion, GSAP, ...), state, build tools.
 - `lib/detect/styles.ts`: reads the CSSOM and stylesheet text (Tailwind header comment, v4 `@property` / `@layer`).
 - `lib/detect/rendering.ts`: re-fetches `location.href` to judge server- vs client-rendered from the initial HTML text length; also passes response headers along.
-- `lib/brands.ts`: brand colors for framework layers in the popup.
+- `lib/logos.ts`: maps finding ids to logos from `@thesvg/icons` (bundled, light/dark variants). Add an entry when you add a detector whose logo exists on thesvg.org; others fall back to a monogram.
 
 ## Conventions
 
@@ -52,4 +52,4 @@ No automated tests. To check detection on a real site, open it with agent-browse
 
 - React version is exact only when React DevTools is installed; otherwise it's inferred from the FiberRoot shape (`18` / `19+`).
 - tanstack.com reports TanStack Start but no React; this hasn't been investigated yet.
-- No icons yet.
+- No logo on theSVG for Emotion, Lenis, StyleX, AOS, Vuex, Vue I18n, Module Federation (monogram fallback).
