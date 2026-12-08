@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { runAll } from "@/test/context";
+import { stylingDefinitions } from "./styling";
+
+const UTILITIES = [
+  "flex",
+  "grid",
+  "items-center",
+  "justify-between",
+  "gap-4",
+  "px-4",
+  "py-2",
+  "mt-8",
+  "w-full",
+  "h-10",
+  "text-sm",
+  "font-medium",
+  "leading-6",
+  "bg-white",
+  "border",
+  "rounded-lg",
+  "shadow-sm",
+  "opacity-50",
+  "z-10",
+  "overflow-hidden",
+  "truncate",
+  "relative",
+  "transition",
+  "duration-200",
+  "cursor-pointer",
+  "w-[37px]",
+];
+const VARIANTS = ["hover:bg-gray-50", "md:flex", "dark:text-white"];
+
+function renderClasses(classes: string[]) {
+  document.body.innerHTML = `<div class="${classes.join(" ")}"></div>`;
+}
+
+describe("Tailwind CSS", () => {
+  it("is likely from enough utilities and variants", () => {
+    renderClasses([...UTILITIES, ...VARIANTS]);
+
+    expect(runAll(stylingDefinitions).libraries.get("tailwind")).toMatchObject({
+      confidence: "likely",
+    });
+  });
+
+  it("needs variants as well as utilities", () => {
+    renderClasses([...UTILITIES, VARIANTS[0] ?? ""]);
+
+    expect(runAll(stylingDefinitions).has("tailwind")).toBe(false);
+  });
+
+  it("prefers the license header version over the CSS variable range", () => {
+    document.body.style.setProperty("--tw-border-style", "solid");
+
+    const finding = runAll(stylingDefinitions, {
+      styles: { tailwindHeader: "4.1.11", tailwindV4Rules: true },
+    }).libraries.get("tailwind");
+
+    expect(finding).toMatchObject({ version: "4.1.11", confidence: "certain" });
+  });
+
+  it.each([
+    ["--tw-border-style", "4.x"],
+    ["--tw-ring-offset-shadow", "3.x"],
+  ])("infers %s as version %s", (variable, version) => {
+    document.body.style.setProperty(variable, "0");
+
+    expect(runAll(stylingDefinitions).libraries.get("tailwind")?.version).toBe(version);
+  });
+});
+
+describe("styled-components", () => {
+  it("reads the version from its style tag", () => {
+    document.head.innerHTML = '<style data-styled="active" data-styled-version="6.1.13"></style>';
+
+    expect(runAll(stylingDefinitions).libraries.get("styled-components")?.version).toBe("6.1.13");
+  });
+});

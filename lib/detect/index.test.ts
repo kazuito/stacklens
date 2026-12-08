@@ -1,0 +1,107 @@
+import { describe, expect, it, vi } from "vitest";
+import { htmlResponse, stubFetch } from "@/test/fetch";
+import { component, provider, react19FiberRoot, renderTree } from "@/test/react-fiber";
+import { detect } from "./index";
+
+const ssrHtml = `<body><div id="__next"><h1>${"Docs ".repeat(60)}</h1></div></body>`;
+
+describe("detect", () => {
+  it("reports a Next.js App Router page with Tailwind 4", async () => {
+    stubFetch({ [location.href]: () => htmlResponse(ssrHtml, { "x-nextjs-prerender": "1" }) });
+    document.head.innerHTML = "<style>/*! tailwindcss v4.1.11 | MIT License */</style>";
+    document.title = "Docs";
+    vi.stubGlobal("__next_f", []);
+    vi.stubGlobal("next", { version: "15.3.0", appDir: true });
+    renderTree(
+      [provider({ theme: "dark" }, [component({ displayName: "Layout" })])],
+      react19FiberRoot,
+    );
+
+    const report = await detect();
+
+    expect(report).toMatchObject({
+      url: location.href,
+      title: "Docs",
+      rendering: { verdict: "server", initialTextLength: 240 },
+    });
+    expect(new Date(report.scannedAt).toISOString()).toBe(report.scannedAt);
+    expect(report.durationMs).toBeGreaterThanOrEqual(0);
+    expect(report.frameworks).toEqual(
+      expect.arrayContaining([
+        {
+          id: "react",
+          name: "React",
+          role: "runtime",
+          version: "19+",
+          modes: ["createRoot / hydrateRoot"],
+          confidence: "certain",
+        },
+        {
+          id: "next",
+          name: "Next.js",
+          role: "meta",
+          version: "15.3.0",
+          modes: ["App Router", "Prerendered"],
+          confidence: "certain",
+        },
+      ]),
+    );
+    expect(report.libraries).toContainEqual({
+      id: "tailwind",
+      name: "Tailwind CSS",
+      category: "styling",
+      version: "4.1.11",
+      modes: [],
+      confidence: "certain",
+    });
+  });
+
+  it("returns a serializable report", async () => {
+    stubFetch();
+    renderTree([]);
+
+    const report = await detect();
+
+    expect(JSON.parse(JSON.stringify(report))).toEqual(report);
+  });
+
+  it("reports an empty stack when nothing is found", async () => {
+    stubFetch();
+    document.body.innerHTML = "<p>Plain page</p>";
+
+    await expect(detect()).resolves.toMatchObject({
+      frameworks: [],
+      libraries: [],
+      rendering: { verdict: "unknown", initialTextLength: null },
+    });
+  });
+
+  it("falls back to the generator meta tag", async () => {
+    stubFetch();
+    document.head.innerHTML = '<meta name="generator" content="Hugo 0.140.2">';
+
+    const report = await detect();
+
+    expect(report.libraries).toContainEqual({
+      id: "generator",
+      name: "Hugo",
+      category: "other",
+      version: "0.140.2",
+      modes: [],
+      confidence: "certain",
+    });
+  });
+
+  it("skips the generator when a detected framework already names it", async () => {
+    stubFetch();
+    document.head.innerHTML = '<meta name="generator" content="Gatsby 5.13.7">';
+    document.body.innerHTML = '<div id="___gatsby"></div>';
+
+    const report = await detect();
+
+    expect(report.frameworks).toContainEqual(
+      expect.objectContaining({ id: "gatsby", version: "5.13.7" }),
+    );
+    expect(report.libraries.find((finding) => finding.id === "generator")).toBeUndefined();
+  });
+});

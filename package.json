@@ -4,13 +4,17 @@
   "private": true,
   "description": "Inspect the frontend framework and libraries of the current page",
   "type": "module",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",
     "zip": "wxt zip",
-    "compile": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "check": "biome check --write .",
     "lint": "biome check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
     "postinstall": "wxt prepare",
     "logos": "tsx scripts/logo-sheet.ts"
   },
@@ -28,10 +32,13 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "@wxt-dev/module-react": "^1.2.2",
+    "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
     "wxt": "^0.21.5"
   }
 }

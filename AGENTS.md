@@ -10,11 +10,12 @@ WXT, TypeScript, React 19 + Tailwind CSS 4 (popup only), `@thesvg/icons` (logos)
 
 - `pnpm dev`: WXT dev mode
 - `pnpm build`: build into `.output/chrome-mv3` (load it unpacked from `chrome://extensions`)
-- `pnpm compile`: type check
+- `pnpm typecheck`: type check
+- `pnpm test`: run the Vitest unit tests once (`pnpm test:watch` to watch, `pnpm coverage` for a v8 coverage report in `coverage/`)
 - `pnpm check`: Biome format + lint with fixes (`pnpm lint` checks only)
 - `pnpm logos`: render every detector's logo on the popup's light and dark backgrounds into `.output/logo-sheet/` (needs Chrome; set `CHROME_PATH` if it isn't found)
 
-Run `pnpm compile`, `pnpm lint` and `pnpm build` before finishing a change.
+Run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm build` before finishing a change.
 
 ## How it works
 
@@ -83,7 +84,19 @@ Rules:
 
 ## Testing
 
-No automated tests. To check detection on a real site, open it with agent-browser and evaluate the built `.output/chrome-mv3/detector.js` in the page (wrap it in `Promise.resolve(...)` and print `JSON.stringify` of the result). Sites to compare: linear.app/login (React Router Data mode), reactrouter.com (Framework mode), ui.shadcn.com (Next.js App Router + Tailwind 4 + Radix), nuxt.com, svelte.dev, angular.dev, astro.build, tanstack.com.
+Unit tests use Vitest with happy-dom and WXT's `WxtVitest` plugin (`vitest.config.ts`), so `browser` is the in-memory `fakeBrowser` and `@/` imports resolve. Test files sit next to the code as `*.test.ts`; shared helpers live in `test/`:
+
+- `test/setup.ts` resets `fakeBrowser`, the document and `localStorage` between tests. Mocks and `vi.stubGlobal` page globals are restored automatically.
+- `test/context.ts`: `createContext()` builds a `DetectContext` from the current document; `runAll(definitions)` runs definitions and returns the `Collector`.
+- `test/react-fiber.ts` builds fake fiber trees (`renderTree`, `provider`, `component`) and the FiberRoot shapes of React 18, 19 and legacy roots.
+- `test/fetch.ts` stubs `fetch` per URL (`stubFetch`, `htmlResponse`, `neverResolves` for timeouts).
+- `test/report.ts` builds `Report` and finding fixtures for popup tests.
+
+When you add or change a detector, add a test that builds the page evidence (DOM, `vi.stubGlobal` globals, fiber tree) and checks the finding. happy-dom does not implement `@property` / `@layer` rules or the resource timing buffer, and `runtime.getManifest` / `scripting` must be mocked on `fakeBrowser`. `lib/registry.test.ts` fails when a detector id is duplicated or has no homepage in `lib/links.ts`.
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests with coverage and the build on pushes to `main` and on pull requests. Pushing a `v*` tag runs the same checks, then `release.yml` zips the extension and creates a GitHub release with generated notes. The tag must match the `package.json` version, which becomes the manifest version (`git tag v0.2.0 && git push origin v0.2.0`). Tags with a `-` suffix (`v0.2.0-beta.1`) are published as prereleases.
+
+Unit tests can't replace real pages. To check detection on a real site, open it with agent-browser and evaluate the built `.output/chrome-mv3/detector.js` in the page (wrap it in `Promise.resolve(...)` and print `JSON.stringify` of the result). Sites to compare: linear.app/login (React Router Data mode), reactrouter.com (Framework mode), ui.shadcn.com (Next.js App Router + Tailwind 4 + Radix), nuxt.com, svelte.dev, angular.dev, astro.build, tanstack.com.
 
 After touching `lib/logos.ts`, run `pnpm logos` and look at the result:
 

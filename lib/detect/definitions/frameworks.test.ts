@@ -1,0 +1,163 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: DOM expandos are untyped by nature
+
+import { describe, expect, it, vi } from "vitest";
+import { runAll } from "@/test/context";
+import { frameworkDefinitions } from "./frameworks";
+
+const detectFrameworks = (headers?: Headers) =>
+  runAll(frameworkDefinitions, { headers: headers ?? null });
+
+describe("Svelte", () => {
+  it("joins every runtime version Svelte registers", () => {
+    vi.stubGlobal("__svelte", { v: new Set(["5"]) });
+
+    expect(detectFrameworks().frameworks.get("svelte")).toMatchObject({
+      version: "5",
+      confidence: "certain",
+    });
+  });
+
+  it("is likely from scoped class names alone", () => {
+    document.body.innerHTML = '<p class="svelte-1x2y3z">Hi</p>';
+
+    expect(detectFrameworks().frameworks.get("svelte")?.confidence).toBe("likely");
+  });
+
+  it("reports SvelteKit from its router attributes", () => {
+    document.body.setAttribute("data-sveltekit-preload-data", "hover");
+
+    expect(detectFrameworks().frameworks.get("sveltekit")?.role).toBe("meta");
+  });
+});
+
+describe("Astro", () => {
+  it("counts islands and reads the generator version", () => {
+    document.head.innerHTML = '<meta name="generator" content="Astro v5.2.0">';
+    document.body.innerHTML =
+      "<astro-island></astro-island><astro-island></astro-island><a data-astro-transition-scope>x</a>";
+
+    expect(detectFrameworks().frameworks.get("astro")).toMatchObject({
+      version: "5.2.0",
+      modes: ["2 islands", "View Transitions"],
+    });
+  });
+
+  it("calls out a page without islands", () => {
+    document.body.innerHTML = "<main data-astro-cid-abc123></main>";
+
+    expect(detectFrameworks().frameworks.get("astro")?.modes).toEqual(["No islands (static HTML)"]);
+  });
+});
+
+describe("Angular", () => {
+  it.each([
+    ["ssg", "SSG"],
+    ["ssr", "SSR"],
+    ["custom", "custom"],
+  ])("reports the %s server context, hydration and Zone.js", (context, mode) => {
+    vi.stubGlobal("Zone", {});
+    document.body.innerHTML = `<app-root ng-version="19.1.0" ng-server-context="${context}"><div ngh="0"></div></app-root>`;
+
+    expect(detectFrameworks().frameworks.get("angular")).toMatchObject({
+      version: "19.1.0",
+      modes: [mode, "Hydration", "Zone.js"],
+    });
+  });
+
+  it("reports a zoneless client-only app", () => {
+    document.body.innerHTML = '<app-root ng-version="20.0.0"></app-root>';
+
+    expect(detectFrameworks().frameworks.get("angular")?.modes).toEqual(["Zoneless"]);
+  });
+});
+
+describe("Preact and Fresh", () => {
+  it("reports Preact 10 from vnode expandos and Fresh on top of it", () => {
+    const element = document.createElement("div");
+    (element as any).__k = { __e: element, __k: [] };
+    document.body.append(element);
+    document.body.insertAdjacentHTML("beforeend", '<script id="__FRSH_STATE_abc"></script>');
+
+    const collector = detectFrameworks();
+
+    expect(collector.frameworks.get("preact")?.version).toBe("10+");
+    expect(collector.has("fresh")).toBe(true);
+  });
+
+  it("ignores Fresh markup without Preact", () => {
+    document.body.innerHTML = '<script id="__FRSH_STATE_abc"></script>';
+
+    expect(detectFrameworks().has("fresh")).toBe(false);
+  });
+});
+
+describe("Lit", () => {
+  it("reports the highest registered version, comparing numerically", () => {
+    vi.stubGlobal("reactiveElementVersions", ["1.6.3", "2.0.4", "2.0.10"]);
+
+    expect(detectFrameworks().frameworks.get("lit")?.version).toBe("2.0.10");
+  });
+
+  it("falls back to lit-html versions", () => {
+    vi.stubGlobal("litElementVersions", []);
+    vi.stubGlobal("litHtmlVersions", ["3.1.0"]);
+
+    expect(detectFrameworks().frameworks.get("lit")?.version).toBe("3.1.0");
+  });
+});
+
+describe("Marko", () => {
+  it("needs the runtime and its resume comments for Marko 6", () => {
+    vi.stubGlobal(
+      "M",
+      Object.assign(() => {}, { _: {} }),
+    );
+    document.body.innerHTML = "<div><!--M_#0--></div>";
+
+    expect(detectFrameworks().frameworks.get("marko")).toMatchObject({
+      version: "6",
+      confidence: "certain",
+    });
+  });
+
+  it("does not trust a bare window.M", () => {
+    vi.stubGlobal(
+      "M",
+      Object.assign(() => {}, { _: {} }),
+    );
+
+    expect(detectFrameworks().has("marko")).toBe(false);
+  });
+});
+
+describe("WordPress", () => {
+  it("reads the version and the plugins it can see", () => {
+    document.head.innerHTML =
+      '<meta name="generator" content="WordPress 6.7.1"><link rel="https://api.w.org/" href="/wp-json/">';
+    vi.stubGlobal("woocommerce_params", {});
+    vi.stubGlobal("elementorFrontendConfig", {});
+
+    expect(detectFrameworks().frameworks.get("wordpress")).toMatchObject({
+      version: "6.7.1",
+      modes: ["WooCommerce", "Elementor"],
+    });
+  });
+});
+
+describe("Shopify Hydrogen", () => {
+  it("is certain from the powered-by header and notes Oxygen hosting", () => {
+    const headers = new Headers({ "powered-by": "Shopify, Oxygen, Hydrogen" });
+
+    expect(detectFrameworks(headers).frameworks.get("hydrogen")).toMatchObject({
+      modes: ["Oxygen"],
+      confidence: "certain",
+    });
+  });
+
+  it("is not reported for an Oxygen asset without a Remix or React Router app", () => {
+    document.head.innerHTML =
+      '<link rel="stylesheet" href="https://cdn.shopify.com/oxygen/app.css">';
+
+    expect(detectFrameworks().has("hydrogen")).toBe(false);
+  });
+});

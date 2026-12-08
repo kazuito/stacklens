@@ -1,0 +1,141 @@
+import { describe, expect, it, vi } from "vitest";
+import { runAll } from "@/test/context";
+import {
+  legacyFiberRoot,
+  provider,
+  react18FiberRoot,
+  react19FiberRoot,
+  renderTree,
+} from "@/test/react-fiber";
+import { reactDefinitions } from "./react";
+
+const detectReact = (headers?: Headers) => runAll(reactDefinitions, { headers: headers ?? null });
+
+describe("React", () => {
+  it("reads the exact version from React DevTools", () => {
+    vi.stubGlobal("__REACT_DEVTOOLS_GLOBAL_HOOK__", {
+      renderers: new Map([[1, { version: "19.1.0" }]]),
+    });
+    renderTree([]);
+
+    expect(detectReact().frameworks.get("react")?.version).toBe("19.1.0");
+  });
+
+  it.each([
+    ["19+", react19FiberRoot, "createRoot / hydrateRoot"],
+    ["18", react18FiberRoot, "createRoot / hydrateRoot"],
+    [undefined, legacyFiberRoot, "Legacy root (ReactDOM.render)"],
+  ])("infers version %s from the FiberRoot shape", (version, fiberRoot, mode) => {
+    renderTree([], fiberRoot);
+
+    const react = detectReact().frameworks.get("react");
+
+    expect(react?.version).toBe(version);
+    expect(react?.modes).toEqual([mode]);
+  });
+
+  it("counts multiple roots", () => {
+    renderTree([]);
+    renderTree([]);
+
+    expect(detectReact().frameworks.get("react")?.modes).toContain("2 roots");
+  });
+
+  it("is likely ≤17 from data-reactroot alone", () => {
+    document.body.innerHTML = "<div data-reactroot></div>";
+
+    expect(detectReact().frameworks.get("react")).toMatchObject({
+      version: "≤17",
+      confidence: "likely",
+    });
+  });
+});
+
+describe("Next.js", () => {
+  it.each([
+    [{ gssp: true }, "getServerSideProps (SSR)"],
+    [{ gsp: true }, "getStaticProps (SSG)"],
+    [{ gip: true }, "getInitialProps"],
+    [{ autoExport: true }, "Automatic static optimization"],
+    [{ nextExport: true, gssp: true }, "Static export"],
+  ])("reports the Pages Router data method of %o", (nextData, mode) => {
+    vi.stubGlobal("__NEXT_DATA__", nextData);
+
+    expect(detectReact().frameworks.get("next")?.modes).toEqual(["Pages Router", mode]);
+  });
+
+  it("reports the App Router and prerendering", () => {
+    vi.stubGlobal("__next_f", []);
+
+    const next = detectReact(new Headers({ "x-nextjs-prerender": "1" })).frameworks.get("next");
+
+    expect(next).toMatchObject({ role: "meta", modes: ["App Router", "Prerendered"] });
+  });
+});
+
+describe("React Router", () => {
+  const route = (extra: object = {}) => ({ path: "/", ...extra });
+
+  it("is a meta-framework in Framework mode", () => {
+    vi.stubGlobal("__reactRouterContext", { isSpaMode: true });
+    vi.stubGlobal("__reactRouterVersion", "7.6.0");
+
+    expect(detectReact().frameworks.get("react-router")).toMatchObject({
+      role: "meta",
+      version: "7.6.0",
+      modes: ["Framework mode", "SPA (ssr: false)"],
+    });
+  });
+
+  it.each([
+    [{ ssr: false }, "Prerender (ssr: false)"],
+    [{ ssr: true }, "SSR"],
+  ])("tells Framework mode rendering apart from %o", (context, mode) => {
+    vi.stubGlobal("__reactRouterContext", context);
+
+    expect(detectReact().frameworks.get("react-router")?.modes).toEqual(["Framework mode", mode]);
+  });
+
+  it("is a router in Data mode and counts nested and lazy routes", () => {
+    const router = {
+      navigate: () => {},
+      routes: [route({ children: [route({ lazy: () => {} }), route()] }), route()],
+    };
+    renderTree([provider({ router })]);
+
+    expect(detectReact().frameworks.get("react-router")).toMatchObject({
+      role: "router",
+      modes: ["Data mode", "4 routes (1 lazy)"],
+    });
+  });
+
+  it("recognises Declarative mode from the navigation context", () => {
+    renderTree([provider({ basename: "/", navigator: { createHref: () => "" } })]);
+
+    expect(detectReact().frameworks.get("react-router")?.modes).toEqual(["Declarative mode"]);
+  });
+});
+
+describe("TanStack", () => {
+  const routerValue = { routeTree: {}, routesById: { __root__: {}, "/": {}, "/about": {} } };
+
+  it("reports TanStack Router with its route count", () => {
+    renderTree([provider(routerValue)]);
+
+    const collector = detectReact();
+
+    expect(collector.frameworks.get("tanstack-router")?.modes).toEqual(["3 routes"]);
+    expect(collector.has("tanstack-start")).toBe(false);
+  });
+
+  it("reports TanStack Start instead of the router it wraps", () => {
+    vi.stubGlobal("__TSS_START_OPTIONS__", {});
+    vi.stubGlobal("$_TSR", {});
+    renderTree([provider(routerValue)]);
+
+    const collector = detectReact();
+
+    expect(collector.frameworks.get("tanstack-start")?.modes).toEqual(["SSR", "3 routes"]);
+    expect(collector.has("tanstack-router")).toBe(false);
+  });
+});

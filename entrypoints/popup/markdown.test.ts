@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { framework, library, report } from "@/test/report";
+import { reportToMarkdown } from "./markdown";
+
+describe("reportToMarkdown", () => {
+  it("renders frameworks by role and libraries grouped by category", () => {
+    const markdown = reportToMarkdown(
+      report({
+        frameworks: [
+          framework({
+            id: "react",
+            name: "React",
+            version: "19+",
+            modes: ["createRoot / hydrateRoot"],
+          }),
+          framework({
+            id: "next",
+            name: "Next.js",
+            role: "meta",
+            version: "15.3.0",
+            modes: ["App Router"],
+          }),
+        ],
+        libraries: [
+          library({ id: "gtm", name: "Google Tag Manager", category: "analytics" }),
+          library({ id: "tailwind", name: "Tailwind CSS", category: "styling", version: "4.1.11" }),
+          library({
+            id: "css-modules",
+            name: "CSS Modules",
+            category: "styling",
+            confidence: "likely",
+          }),
+        ],
+      }),
+    );
+
+    expect(markdown).toBe(
+      [
+        "# Frontend stack of example.com",
+        "",
+        "- URL: https://example.com/docs",
+        "- Title: Example Docs",
+        "- Rendering: Server-rendered (SSR / SSG), 1200 chars of text in the initial HTML",
+        "- Scanned: 2026-01-01T00:00:00.000Z by StackLens",
+        "",
+        "## Frameworks",
+        "",
+        "- **Next.js** 15.3.0 (meta-framework, App Router)",
+        "- **React** 19+ (runtime, createRoot / hydrateRoot)",
+        "",
+        "## Libraries",
+        "",
+        "### Styling",
+        "",
+        "- **Tailwind CSS** 4.1.11",
+        "- **CSS Modules** (likely)",
+        "",
+        "### Analytics",
+        "",
+        "- **Google Tag Manager**",
+        "",
+        "Versions shown as ranges (e.g. `19+`, `5.x`) are inferred. Items marked likely come from heuristics.",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("says when nothing was detected and omits empty fields", () => {
+    const markdown = reportToMarkdown(
+      report({ title: "", rendering: { verdict: "unknown", initialTextLength: null } }),
+    );
+
+    expect(markdown).toContain("## Frameworks\n\nNone detected\n");
+    expect(markdown).toContain("- Rendering: Unknown\n");
+    expect(markdown).not.toContain("- Title:");
+    expect(markdown).not.toContain("## Libraries");
+  });
+});
