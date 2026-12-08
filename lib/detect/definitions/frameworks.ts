@@ -12,6 +12,28 @@ function isOxygen(ctx: DetectContext): boolean {
   );
 }
 
+function hasComment(pattern: RegExp): boolean {
+  const walker = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (pattern.test((node as Comment).data)) return true;
+  }
+  return false;
+}
+
+function highestVersion(versions: unknown): string | undefined {
+  if (!Array.isArray(versions) || !versions.length) return undefined;
+  return [...versions]
+    .sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }))
+    .at(-1);
+}
+
+function wordpressModes(): string[] {
+  return [
+    (win.woocommerce_params || win.wc_add_to_cart_params) && "WooCommerce",
+    win.elementorFrontendConfig && "Elementor",
+  ].filter((mode): mode is string => !!mode);
+}
+
 function angularModes(): string[] {
   const modes: string[] = [];
   const serverContext = document
@@ -47,13 +69,21 @@ export const frameworkDefinitions: Definition[] = [
     id: "sveltekit",
     name: "SvelteKit",
     role: "meta",
-    signals: [{ windowKey: "__sveltekit_" }, { attribute: /^data-sveltekit-/ }],
+    signals: [
+      { windowKey: "__sveltekit_" },
+      { attribute: /^data-sveltekit-/ },
+      { selector: "#svelte-announcer" },
+    ],
   },
   {
     id: "astro",
     name: "Astro",
     role: "meta",
-    signals: [{ selector: "astro-island" }, { attribute: /^data-astro-cid-/ }],
+    signals: [
+      { selector: "astro-island" },
+      { attribute: /^data-astro-cid-/ },
+      { selector: 'link[href*="/_astro/"], script[src*="/_astro/"]', likely: true },
+    ],
     version: [{ meta: "generator", pattern: /^Astro v?([\d.]+)/ }],
     modes: (ctx) => [
       astroIslands(),
@@ -64,7 +94,7 @@ export const frameworkDefinitions: Definition[] = [
     id: "angular",
     name: "Angular",
     role: "runtime",
-    signals: [{ selector: "[ng-version]" }],
+    signals: [{ selector: "[ng-version]" }, { global: "getAllAngularRootElements" }],
     version: [{ selector: "[ng-version]", attribute: "ng-version" }],
     modes: angularModes,
   },
@@ -94,6 +124,7 @@ export const frameworkDefinitions: Definition[] = [
             const vnode = (element as any).__k;
             return vnode && typeof vnode === "object" && ("__e" in vnode || "__k" in vnode);
           }),
+        version: "10+",
       },
       { global: "__PREACT_DEVTOOLS__", likely: true },
     ],
@@ -125,12 +156,7 @@ export const frameworkDefinitions: Definition[] = [
     id: "lit",
     name: "Lit",
     role: "runtime",
-    version: [
-      () => {
-        const versions = win.litElementVersions ?? win.reactiveElementVersions;
-        return Array.isArray(versions) ? versions[0] : undefined;
-      },
-    ],
+    version: [() => highestVersion(win.litElementVersions ?? win.reactiveElementVersions)],
   },
   { id: "alpine", name: "Alpine.js", role: "runtime", version: [{ global: "Alpine.version" }] },
   { id: "htmx", name: "htmx", role: "runtime", version: [{ global: "htmx.version" }] },
@@ -178,6 +204,118 @@ export const frameworkDefinitions: Definition[] = [
       },
     ],
     modes: (ctx) => [isOxygen(ctx) && "Oxygen"],
+  },
+  {
+    id: "marko",
+    name: "Marko",
+    role: "runtime",
+    signals: [
+      {
+        when: () => typeof win.M === "function" && "_" in win.M && hasComment(/^M_[$#]/),
+        version: "6",
+      },
+      { selector: "[data-marko-key], [data-marko]", likely: true },
+    ],
+  },
+  {
+    id: "vike",
+    name: "Vike",
+    role: "meta",
+    signals: [{ selector: "script#vike_pageContext" }, { windowKey: "_vike" }],
+  },
+  {
+    id: "phoenix-liveview",
+    name: "Phoenix LiveView",
+    role: "meta",
+    signals: [{ selector: "[data-phx-session]" }, { global: "liveSocket.socket" }],
+  },
+  {
+    id: "amp",
+    name: "AMP",
+    role: "runtime",
+    signals: [{ selector: "html[amp]" }],
+    version: [{ selector: "html[amp-version]", attribute: "amp-version" }],
+  },
+  {
+    id: "wordpress",
+    name: "WordPress",
+    role: "meta",
+    signals: [
+      { selector: 'link[rel="https://api.w.org/"]' },
+      {
+        selector:
+          'link[href*="/wp-content/"], script[src*="/wp-content/"], link[href*="/wp-includes/"], script[src*="/wp-includes/"]',
+      },
+    ],
+    version: [{ meta: "generator", pattern: /^WordPress ([\d.]+)/ }],
+    modes: wordpressModes,
+  },
+  {
+    id: "webflow",
+    name: "Webflow",
+    role: "meta",
+    signals: [
+      { selector: "html[data-wf-site]" },
+      { when: () => win.Webflow?.require || win.Webflow?.push },
+    ],
+  },
+  {
+    id: "framer",
+    name: "Framer",
+    role: "meta",
+    signals: [
+      { global: "__framer_importFromPackage" },
+      { selector: 'script[src*="framerusercontent.com"]', likely: true },
+    ],
+  },
+  {
+    id: "wix",
+    name: "Wix",
+    role: "meta",
+    signals: [
+      { meta: "generator", pattern: /^Wix\.com/ },
+      { when: (ctx) => ctx.headers?.has("x-wix-request-id") },
+      { windowKey: "webpackJsonp__wix_thunderbolt" },
+    ],
+  },
+  {
+    id: "squarespace",
+    name: "Squarespace",
+    role: "meta",
+    signals: [{ global: "Static.SQUARESPACE_CONTEXT" }],
+    version: [{ global: "Static.SQUARESPACE_CONTEXT.templateVersion" }],
+  },
+  {
+    id: "starlight",
+    name: "Starlight",
+    role: "meta",
+    when: (ctx) => ctx.has("astro"),
+    signals: [
+      { selector: 'meta[name="generator"][content^="Starlight"]' },
+      { selector: "starlight-theme-select, starlight-menu-button" },
+    ],
+    version: [
+      () =>
+        document
+          .querySelector('meta[name="generator"][content^="Starlight"]')
+          ?.getAttribute("content")
+          ?.match(/^Starlight v?([\d.]+)/)?.[1],
+    ],
+  },
+  {
+    id: "nextra",
+    name: "Nextra",
+    role: "meta",
+    when: (ctx) => ctx.has("next"),
+    signals: [{ className: /^nextra-/ }, { global: "__nextra_pageContext__" }],
+  },
+  {
+    id: "vuepress",
+    name: "VuePress",
+    role: "meta",
+    when: (ctx) => ctx.has("vue"),
+    signals: [{ global: "__VUEPRESS__" }, { meta: "generator", pattern: /^VuePress/ }],
+    version: [{ meta: "generator", pattern: /^VuePress v?([\d.]+)/ }],
   },
   {
     id: "vitepress",

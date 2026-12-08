@@ -32,17 +32,28 @@ export const animationDefinitions: Definition[] = [
     modes: () => [(win.ScrollTrigger || document.querySelector(".pin-spacer")) && "ScrollTrigger"],
   },
   {
-    id: "three",
-    name: "three.js",
-    category: "animation",
-    version: [{ global: "__THREE__", prefix: "r" }],
-  },
-  {
     id: "lenis",
     name: "Lenis",
     category: "animation",
     signals: [{ selector: ":root.lenis" }, { global: "lenis" }],
   },
+  {
+    id: "locomotive-scroll",
+    name: "Locomotive Scroll",
+    category: "animation",
+    signals: [{ selector: ":root.has-scroll-smooth" }, { global: "LocomotiveScroll" }],
+    version: [{ global: "locomotiveScrollVersion" }],
+  },
+  {
+    id: "swiper",
+    name: "Swiper",
+    category: "animation",
+    signals: [
+      { when: (ctx) => ctx.snapshot.expandos.has("swiper") },
+      { selector: ".swiper-initialized, swiper-container" },
+    ],
+  },
+  { id: "barba", name: "Barba.js", category: "animation", version: [{ global: "barba.version" }] },
   {
     id: "lottie",
     name: "Lottie",

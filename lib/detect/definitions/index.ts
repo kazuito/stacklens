@@ -3,6 +3,8 @@ import { animationDefinitions } from "./animation";
 import { buildDefinitions } from "./build";
 import { componentDefinitions } from "./components";
 import { frameworkDefinitions } from "./frameworks";
+import { graphicsDefinitions } from "./graphics";
+import { otherDefinitions } from "./other";
 import { reactDefinitions } from "./react";
 import { stateDefinitions } from "./state";
 import { stylingDefinitions } from "./styling";
@@ -16,6 +18,8 @@ export const definitions: Definition[] = [
   ...stylingDefinitions,
   ...componentDefinitions,
   ...animationDefinitions,
+  ...graphicsDefinitions,
   ...stateDefinitions,
   ...buildDefinitions,
+  ...otherDefinitions,
 ];

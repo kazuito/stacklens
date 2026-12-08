@@ -36,6 +36,8 @@ export const buildDefinitions: Definition[] = [
     category: "build",
     signals: [
       { selector: 'script[src*="/@vite/client"]', mode: "Dev server" },
+      { selector: "script#vite-legacy-entry, script#vite-legacy-polyfill", mode: "Legacy build" },
+      { global: "__vite_is_modern_browser" },
       {
         when: () => moduleScriptUrls().some((url) => /rolldown-runtime/.test(url)),
         likely: true,
@@ -60,7 +62,7 @@ export const buildDefinitions: Definition[] = [
     name: "webpack",
     category: "build",
     when: (ctx) => !ctx.has("rspack"),
-    signals: [{ windowKey: "webpackChunk" }],
+    signals: [{ windowKey: "webpackChunk" }, { windowKey: "webpackJsonp" }],
   },
   { id: "parcel", name: "Parcel", category: "build", signals: [{ windowKey: "parcelRequire" }] },
   {

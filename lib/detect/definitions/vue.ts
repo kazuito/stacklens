@@ -94,6 +94,7 @@ export const vueDefinitions: Definition[] = [
     signals: [
       { when: (ctx) => globals(ctx)?.$nuxt },
       { selector: "#__NUXT_DATA__" },
+      { selector: "#__nuxt" },
       { global: "__NUXT__" },
       { when: (ctx) => win.$nuxt && !globals(ctx)?.$nuxt?.versions, version: "2" },
     ],

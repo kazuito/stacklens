@@ -27,7 +27,7 @@ Run `pnpm compile`, `pnpm lint` and `pnpm build` before finishing a change.
 - `lib/detect/index.ts`: entry; fetches the initial HTML and stylesheets, takes a DOM snapshot, walks React, runs all definitions, then reports the `<meta name="generator">` as a fallback library.
 - `lib/detect/definition.ts`: the declarative `Definition` / `Signal` / `VersionSource` types, `DetectContext` and `derive()`.
 - `lib/detect/engine.ts`: evaluates definitions in order and feeds matches into the `Collector`. Each definition runs in its own try/catch.
-- `lib/detect/definitions/`: one file per area (`react`, `vue`, `frameworks`, `styling`, `components`, `animation`, `state`, `build`); `index.ts` fixes the evaluation order.
+- `lib/detect/definitions/`: one file per area (`react`, `vue`, `frameworks`, `styling`, `components`, `animation`, `graphics`, `state`, `build`, `other`); `index.ts` fixes the evaluation order.
 - `lib/detect/collector.ts`: `Collector` merges findings by id.
 - `lib/detect/page.ts`: DOM snapshot (capped at 6000 elements) and helpers (`readProp`, `cssVar`, `meta`, ...).
 - `lib/detect/react.ts`: React fiber walk (roots, context provider values, component names, prop names).
@@ -83,6 +83,8 @@ No automated tests. To check detection on a real site, open it with agent-browse
 
 - React version is exact only when React DevTools is installed; otherwise it's inferred from the FiberRoot shape (`18` / `19+`).
 - tanstack.com reports TanStack Start but no React; this hasn't been investigated yet.
-- No logo on theSVG for Emotion, Lenis, StyleX, AOS, Vuex, Vue I18n, Module Federation (monogram fallback).
+- No logo on theSVG for Emotion, Lenis, StyleX, AOS, Vuex, Vue I18n, Module Federation, VuePress, Locomotive Scroll, Barba.js (monogram fallback). Starlight uses the Astro logo.
+- Chart and map libraries are found only in the top document; demos rendered inside iframes (e.g. highcharts.com/demo, echarts.apache.org/examples) show nothing.
+- Marko 6 is detected from its default runtime id (`window.M` + `<!--M_` comments); a custom `runtimeId` or Marko 5 without `data-marko` attributes is missed.
 - Rspack is told apart from webpack by its `rspackChunk*` global (2.x default) or the `__webpack_require__.ruid` runtime (1.x default). An Rspack 2 build that sets `chunkLoadingGlobal: "webpackChunk…"` reads as webpack, and ESM output (e.g. rspack.rs) leaves no global at all.
 - Shopify is detected on Liquid storefronts (`Shopify.shop`) and Hydrogen (`powered-by` header, Oxygen assets). Custom headless storefronts that only call the Storefront API (e.g. gymshark.com on Next.js) show no Shopify trace.

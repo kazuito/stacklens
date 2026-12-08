@@ -147,8 +147,12 @@ export const reactDefinitions: Definition[] = [
     id: "remix",
     name: "Remix",
     role: "meta",
-    signals: [{ global: "__remixContext" }],
-    modes: () => [win.__remixContext.isSpaMode ? "SPA mode" : "SSR"],
+    signals: [
+      { global: "__remixContext" },
+      { global: "__remixRouteModules" },
+      { global: "__remixRouter" },
+    ],
+    modes: () => [win.__remixContext?.isSpaMode ? "SPA mode" : "SSR"],
   },
   {
     id: "react-router",
@@ -181,7 +185,11 @@ export const reactDefinitions: Definition[] = [
     id: "gatsby",
     name: "Gatsby",
     role: "meta",
-    signals: [{ global: "___gatsby" }, { selector: "#___gatsby" }],
+    signals: [
+      { global: "___gatsby" },
+      { selector: "#___gatsby" },
+      { selector: "style#gatsby-inlined-css" },
+    ],
     version: [{ meta: "generator", pattern: /^Gatsby ([\d.]+)/ }],
   },
 ];

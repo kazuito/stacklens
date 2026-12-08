@@ -1,34 +1,48 @@
 import alpinejs from "@thesvg/icons/alpinejs";
+import amp from "@thesvg/icons/amp";
 import angular from "@thesvg/icons/angular";
 import angularjs from "@thesvg/icons/angularjs";
+import apacheEcharts from "@thesvg/icons/apache-echarts";
 import apolloGraphql from "@thesvg/icons/apollo-graphql";
 import arkUi from "@thesvg/icons/ark-ui";
 import astro from "@thesvg/icons/astro";
 import baseUi from "@thesvg/icons/base-ui";
 import bootstrap from "@thesvg/icons/bootstrap";
 import bulma from "@thesvg/icons/bulma";
+import chartjs from "@thesvg/icons/chartjs";
 import cssModules from "@thesvg/icons/css-modules";
+import d3 from "@thesvg/icons/d3";
 import docusaurus from "@thesvg/icons/docusaurus";
 import ember from "@thesvg/icons/ember";
+import framer from "@thesvg/icons/framer";
 import fresh from "@thesvg/icons/fresh";
 import gatsby from "@thesvg/icons/gatsby";
+import googleMaps from "@thesvg/icons/google-maps";
 import gsap from "@thesvg/icons/gsap";
 import headlessUi from "@thesvg/icons/headless-ui";
+import highcharts from "@thesvg/icons/highcharts";
 import htmx from "@thesvg/icons/htmx";
 import inertia from "@thesvg/icons/inertia";
 import ionic from "@thesvg/icons/ionic";
 import jquery from "@thesvg/icons/jquery";
+import leaflet from "@thesvg/icons/leaflet";
 import lit from "@thesvg/icons/lit";
 import livewire from "@thesvg/icons/livewire";
 import lottiefiles from "@thesvg/icons/lottiefiles";
 import mantine from "@thesvg/icons/mantine";
+import mapbox from "@thesvg/icons/mapbox";
+import maplibre from "@thesvg/icons/maplibre";
+import marko from "@thesvg/icons/marko";
 import mobx from "@thesvg/icons/mobx";
 import motion from "@thesvg/icons/motion";
 import nextjs from "@thesvg/icons/nextjs";
+import nextra from "@thesvg/icons/nextra";
 import nuxt from "@thesvg/icons/nuxt";
 import pandacss from "@thesvg/icons/pandacss";
 import parcel from "@thesvg/icons/parcel";
+import phoenixFramework from "@thesvg/icons/phoenix-framework";
 import pinia from "@thesvg/icons/pinia";
+import pixijs from "@thesvg/icons/pixijs";
 import preact from "@thesvg/icons/preact";
 import quasar from "@thesvg/icons/quasar";
 import qwik from "@thesvg/icons/qwik";
@@ -40,13 +54,16 @@ import redux from "@thesvg/icons/redux";
 import relay from "@thesvg/icons/relay";
 import remix from "@thesvg/icons/remix";
 import rspack from "@thesvg/icons/rspack";
+import sentry from "@thesvg/icons/sentry";
 import shadcnUi from "@thesvg/icons/shadcn-ui";
 import shopify from "@thesvg/icons/shopify";
 import solid from "@thesvg/icons/solid";
+import squarespace from "@thesvg/icons/squarespace";
 import stimulus from "@thesvg/icons/stimulus";
 import styledComponents from "@thesvg/icons/styled-components";
 import svelte from "@thesvg/icons/svelte";
 import svelteKit from "@thesvg/icons/svelte-kit";
+import swiper from "@thesvg/icons/swiper";
 import tailwindcss from "@thesvg/icons/tailwindcss";
 import tanstack from "@thesvg/icons/tanstack";
 import threejs from "@thesvg/icons/threejs";
@@ -54,13 +71,39 @@ import turbo from "@thesvg/icons/turbo";
 import turbopack from "@thesvg/icons/turbopack";
 import type { IconModule } from "@thesvg/icons/types";
 import unocss from "@thesvg/icons/unocss";
+import vike from "@thesvg/icons/vike";
 import vite from "@thesvg/icons/vite";
 import vitepress from "@thesvg/icons/vitepress";
 import vue from "@thesvg/icons/vue";
 import vuetify from "@thesvg/icons/vuetify";
+import webflow from "@thesvg/icons/webflow";
 import webpack from "@thesvg/icons/webpack";
+import wix from "@thesvg/icons/wix";
+import wordpress from "@thesvg/icons/wordpress";
 
 const ICONS: Record<string, IconModule> = {
+  amp,
+  chartjs,
+  d3,
+  echarts: apacheEcharts,
+  framer,
+  "google-maps": googleMaps,
+  highcharts,
+  leaflet,
+  mapbox,
+  maplibre,
+  marko,
+  nextra,
+  "phoenix-liveview": phoenixFramework,
+  pixi: pixijs,
+  sentry,
+  squarespace,
+  starlight: astro,
+  swiper,
+  vike,
+  webflow,
+  wix,
+  wordpress,
   alpine: alpinejs,
   angular,
   angularjs,
@@ -129,6 +172,12 @@ const ICONS: Record<string, IconModule> = {
 
 /** Logos with dark fills and no dark variant; the popup inverts them on dark backgrounds */
 const INVERT_ON_DARK = new Set([
+  "mapbox",
+  "nextra",
+  "pixi",
+  "sentry",
+  "squarespace",
+  "vike",
   "alpine",
   "css-modules",
   "quasar",

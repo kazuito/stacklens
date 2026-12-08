@@ -2,7 +2,14 @@ export type Confidence = "certain" | "likely";
 
 export type FrameworkRole = "meta" | "router" | "runtime";
 
-export type LibraryCategory = "styling" | "components" | "animation" | "state" | "build" | "other";
+export type LibraryCategory =
+  | "styling"
+  | "components"
+  | "animation"
+  | "graphics"
+  | "state"
+  | "build"
+  | "other";
 
 interface BaseFinding {
   id: string;

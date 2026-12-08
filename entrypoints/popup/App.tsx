@@ -20,9 +20,10 @@ const CATEGORY_ORDER: Record<LibraryCategory, number> = {
   styling: 0,
   components: 1,
   animation: 2,
-  state: 3,
-  build: 4,
-  other: 5,
+  graphics: 3,
+  state: 4,
+  build: 5,
+  other: 6,
 };
 
 const RENDERING_LABEL: Record<Rendering["verdict"], { label: string; detail: string } | null> = {
