@@ -1,8 +1,11 @@
-import type { ReactNode } from "react";
-
-export function Badge({ children }: { children: ReactNode }) {
+export function Badge({ children }: { children: string }) {
   return (
-    <span className="rounded-sm bg-bg-muted px-1.5 text-meta/4.5 text-fg-muted">{children}</span>
+    <span
+      className="max-w-full truncate rounded-sm bg-bg-muted px-1.5 text-meta/4.5 text-fg-muted"
+      title={children}
+    >
+      {children}
+    </span>
   );
 }
 

@@ -1,7 +1,6 @@
 import type { FrameworkFinding } from "@/lib/types";
 import { Badge, LikelyBadge } from "./Badge";
 import { Logo } from "./Logo";
-import { Version } from "./Version";
 
 export function TopLayer({ finding }: { finding: FrameworkFinding }) {
   const hasBadges = finding.modes.length > 0 || finding.confidence === "likely";
@@ -11,10 +10,14 @@ export function TopLayer({ finding }: { finding: FrameworkFinding }) {
       <span className="mx-auto grid size-15 place-items-center rounded-2xl border border-line bg-bg shadow-[0_2px_8px_-2px_rgb(0_0_0/0.1)]">
         <Logo id={finding.id} name={finding.name} size="stage" />
       </span>
-      <div className="mt-3 flex items-baseline justify-center gap-2">
-        <h1 className="text-[22px]/[1.2] font-semibold tracking-[-0.04em]">{finding.name}</h1>
-        <Version value={finding.version} className="text-label" />
-      </div>
+      <h1 className="mt-3 text-balance break-words text-[22px]/[1.2] font-semibold tracking-[-0.04em]">
+        {finding.name}
+      </h1>
+      {finding.version && (
+        <p className="mt-0.5 truncate font-mono text-label text-fg-faint" title={finding.version}>
+          {/^\d/.test(finding.version) ? `v${finding.version}` : finding.version}
+        </p>
+      )}
       {hasBadges && (
         <div className="mt-2 flex flex-wrap justify-center gap-1">
           {finding.confidence === "likely" && <LikelyBadge />}
