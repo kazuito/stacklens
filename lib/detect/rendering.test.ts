@@ -133,6 +133,22 @@ describe("judgeRendering", () => {
       });
       expect(parse).not.toHaveBeenCalled();
     });
+
+    it.each(["&#99999999;", "&#xD800;", "&#0;"])(
+      "reads the invalid character reference %s like the browser does",
+      (reference) => {
+        document.body.innerHTML = `<main>${article} \uFFFD</main>`;
+
+        expect(
+          judge(`<body><main>${article} ${reference}</main></body>`, {
+            "content-security-policy": "require-trusted-types-for 'script'",
+          }),
+        ).toMatchObject({
+          verdict: "server",
+          signals: [{ type: "content", matched: 421, visible: 421 }],
+        });
+      },
+    );
   });
 
   describe("framework signals", () => {

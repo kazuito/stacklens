@@ -30,11 +30,16 @@ export interface InitialDocument {
 
 const squash = (text: string) => text.replace(/\s+/g, "");
 
+function decodeCodePoint(code: number): string {
+  const valid = code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff);
+  return valid ? String.fromCodePoint(code) : "\uFFFD";
+}
+
 function decodeEntities(text: string): string {
   return text.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_, entity: string) => {
     const lower = entity.toLowerCase();
-    if (lower.startsWith("#x")) return String.fromCodePoint(Number.parseInt(lower.slice(2), 16));
-    if (lower.startsWith("#")) return String.fromCodePoint(Number(lower.slice(1)));
+    if (lower.startsWith("#x")) return decodeCodePoint(Number.parseInt(lower.slice(2), 16));
+    if (lower.startsWith("#")) return decodeCodePoint(Number(lower.slice(1)));
     return { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " }[lower] ?? "";
   });
 }
