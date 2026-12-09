@@ -18,6 +18,22 @@ function looksLikeTailwindClasses(snapshot: PageSnapshot): boolean {
 
 export const stylingDefinitions: Definition[] = [
   {
+    id: "font-awesome",
+    name: "Font Awesome",
+    category: "styling",
+    signals: [{ script: /^https?:\/\/kit\.fontawesome\.com\/[a-f\d]+\.js(?:[?#]|$)/, mode: "Kit" }],
+    version: [
+      () => {
+        for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')) {
+          const version = link.href.match(
+            /^https?:\/\/(?:maxcdn\.bootstrapcdn\.com\/font-awesome\/|cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/|use\.fontawesome\.com\/releases\/v)(\d+\.\d+\.\d+)\/css\/(?:font-awesome|all)(?:\.min)?\.css(?:[?#]|$)/,
+          )?.[1];
+          if (version) return version;
+        }
+      },
+    ],
+  },
+  {
     id: "tailwind",
     name: "Tailwind CSS",
     category: "styling",

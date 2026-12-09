@@ -155,6 +155,44 @@ describe("WordPress", () => {
   });
 });
 
+describe("Drupal", () => {
+  it("reports older versions with settings nested on the Drupal runtime", () => {
+    vi.stubGlobal("Drupal", { attachBehaviors: () => {}, settings: {} });
+
+    expect(detectFrameworks().frameworks.get("drupal")?.confidence).toBe("certain");
+  });
+});
+
+describe("Adobe Experience Manager", () => {
+  it.each([
+    ["CQ", { CoreComponents: {} }],
+    ["Granite", { Sling: {} }],
+  ])("requires an AEM runtime (%s) and a same-origin client library", (name, runtime) => {
+    document.head.innerHTML = '<script src="/etc.clientlibs/site/clientlib-base.min.js"></script>';
+    expect(detectFrameworks().has("adobe-experience-manager")).toBe(false);
+
+    vi.stubGlobal(name, runtime);
+    expect(detectFrameworks().frameworks.get("adobe-experience-manager")?.confidence).toBe(
+      "certain",
+    );
+
+    document.head.innerHTML =
+      '<script src="https://example.org/etc.clientlibs/site/clientlib-base.min.js"></script>';
+    expect(detectFrameworks().has("adobe-experience-manager")).toBe(false);
+  });
+});
+
+it("detects Salesforce B2C Commerce only from first-party Demandware assets", () => {
+  const path = "/on/demandware.static/Sites-patagonia-us-Site/-/en_US/js/main.js";
+  document.head.innerHTML = `<script src="https://example.org${path}"></script>`;
+  expect(detectFrameworks().has("salesforce-commerce-cloud")).toBe(false);
+
+  document.head.innerHTML = `<script src="${path}"></script>`;
+  expect(detectFrameworks().frameworks.get("salesforce-commerce-cloud")?.confidence).toBe(
+    "certain",
+  );
+});
+
 describe("Shopify Hydrogen", () => {
   it("is certain from the powered-by header and notes Oxygen hosting", () => {
     const headers = new Headers({ "powered-by": "Shopify, Oxygen, Hydrogen" });

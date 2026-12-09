@@ -3,6 +3,61 @@ import { readProp, win } from "../page";
 
 export const otherDefinitions: Definition[] = [
   {
+    id: "ketch",
+    name: "Ketch",
+    category: "other",
+    signals: [
+      {
+        script:
+          /^https?:\/\/cdn\.ketchjs\.com\/ketchtag\/stable\/v\d+(?:\.\d+)*\/ketch-sdk\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "gladly-chat",
+    name: "Gladly Chat",
+    category: "other",
+    signals: [
+      {
+        script:
+          /^https?:\/\/cdn\.gladly\.com\/assets\/chat-sdk\/apiBootstrap~[a-f\d]+\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "dynatrace-rum",
+    name: "Dynatrace RUM",
+    category: "other",
+    signals: [
+      {
+        script:
+          /^https?:\/\/js-cdn\.dynatrace\.com\/jstag\/(?:[\w-]+\/)+[\w-]+_complete\.js(?:[?#]|$)/,
+      },
+      {
+        when: ({ snapshot }) =>
+          typeof readProp(win, "dynatrace.sendBizEvent") === "function" &&
+          snapshot.scripts.some((url) => /\/ruxitagentjs_\w+_\d+\.js(?:[?#]|$)/.test(url)),
+      },
+    ],
+  },
+  {
+    id: "new-relic-browser",
+    name: "New Relic Browser",
+    category: "other",
+    signals: [
+      {
+        when: () =>
+          typeof readProp(win, "newrelic.addPageAction") === "function" && !!readProp(win, "NREUM"),
+      },
+    ],
+    version: [
+      {
+        script:
+          /^https?:\/\/js-agent\.newrelic\.com\/nr-(?:full|spa|lite|rum)-(\d+\.\d+\.\d+)(?:\.min)?\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
     id: "datadog-rum",
     name: "Datadog RUM",
     category: "other",
@@ -14,7 +69,7 @@ export const otherDefinitions: Definition[] = [
       },
       {
         script:
-          /^https?:\/\/www\.datadoghq-browser-agent\.com\/datadog-rum(?:-v\d+)?(?:\.min)?\.js(?:[?#]|$)/,
+          /^https?:\/\/www\.datadoghq-browser-agent\.com\/(?:[\w-]+\/v\d+\/)?datadog-rum(?:-v\d+)?(?:\.min)?\.js(?:[?#]|$)/,
       },
     ],
   },
@@ -29,6 +84,11 @@ export const otherDefinitions: Definition[] = [
     name: "OneTrust",
     category: "other",
     signals: [
+      {
+        when: () =>
+          typeof readProp(win, "OneTrust.GetDomainData") === "function" &&
+          typeof readProp(win, "OneTrust.OnConsentChanged") === "function",
+      },
       { script: /^https?:\/\/cdn\.cookielaw\.org\/scripttemplates\/otSDKStub\.js(?:[?#]|$)/ },
     ],
   },

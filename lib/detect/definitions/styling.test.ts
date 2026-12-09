@@ -100,6 +100,29 @@ describe("CSS Modules", () => {
   });
 });
 
+it("reads Font Awesome's version from its CDN stylesheet", () => {
+  document.head.innerHTML =
+    '<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">';
+  expect(runAll(stylingDefinitions).libraries.get("font-awesome")).toMatchObject({
+    version: "4.7.0",
+    confidence: "certain",
+  });
+});
+
+it("reads Font Awesome's version from the official release CDN", () => {
+  document.head.innerHTML =
+    '<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">';
+  expect(runAll(stylingDefinitions).libraries.get("font-awesome")?.version).toBe("5.15.4");
+});
+
+it("reports a Font Awesome Kit", () => {
+  document.head.innerHTML = '<script src="https://kit.fontawesome.com/0a1b2c3d4e.js"></script>';
+  expect(runAll(stylingDefinitions).libraries.get("font-awesome")).toMatchObject({
+    confidence: "certain",
+    modes: ["Kit"],
+  });
+});
+
 describe("Bootstrap", () => {
   it("reads Bootstrap 3 from the legacy jQuery plugin", () => {
     const modal = Object.assign(() => {}, {

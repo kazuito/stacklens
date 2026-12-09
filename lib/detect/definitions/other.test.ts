@@ -1,0 +1,46 @@
+import { expect, it, vi } from "vitest";
+import { runAll } from "@/test/context";
+import { otherDefinitions } from "./other";
+
+it.each([
+  ["ketch", "https://cdn.ketchjs.com/ketchtag/stable/v2.12/ketch-sdk.js"],
+  ["gladly-chat", "https://cdn.gladly.com/assets/chat-sdk/apiBootstrap~dd8ca19bb0e15a79.js"],
+  ["datadog-rum", "https://www.datadoghq-browser-agent.com/us1/v5/datadog-rum.js"],
+  ["new-relic-browser", "https://js-agent.newrelic.com/nr-rum-1.324.1.min.js"],
+  [
+    "dynatrace-rum",
+    "https://js-cdn.dynatrace.com/jstag/16362cc0dec/bf15698iev/10ad61344e68aed_complete.js",
+  ],
+])("reports %s from its hosted agent", (id, url) => {
+  const script = document.createElement("script");
+  script.src = url;
+  document.head.append(script);
+  expect(runAll(otherDefinitions).libraries.get(id)?.confidence).toBe("certain");
+
+  script.src = `https://example.test/vendor/${url.slice("https://".length)}`;
+  expect(runAll(otherDefinitions).has(id)).toBe(false);
+});
+
+it("requires both Dynatrace runtime and script evidence for a self-hosted agent", () => {
+  document.head.innerHTML = '<script src="/ruxitagentjs_ICA15789N_10349261020121938.js"></script>';
+  expect(runAll(otherDefinitions).has("dynatrace-rum")).toBe(false);
+
+  vi.stubGlobal("dynatrace", { sendBizEvent: () => {} });
+  expect(runAll(otherDefinitions).libraries.get("dynatrace-rum")?.confidence).toBe("certain");
+});
+
+it("finds OneTrust from the runtime when its script is self-hosted", () => {
+  vi.stubGlobal("OneTrust", {});
+  expect(runAll(otherDefinitions).has("onetrust")).toBe(false);
+
+  vi.stubGlobal("OneTrust", { GetDomainData: () => {}, OnConsentChanged: () => {} });
+  expect(runAll(otherDefinitions).libraries.get("onetrust")?.confidence).toBe("certain");
+});
+
+it("finds New Relic from its loader runtime", () => {
+  vi.stubGlobal("newrelic", { addPageAction: () => {} });
+  expect(runAll(otherDefinitions).has("new-relic-browser")).toBe(false);
+
+  vi.stubGlobal("NREUM", { init: {} });
+  expect(runAll(otherDefinitions).libraries.get("new-relic-browser")?.confidence).toBe("certain");
+});

@@ -24,6 +24,23 @@ function detectBuild() {
 }
 
 describe("webpack and Rspack", () => {
+  it("ignores names with no installed chunk runtime", () => {
+    vi.stubGlobal("webpackChunkPlaceholder", []);
+    vi.stubGlobal("rspackChunkPlaceholder", { push: () => {} });
+
+    expect(detectBuild().size).toBe(0);
+  });
+
+  it.each([
+    "webpackChunkConcertAds",
+    "webpackChunk_marfeel_marfeel_sdk",
+    "webpackChunk:NRBA-1.314.0.PROD",
+  ])("marks the known third-party runtime %s as a widget", (key) => {
+    vi.stubGlobal(key, chunkGlobal({ p: "" }));
+
+    expect(detectBuild().get("webpack")).toMatchObject({ confidence: "likely", modes: ["Widget"] });
+  });
+
   it("reads the Rspack version from a first-party runtime", () => {
     vi.stubGlobal("webpackChunkapp", chunkGlobal({ p: "/static/", ruid: "bundler=rspack@1.7.3" }));
 

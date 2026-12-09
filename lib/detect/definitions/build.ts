@@ -2,7 +2,7 @@
 
 import { WIDGET_MODE } from "../../types";
 import { type Definition, derive } from "../definition";
-import { readProp, win } from "../page";
+import { win } from "../page";
 
 const PUBLIC_SECOND_LEVELS = new Set([
   "co",
@@ -38,7 +38,7 @@ function isSameSite(host: string): boolean {
 type RuntimeScope = "page" | "widget" | "unknown";
 
 const WIDGET_CHUNKS =
-  /^(?:webpackChunk(?:StripeJSouter|_klaviyo_onsite_modules|_rebuy)|rspackChunkjwplayer)$/;
+  /^(?:webpackChunk(?:StripeJSouter|_klaviyo_onsite_modules|_rebuy|ConcertAds|_marfeel_marfeel_sdk)|webpackChunk:NRBA-\d+\.\d+\.\d+\.PROD|rspackChunkjwplayer)$/;
 
 function runtimeScope(key: string, publicPath: unknown): RuntimeScope {
   if (WIDGET_CHUNKS.test(key)) return "widget";
@@ -67,17 +67,21 @@ const chunkRuntimes = derive((ctx): ChunkRuntime[] => {
       continue;
     }
     if (!/^(webpack|rspack)Chunk/.test(key)) continue;
-    const chunks = readProp(win, key);
     let require: any;
-    if (Array.isArray(chunks) && chunks.push !== Array.prototype.push) {
+    try {
+      const chunks = win[key];
+      if (!Array.isArray(chunks) || chunks.push === Array.prototype.push) continue;
       chunks.push([[probeId], {}, (r: any) => (require = r)]);
+    } catch {
+      continue;
     }
-    const ruid = typeof require?.ruid === "string" ? require.ruid : "";
+    if (!require) continue;
+    const ruid = typeof require.ruid === "string" ? require.ruid : "";
     const rspackVersion = /^bundler=rspack@(.+)$/.exec(ruid)?.[1];
     runtimes.push({
       rspack: key.startsWith("rspackChunk") || ruid.startsWith("bundler=rspack"),
       rspackVersion: rspackVersion ?? (key.startsWith("rspackChunk") ? "2+" : undefined),
-      scope: runtimeScope(key, require?.p),
+      scope: runtimeScope(key, require.p),
     });
   }
   return runtimes;

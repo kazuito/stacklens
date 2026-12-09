@@ -26,8 +26,11 @@ export function snapshotPage(): PageSnapshot {
       const prefix = key.replace(/\$.*$/, "$");
       if (!expandos.has(prefix)) expandos.set(prefix, element);
     }
-    for (const token of element.classList) classTokens.add(token);
-    for (const attribute of element.getAttributeNames()) attributeNames.add(attribute);
+    const classes = Element.prototype.getAttribute.call(element, "class");
+    for (const token of classes?.match(/[^\t\n\f\r ]+/g) ?? []) classTokens.add(token);
+    for (const attribute of Element.prototype.getAttributeNames.call(element)) {
+      attributeNames.add(attribute);
+    }
   }
 
   return {
@@ -55,6 +58,18 @@ export function scriptMatch(snapshot: PageSnapshot, pattern: RegExp): RegExpMatc
     if (match) return match;
   }
   return null;
+}
+
+/** Whether a same-origin script URL has a path matching `pattern` */
+export function sameOriginScriptPath(snapshot: PageSnapshot, pattern: RegExp): boolean {
+  return snapshot.scripts.some((src) => {
+    try {
+      const url = new URL(src, location.href);
+      return url.origin === location.origin && pattern.test(url.pathname);
+    } catch {
+      return false;
+    }
+  });
 }
 
 export function readProp(target: unknown, path: string): any {

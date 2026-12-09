@@ -11,6 +11,127 @@ function hasGoogleTag(prefix: string): boolean {
 
 export const analyticsDefinitions: Definition[] = [
   {
+    id: "marfeel",
+    name: "Marfeel",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/sdk\.mrf\.io\/statics\/marfeel-sdk(?:\.es5)?\.js(?:[?#]|$)/ }],
+  },
+  {
+    id: "qualtrics-website-feedback",
+    name: "Qualtrics Website Feedback",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/(?:[\w-]+\.)*siteintercept\.qualtrics\.com\/(?:SIE\/|WRSiteInterceptEngine\/|dxjsmodule\/CoreModule\.js)(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "medallia-digital",
+    name: "Medallia Digital",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/resources\.digital-cloud(?:-[\w-]+)?\.medallia\.com\/wdc[\w-]+\/\d+\/onsite\/(?:embed|generic\d+)\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "comscore",
+    name: "Comscore",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/(?:sb|b)\.scorecardresearch\.com\/(?:beacon\.js|cs\/\d+\/beacon\.js)(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "google-publisher-tag",
+    name: "Google Publisher Tag",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/(?:securepubads\.g\.doubleclick\.net|www\.googletagservices\.com)\/tag\/js\/gpt\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "amazon-publisher-services",
+    name: "Amazon Publisher Services",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/(?:c\.amazon-adsystem\.com\/aax2\/apstag\.js|client\.aps\.amazon-adsystem\.com\/publisher\.js)(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "permutive",
+    name: "Permutive",
+    category: "analytics",
+    signals: [
+      { script: /^https?:\/\/[a-f\d-]{36}\.edge\.permutive\.app\/[a-f\d-]{36}-web\.js(?:[?#]|$)/ },
+    ],
+  },
+  {
+    id: "piano",
+    name: "Piano",
+    category: "analytics",
+    signals: [
+      { script: /^https?:\/\/cdn\.(?:piano\.io|tinypass\.com)\/api\/tinypass\.min\.js(?:[?#]|$)/ },
+    ],
+  },
+  {
+    id: "tealium-iq",
+    name: "Tealium iQ Tag Management",
+    category: "analytics",
+    signals: [
+      { script: /^https?:\/\/tags\.tiqcdn\.com\/utag\/[\w-]+\/[\w-]+\/[\w-]+\/utag\.js(?:[?#]|$)/ },
+    ],
+  },
+  {
+    id: "quantum-metric",
+    name: "Quantum Metric",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/cdn\.quantummetric\.com\/(?:v1\/bootstrap|qscripts)\/quantum-[\w-]+\.js(?:[?#]|$)/,
+      },
+    ],
+    version: [
+      {
+        script:
+          /^https?:\/\/cdn\.quantummetric\.com\/v1\/instrumentation\/(\d+\.\d+\.\d+)\/quantum-[\w-]+\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "quantcast",
+    name: "Quantcast Measure",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/(?:secure|edge)\.quantserve\.com\/quant\.js(?:[?#]|$)/ }],
+  },
+  {
+    id: "optimizely",
+    name: "Optimizely Web Experimentation",
+    category: "analytics",
+    signals: [
+      { script: /^https?:\/\/cdn\.optimizely\.com\/js\/\d+\.js(?:[?#]|$)/ },
+      {
+        when: () =>
+          typeof readProp(win, "optimizely.get") === "function" &&
+          typeof readProp(win, "optimizely.push") === "function",
+      },
+    ],
+  },
+  {
     id: "parsely",
     name: "Parse.ly",
     category: "analytics",
@@ -50,6 +171,10 @@ export const analyticsDefinitions: Definition[] = [
       },
     ],
     version: [
+      {
+        script:
+          /^https?:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/snowplow\/(\d+\.\d+\.\d+)\/sp(?:\.min)?\.js(?:[?#]|$)/,
+      },
       { script: /^https?:\/\/assets\.wogaa\.sg\/snowplow\/(\d+\.\d+\.\d+)\/sp\.js(?:[?#]|$)/ },
     ],
   },
@@ -63,9 +188,32 @@ export const analyticsDefinitions: Definition[] = [
           /^https?:\/\/assets\.adobedtm\.com\/(?:[^/?#]+\/)+launch-[\w-]+(?:\.min)?\.js(?:[?#]|$)/,
       },
       {
+        script:
+          /^https?:\/\/assets\.adobedtm\.com\/[a-f\d]+\/satelliteLib-[a-f\d]+(?:\.min)?\.js(?:[?#]|$)/,
+        mode: "Dynamic Tag Management",
+      },
+      {
         when: () =>
           typeof readProp(win, "_satellite.track") === "function" &&
           typeof readProp(win, "_satellite.getVar") === "function",
+      },
+    ],
+  },
+  {
+    id: "adobe-analytics",
+    name: "Adobe Analytics",
+    category: "analytics",
+    signals: [
+      {
+        when: () =>
+          typeof readProp(win, "AppMeasurement") === "function" &&
+          typeof readProp(win, "AppMeasurement.getInstance") === "function",
+        mode: "AppMeasurement",
+      },
+      {
+        script:
+          /^https?:\/\/assets\.adobedtm\.com\/extensions\/EP[a-f\d]+\/AppMeasurement(?:\.min)?\.js(?:[?#]|$)/,
+        mode: "AppMeasurement",
       },
     ],
   },
@@ -148,7 +296,13 @@ export const analyticsDefinitions: Definition[] = [
     id: "segment",
     name: "Segment",
     category: "analytics",
-    signals: [{ script: /cdn\.segment\.(?:com|io)\/analytics\.js/ }],
+    signals: [
+      { script: /cdn\.segment\.(?:com|io)\/analytics\.js/ },
+      {
+        script:
+          /^https?:\/\/cdn\.segment\.com\/next-integrations\/integrations\/[\w-]+\/\d+\.\d+\.\d+\/[\w-]+\.dynamic\.js(?:\.gz)?(?:[?#]|$)/,
+      },
+    ],
     version: [
       () => {
         const analytics = readProp(win, "analytics");

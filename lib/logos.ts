@@ -23,13 +23,16 @@ import d3 from "@thesvg/icons/d3";
 import datadog from "@thesvg/icons/datadog";
 import docusaurus from "@thesvg/icons/docusaurus";
 import drupal from "@thesvg/icons/drupal";
+import dynatrace from "@thesvg/icons/dynatrace";
 import ember from "@thesvg/icons/ember";
 import fathom from "@thesvg/icons/fathom";
+import fontAwesome from "@thesvg/icons/font-awesome";
 import foundation from "@thesvg/icons/foundation";
 import framer from "@thesvg/icons/framer";
 import fresh from "@thesvg/icons/fresh";
 import fullstory from "@thesvg/icons/fullstory";
 import gatsby from "@thesvg/icons/gatsby";
+import google from "@thesvg/icons/google";
 import googleAnalytics from "@thesvg/icons/google-analytics";
 import googleMaps from "@thesvg/icons/google-maps";
 import googleTagManager from "@thesvg/icons/google-tag-manager";
@@ -60,6 +63,7 @@ import mixpanel from "@thesvg/icons/mixpanel";
 import mobx from "@thesvg/icons/mobx";
 import motion from "@thesvg/icons/motion";
 import mui from "@thesvg/icons/mui";
+import newRelic from "@thesvg/icons/new-relic";
 import nextjs from "@thesvg/icons/nextjs";
 import nextra from "@thesvg/icons/nextra";
 import nuxt from "@thesvg/icons/nuxt";
@@ -72,6 +76,7 @@ import pixijs from "@thesvg/icons/pixijs";
 import plausibleAnalytics from "@thesvg/icons/plausible-analytics";
 import posthog from "@thesvg/icons/posthog";
 import preact from "@thesvg/icons/preact";
+import qualtrics from "@thesvg/icons/qualtrics";
 import quasar from "@thesvg/icons/quasar";
 import qwik from "@thesvg/icons/qwik";
 import radixUi from "@thesvg/icons/radix-ui";
@@ -84,6 +89,7 @@ import rekaUi from "@thesvg/icons/reka-ui";
 import relay from "@thesvg/icons/relay";
 import remix from "@thesvg/icons/remix";
 import rspack from "@thesvg/icons/rspack";
+import salesforce from "@thesvg/icons/salesforce";
 import sentry from "@thesvg/icons/sentry";
 import shadcnUi from "@thesvg/icons/shadcn-ui";
 import shopify from "@thesvg/icons/shopify";
@@ -119,10 +125,14 @@ import x from "@thesvg/icons/x";
 import yandex from "@thesvg/icons/yandex";
 
 const ICONS: Record<string, IconModule> = {
+  "adobe-analytics": adobe,
+  "adobe-experience-manager": adobe,
   "adobe-tags": adobe,
   "akamai-mpulse": akamai,
   "datadog-rum": datadog,
   drupal,
+  "dynatrace-rum": dynatrace,
+  "font-awesome": fontAwesome,
   foundation,
   "line-tag": line,
   "pinterest-tag": pinterest,
@@ -136,6 +146,7 @@ const ICONS: Record<string, IconModule> = {
   fathom,
   fullstory,
   "google-analytics": googleAnalytics,
+  "google-publisher-tag": google,
   "google-tag-manager": googleTagManager,
   heap,
   hotjar,
@@ -145,8 +156,11 @@ const ICONS: Record<string, IconModule> = {
   "meta-pixel": meta,
   "microsoft-uet": microsoftBing,
   mixpanel,
+  "new-relic-browser": newRelic,
   plausible: plausibleAnalytics,
   posthog,
+  "qualtrics-website-feedback": qualtrics,
+  "salesforce-commerce-cloud": salesforce,
   "reddit-pixel": reddit,
   "simple-analytics": simpleAnalytics,
   "tiktok-pixel": tiktok,

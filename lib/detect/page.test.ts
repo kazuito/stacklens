@@ -1,7 +1,15 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: DOM expandos are untyped by nature
 
 import { describe, expect, it, vi } from "vitest";
-import { cssVar, hasAttributeMatching, meta, readProp, scriptMatch, snapshotPage } from "./page";
+import {
+  cssVar,
+  hasAttributeMatching,
+  meta,
+  readProp,
+  sameOriginScriptPath,
+  scriptMatch,
+  snapshotPage,
+} from "./page";
 
 function resourceEntry(name: string, initiatorType: string) {
   return { name, initiatorType } as PerformanceResourceTiming;
@@ -38,6 +46,21 @@ describe("snapshotPage", () => {
     expect([...snapshot.classTokens]).toEqual(expect.arrayContaining(["a", "b", "c"]));
     expect([...snapshot.attributeNames]).toEqual(
       expect.arrayContaining(["class", "data-x", "aria-label"]),
+    );
+  });
+
+  it("reads classes even when a named form control shadows classList", () => {
+    const form = document.createElement("form");
+    form.setAttribute("class", "checkout\tform\nactive");
+    const input = document.createElement("input");
+    input.name = "classList";
+    form.append(input);
+    document.body.append(form);
+    Object.defineProperty(form, "classList", { value: input, configurable: true });
+
+    const snapshot = snapshotPage();
+    expect([...snapshot.classTokens]).toEqual(
+      expect.arrayContaining(["checkout", "form", "active"]),
     );
   });
 
@@ -124,5 +147,20 @@ describe("cssVar", () => {
 
     expect(cssVar("--un-rotate", document.body)).toBe("0");
     expect(cssVar("--un-rotate")).toBe("");
+  });
+});
+
+describe("sameOriginScriptPath", () => {
+  it("matches only same-origin paths and skips unparsable URLs", () => {
+    const snapshot = {
+      scripts: [
+        "http://[bad",
+        "https://cdn.example.org/etc.clientlibs/a.js",
+        `${location.origin}/etc.clientlibs/a.js`,
+      ],
+    } as ReturnType<typeof snapshotPage>;
+    expect(sameOriginScriptPath(snapshot, /^\/etc\.clientlibs\//)).toBe(true);
+    snapshot.scripts.pop();
+    expect(sameOriginScriptPath(snapshot, /^\/etc\.clientlibs\//)).toBe(false);
   });
 });

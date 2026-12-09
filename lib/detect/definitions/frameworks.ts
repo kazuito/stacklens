@@ -2,7 +2,7 @@
 
 import { WIDGET_MODE } from "../../types";
 import { type Definition, type DetectContext, derive } from "../definition";
-import { hasAttributeMatching, readProp, win } from "../page";
+import { hasAttributeMatching, readProp, sameOriginScriptPath, win } from "../page";
 import { isWidgetRoot } from "../widgets";
 
 const preactRoots = derive(({ snapshot }) =>
@@ -229,6 +229,17 @@ export const frameworkDefinitions: Definition[] = [
     },
   },
   {
+    id: "salesforce-commerce-cloud",
+    name: "Salesforce B2C Commerce",
+    role: "meta",
+    signals: [
+      {
+        when: ({ snapshot }) =>
+          sameOriginScriptPath(snapshot, /^\/on\/demandware\.static\/Sites-[\w-]+-Site\/-\//),
+      },
+    ],
+  },
+  {
     id: "hydrogen",
     name: "Hydrogen",
     role: "meta",
@@ -287,6 +298,18 @@ export const frameworkDefinitions: Definition[] = [
     modes: wordpressModes,
   },
   {
+    id: "adobe-experience-manager",
+    name: "Adobe Experience Manager",
+    role: "meta",
+    signals: [
+      {
+        when: ({ snapshot }) =>
+          !!(readProp(win, "CQ.CoreComponents") || readProp(win, "Granite.Sling")) &&
+          sameOriginScriptPath(snapshot, /^\/etc\.clientlibs\//),
+      },
+    ],
+  },
+  {
     id: "drupal",
     name: "Drupal",
     role: "meta",
@@ -294,7 +317,7 @@ export const frameworkDefinitions: Definition[] = [
       {
         when: () =>
           typeof readProp(win, "Drupal.attachBehaviors") === "function" &&
-          !!readProp(win, "drupalSettings"),
+          (!!readProp(win, "drupalSettings") || !!readProp(win, "Drupal.settings")),
       },
     ],
     version: [{ meta: "generator", pattern: /^Drupal (\d+(?:\.\d+)*)(?:\s|$)/i }],
