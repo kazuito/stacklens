@@ -114,8 +114,8 @@ function Evidence({ finding }: { finding: FrameworkFinding | LibraryFinding }) {
 
 function Code({ part: { text, middle } }: { part: EvidencePart }) {
   const className = "rounded-sm bg-bg-muted px-1 font-mono text-[0.95em] text-fg";
-  if (!middle) return <code className={className}>{text}</code>;
-  const [head, tail] = splitTail(text);
+  const [head, tail] = middle ? splitTail(text) : ["", text];
+  if (!head) return <code className={className}>{text}</code>;
   return (
     <code className={cn(className, "inline-flex max-w-full")} title={text}>
       <span className="truncate">{head}</span>

@@ -38,7 +38,9 @@ describe("evidenceParts", () => {
     expect(evidenceParts({ kind: "cssVar", name: "--bs-body-font-family" })).toHaveLength(2);
     expect(evidenceParts({ kind: "className", tokens: ["a", "b"] })).toEqual([
       { text: "Classes " },
-      { text: "a b", code: true },
+      { text: "a", code: true, middle: true },
+      { text: " " },
+      { text: "b", code: true, middle: true },
     ]);
   });
 

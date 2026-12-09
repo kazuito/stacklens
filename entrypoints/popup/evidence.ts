@@ -3,7 +3,7 @@ import type { Evidence } from "@/lib/types";
 export interface EvidencePart {
   text: string;
   code?: true;
-  /** Long values are cut in the middle so the end (a script's file name) stays readable */
+  /** Long values are cut in the middle so the end (a file name, a class hash) stays readable */
   middle?: true;
 }
 
@@ -42,7 +42,10 @@ export function evidenceParts(evidence: Evidence): EvidencePart[] {
     case "className":
       return [
         { text: evidence.tokens.length > 1 ? "Classes " : "Class " },
-        { text: evidence.tokens.join(" "), code: true },
+        ...evidence.tokens.flatMap((token, index): EvidencePart[] => [
+          ...(index ? [{ text: " " }] : []),
+          { text: token, code: true, middle: true },
+        ]),
       ];
     case "idPrefix":
       return [{ text: "IDs starting with " }, { text: evidence.prefix, code: true }];
