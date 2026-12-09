@@ -4,6 +4,8 @@
 
 A Chrome extension that shows the frontend stack of any page the moment you open the popup.
 
+Available on the **[Chrome Web Store](https://chromewebstore.google.com/detail/stacklens/ccbmgafbnpliniikodhojfdkgpcbekhp)**.
+
 ## Features
 
 - **Frameworks, layer by layer.** Meta-frameworks, routers and runtimes with their version and mode, like Next.js App Router, React Router Framework mode or Nuxt.
@@ -15,6 +17,10 @@ A Chrome extension that shows the frontend stack of any page the moment you open
 ![StackLens on nuxt.com showing Nuxt 4, Vue Router and Vue 3.5 in light mode, and on linear.app showing React Router 8 in Data mode with React 19, TanStack Query and MobX in dark mode](.github/assets/frameworks.webp)
 
 ## Install
+
+Install StackLens from the [Chrome Web Store](https://chromewebstore.google.com/detail/stacklens/ccbmgafbnpliniikodhojfdkgpcbekhp).
+
+To install a build from GitHub instead:
 
 1. Download `stacklens-*-chrome.zip` from the [latest release](https://github.com/kazuito/stacklens/releases/latest) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
