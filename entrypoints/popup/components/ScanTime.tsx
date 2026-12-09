@@ -2,12 +2,14 @@ import { Popover } from "@base-ui/react/popover";
 import type { CSSProperties } from "react";
 import type { Report } from "@/lib/types";
 import { cn } from "../cn";
-import { type TimelineRow, timelineGroups } from "../timeline";
+import { scanTimeline } from "../timeline";
 
-const BAR = {
-  network: "bg-ok",
-  analysis: "bg-info",
+const KINDS = {
+  network: { label: "Network", color: "bg-ok" },
+  analysis: { label: "Analysis", color: "bg-info" },
 } as const;
+
+const COLUMNS = "grid grid-cols-[--spacing(22)_1fr_--spacing(12)] gap-2";
 
 export function ScanTime({ report }: { report: Report }) {
   return (
@@ -24,20 +26,19 @@ export function ScanTime({ report }: { report: Report }) {
       <Popover.Portal>
         <Popover.Positioner side="top" align="end" sideOffset={6} collisionPadding={8}>
           <Popover.Popup className="w-80 max-w-(--available-width) origin-(--transform-origin) rounded-lg border border-line bg-bg px-3 py-2.5 shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50">
-            <div className="flex items-baseline justify-between">
+            <div className="flex items-baseline gap-1.5">
               <Popover.Title className="text-label font-medium">Scan time</Popover.Title>
-              <span className="font-mono text-meta text-fg">{report.durationMs}ms</span>
+              <span className="font-mono text-meta text-fg-muted">{report.durationMs}ms</span>
+              <span className="ml-auto flex gap-2.5 text-meta text-fg-faint">
+                {Object.values(KINDS).map(({ label, color }) => (
+                  <span key={label} className="flex items-center gap-1">
+                    <span className={cn("size-1.5 rounded-[1px]", color)} />
+                    {label}
+                  </span>
+                ))}
+              </span>
             </div>
-            {timelineGroups(report).map(({ id, label, rows }) => (
-              <section key={id} className="mt-2">
-                <h3 className="text-meta text-fg-faint">{label}</h3>
-                <ul className="mt-0.5">
-                  {rows.map((row) => (
-                    <Row key={row.label} row={row} bar={BAR[id]} />
-                  ))}
-                </ul>
-              </section>
-            ))}
+            <Waterfall report={report} />
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -45,20 +46,41 @@ export function ScanTime({ report }: { report: Report }) {
   );
 }
 
-function Row({ row: { label, duration, offset, width }, bar }: { row: TimelineRow; bar: string }) {
+function Waterfall({ report }: { report: Report }) {
+  const { rows, ticks } = scanTimeline(report);
   return (
-    <li className="grid h-4.5 grid-cols-[--spacing(22)_1fr_--spacing(12)] items-center gap-2 text-meta text-fg-muted">
-      <span className="truncate">{label}</span>
-      <span className="relative h-2" aria-hidden="true">
-        <span
-          style={{ "--offset": offset, "--width": width } as CSSProperties}
-          className={cn(
-            "absolute inset-y-0 left-[min(var(--offset)*100%,100%-2px)] w-[max(var(--width)*100%,2px)] rounded-[1px]",
-            bar,
-          )}
-        />
-      </span>
-      <span className="text-right font-mono">{duration}</span>
-    </li>
+    <div className="relative mt-2 pt-4.5 text-meta">
+      <div className={cn(COLUMNS, "absolute inset-0")} aria-hidden="true">
+        <div className="relative col-start-2">
+          {ticks.map(({ label, offset }) => (
+            <span
+              key={label}
+              style={{ "--offset": offset } as CSSProperties}
+              className="absolute inset-y-0 left-[calc(var(--offset)*100%)]"
+            >
+              <span className="absolute -translate-x-1/2 font-mono text-fg-faint">{label}</span>
+              <span className="absolute top-4.5 bottom-0 w-px bg-line" />
+            </span>
+          ))}
+        </div>
+      </div>
+      <ol className="relative">
+        {rows.map(({ label, kind, duration, offset, width }) => (
+          <li key={label} className={cn(COLUMNS, "h-4.5 items-center text-fg-muted")}>
+            <span className="truncate">{label}</span>
+            <span className="relative h-2" aria-hidden="true">
+              <span
+                style={{ "--offset": offset, "--width": width } as CSSProperties}
+                className={cn(
+                  "absolute inset-y-0 left-[min(var(--offset)*100%,100%-2px)] w-[max(var(--width)*100%,2px)] rounded-[1px]",
+                  KINDS[kind].color,
+                )}
+              />
+            </span>
+            <span className="text-right font-mono">{duration}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

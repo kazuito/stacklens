@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMs, timelineGroups } from "./timeline";
+import { formatMs, scanTimeline } from "./timeline";
 
 describe("formatMs", () => {
   it("keeps a decimal only for short durations", () => {
@@ -9,49 +9,43 @@ describe("formatMs", () => {
   });
 });
 
-describe("timelineGroups", () => {
-  it("places overlapping phases on the same time axis", () => {
-    const groups = timelineGroups({
+describe("scanTimeline", () => {
+  it("lists phases in the order they started on one time axis", () => {
+    const { rows } = scanTimeline({
       durationMs: 100,
       timings: [
-        { phase: "css-rules", start: 0, end: 10 },
+        { phase: "css-rules", start: 5, end: 10 },
         { phase: "stylesheets", start: 10, end: 60 },
         { phase: "html-response", start: 0, end: 50 },
       ],
     });
 
-    expect(groups).toEqual([
-      {
-        id: "network",
-        label: "Network",
-        rows: [
-          { label: "HTML response", duration: "50.0ms", offset: 0, width: 0.5 },
-          { label: "Stylesheets", duration: "50.0ms", offset: 0.1, width: 0.5 },
-        ],
-      },
-      {
-        id: "analysis",
-        label: "Analysis",
-        rows: [{ label: "CSS rules", duration: "10.0ms", offset: 0, width: 0.1 }],
-      },
+    expect(rows).toEqual([
+      { label: "HTML response", kind: "network", duration: "50.0ms", offset: 0, width: 0.5 },
+      { label: "CSS rules", kind: "analysis", duration: "5.0ms", offset: 0.05, width: 0.05 },
+      { label: "Stylesheets", kind: "network", duration: "50.0ms", offset: 0.1, width: 0.5 },
     ]);
   });
 
-  it("leaves out groups with no phases", () => {
-    const groups = timelineGroups({
-      durationMs: 5,
-      timings: [{ phase: "dom", start: 0, end: 5 }],
-    });
-
-    expect(groups.map(({ id }) => id)).toEqual(["analysis"]);
-  });
-
   it("keeps bars inside the axis when the rounded total is shorter than the last phase", () => {
-    const [group] = timelineGroups({
+    const { rows } = scanTimeline({
       durationMs: 10,
       timings: [{ phase: "detectors", start: 5.2, end: 10.4 }],
     });
 
-    expect(group?.rows[0]).toMatchObject({ offset: 0.5, width: 0.5 });
+    expect(rows[0]).toMatchObject({ offset: 0.5, width: 0.5 });
+  });
+
+  it.each([
+    [0, ["0", "1"]],
+    [3, ["0", "1", "2", "3"]],
+    [27, ["0", "10", "20"]],
+    [40, ["0", "10", "20", "30", "40"]],
+    [242, ["0", "100", "200"]],
+    [2534, ["0", "1000", "2000"]],
+  ])("marks round times on a %dms axis", (durationMs, labels) => {
+    const { ticks } = scanTimeline({ durationMs, timings: [] });
+
+    expect(ticks.map(({ label }) => label)).toEqual(labels);
   });
 });
