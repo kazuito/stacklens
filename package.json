@@ -1,6 +1,6 @@
 {
   "name": "stacklens",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "license": "MIT",
   "description": "Inspect the frontend framework and libraries of the current page",

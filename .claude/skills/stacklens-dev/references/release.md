@@ -5,7 +5,7 @@
 `AGENTS.md` (Testing section) describes the tag workflow. In order:
 
 1. Run all four checks and confirm the working tree is clean.
-2. Set `version` in `package.json` to the tag's version; the release fails if they differ. Commit it.
+2. Set `version` in `package.json` to the tag's version; the release fails if they differ. Add the version's section and compare link to `CHANGELOG.md`, covering only what users notice. Commit both.
 3. Push `main` and then the tag, only when the user has asked for a push. Pushing a `v*` tag publishes a GitHub release.
 4. Check the CI and Release runs with `gh run list` and report their actual state. "Queued" is not "passed".
 
