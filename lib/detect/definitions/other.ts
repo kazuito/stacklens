@@ -37,6 +37,7 @@ export const otherDefinitions: Definition[] = [
         when: ({ snapshot }) =>
           typeof readProp(win, "dynatrace.sendBizEvent") === "function" &&
           snapshot.scripts.some((url) => /\/ruxitagentjs_\w+_\d+\.js(?:[?#]|$)/.test(url)),
+        label: "Dynatrace API with a ruxitagentjs script",
       },
     ],
   },
@@ -48,6 +49,7 @@ export const otherDefinitions: Definition[] = [
       {
         when: () =>
           typeof readProp(win, "newrelic.addPageAction") === "function" && !!readProp(win, "NREUM"),
+        label: "window.newrelic and NREUM",
       },
     ],
     version: [
@@ -66,6 +68,7 @@ export const otherDefinitions: Definition[] = [
         when: () =>
           typeof readProp(win, "DD_RUM.init") === "function" &&
           typeof readProp(win, "DD_RUM.addAction") === "function",
+        label: "window.DD_RUM API",
       },
       {
         script:
@@ -88,6 +91,7 @@ export const otherDefinitions: Definition[] = [
         when: () =>
           typeof readProp(win, "OneTrust.GetDomainData") === "function" &&
           typeof readProp(win, "OneTrust.OnConsentChanged") === "function",
+        label: "window.OneTrust API",
       },
       { script: /^https?:\/\/cdn\.cookielaw\.org\/scripttemplates\/otSDKStub\.js(?:[?#]|$)/ },
     ],
@@ -125,6 +129,7 @@ export const otherDefinitions: Definition[] = [
         when: () =>
           typeof readProp(win, "Plyr.setup") === "function" &&
           typeof readProp(win, "Plyr.supported") === "function",
+        label: "window.Plyr API",
       },
     ],
   },
@@ -133,11 +138,14 @@ export const otherDefinitions: Definition[] = [
     name: "JW Player",
     category: "other",
     version: [
-      () => {
-        const player = readProp(win, "jwplayer");
-        const version = readProp(player, "version");
-        if (typeof player !== "function" || typeof version !== "string") return undefined;
-        return version.match(/^\d+\.\d+\.\d+(?:-[\w.]+)?(?=\+|$)/)?.[0];
+      {
+        label: "window.jwplayer.version",
+        read: () => {
+          const player = readProp(win, "jwplayer");
+          const version = readProp(player, "version");
+          if (typeof player !== "function" || typeof version !== "string") return undefined;
+          return version.match(/^\d+\.\d+\.\d+(?:-[\w.]+)?(?=\+|$)/)?.[0];
+        },
       },
     ],
   },

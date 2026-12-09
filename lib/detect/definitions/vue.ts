@@ -71,8 +71,13 @@ export const vueDefinitions: Definition[] = [
     id: "vue",
     name: "Vue",
     role: "runtime",
-    signals: [{ when: hasVueRuntime }, { attribute: /^data-v-[0-9a-f]{8}$/, likely: true }],
-    version: [(ctx) => vueRuntimes(ctx)[0]?.version ?? globalVersion()],
+    signals: [
+      { when: hasVueRuntime, label: "Vue app instance on a DOM element" },
+      { attribute: /^data-v-[0-9a-f]{8}$/, likely: true },
+    ],
+    version: [
+      { label: "Vue app instance", read: (ctx) => vueRuntimes(ctx)[0]?.version ?? globalVersion() },
+    ],
     modes: (ctx) => [
       widgetMode(vueRuntimes(ctx)[0]),
       hasVueRuntime(ctx) && !!document.querySelector("[data-server-rendered]") && "SSR (Vue 2)",
@@ -82,7 +87,7 @@ export const vueDefinitions: Definition[] = [
     id: "vue-router",
     name: "Vue Router",
     role: "router",
-    signals: [{ when: (ctx) => pluginRuntime(ctx, "$router") }],
+    signals: [{ when: (ctx) => pluginRuntime(ctx, "$router"), label: "$router on the Vue app" }],
     modes: (ctx) => [widgetMode(pluginRuntime(ctx, "$router")), routerMode(ctx)],
   },
   {
@@ -91,38 +96,49 @@ export const vueDefinitions: Definition[] = [
     role: "meta",
     when: hasVueRuntime,
     signals: [
-      { when: (ctx) => pluginRuntime(ctx, "$nuxt") },
+      { when: (ctx) => pluginRuntime(ctx, "$nuxt"), label: "$nuxt on the Vue app" },
       { selector: "#__NUXT_DATA__" },
       { selector: "#__nuxt" },
       { global: "__NUXT__" },
       {
         when: (ctx) =>
           win.$nuxt && !readProp(pluginRuntime(ctx, "$nuxt")?.globals, "$nuxt.versions"),
+        label: "window.$nuxt without $nuxt.versions",
         version: "2",
       },
     ],
-    version: [(ctx) => readProp(pluginRuntime(ctx, "$nuxt")?.globals, "$nuxt.versions.nuxt")],
+    version: [
+      {
+        label: "$nuxt.versions on the Vue app",
+        read: (ctx) => readProp(pluginRuntime(ctx, "$nuxt")?.globals, "$nuxt.versions.nuxt"),
+      },
+    ],
     modes: nuxtModes,
   },
   {
     id: "pinia",
     name: "Pinia",
     category: "state",
-    signals: [{ when: (ctx) => pluginRuntime(ctx, "$pinia") }],
+    signals: [{ when: (ctx) => pluginRuntime(ctx, "$pinia"), label: "$pinia on the Vue app" }],
     modes: (ctx) => [widgetMode(pluginRuntime(ctx, "$pinia"))],
   },
   {
     id: "vuex",
     name: "Vuex",
     category: "state",
-    signals: [{ when: (ctx) => pluginRuntime(ctx, "$store.commit") }],
+    signals: [
+      { when: (ctx) => pluginRuntime(ctx, "$store.commit"), label: "$store on the Vue app" },
+    ],
     modes: (ctx) => [widgetMode(pluginRuntime(ctx, "$store.commit"))],
   },
   {
     id: "vuetify",
     name: "Vuetify",
     category: "components",
-    signals: [{ when: (ctx) => pluginRuntime(ctx, "$vuetify") }, { className: /^v-application$/ }],
+    signals: [
+      { when: (ctx) => pluginRuntime(ctx, "$vuetify"), label: "$vuetify on the Vue app" },
+      { className: /^v-application$/ },
+    ],
     modes: (ctx) => [widgetMode(pluginRuntime(ctx, "$vuetify"))],
   },
   {
@@ -131,14 +147,19 @@ export const vueDefinitions: Definition[] = [
     category: "components",
     when: hasVueRuntime,
     signals: [{ global: "Quasar" }],
-    version: [(ctx) => readProp(pluginRuntime(ctx, "$q")?.globals, "$q.version")],
+    version: [
+      {
+        label: "$q on the Vue app",
+        read: (ctx) => readProp(pluginRuntime(ctx, "$q")?.globals, "$q.version"),
+      },
+    ],
     modes: (ctx) => [widgetMode(pluginRuntime(ctx, "$q"))],
   },
   {
     id: "vue-i18n",
     name: "Vue I18n",
     category: "other",
-    signals: [{ when: (ctx) => pluginRuntime(ctx, "$i18n") }],
+    signals: [{ when: (ctx) => pluginRuntime(ctx, "$i18n"), label: "$i18n on the Vue app" }],
     modes: (ctx) => [widgetMode(pluginRuntime(ctx, "$i18n"))],
   },
 ];

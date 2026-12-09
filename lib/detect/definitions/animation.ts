@@ -21,11 +21,13 @@ export const animationDefinitions: Definition[] = [
           value.visualElement &&
           typeof value.visualElement === "object" &&
           "latestValues" in value.visualElement,
+        label: "Motion context with a visual element",
       },
       { global: "MotionHandoffAnimation" },
       { attribute: /^data-projection-id$/ },
       {
         when: (ctx) => MOTION_PROPS.filter((prop) => ctx.tree?.propNames.has(prop)).length >= 2,
+        label: "Motion props such as whileHover and layoutId",
         likely: true,
       },
     ],
@@ -34,7 +36,12 @@ export const animationDefinitions: Definition[] = [
     id: "gsap",
     name: "GSAP",
     category: "animation",
-    signals: [{ when: (ctx) => ctx.snapshot.expandos.has("_gsap") }],
+    signals: [
+      {
+        when: (ctx) => ctx.snapshot.expandos.has("_gsap"),
+        label: "GSAP state on DOM elements (_gsap)",
+      },
+    ],
     version: [{ global: "gsap.version" }, { global: "gsapVersions.0" }],
     modes: () => [(win.ScrollTrigger || document.querySelector(".pin-spacer")) && "ScrollTrigger"],
   },
@@ -56,7 +63,10 @@ export const animationDefinitions: Definition[] = [
     name: "Swiper",
     category: "animation",
     signals: [
-      { when: (ctx) => ctx.snapshot.expandos.has("swiper") },
+      {
+        when: (ctx) => ctx.snapshot.expandos.has("swiper"),
+        label: "Swiper instance on a DOM element",
+      },
       { selector: ".swiper-initialized, swiper-container" },
     ],
   },
@@ -73,6 +83,7 @@ export const animationDefinitions: Definition[] = [
             typeof readProp(element, "slick.slickNext") === "function"
           );
         },
+        label: "Slick instance on an initialized carousel",
       },
     ],
   },
@@ -89,11 +100,13 @@ export const animationDefinitions: Definition[] = [
               typeof readProp(element, "flickityGUID") === "number" &&
               !!element.querySelector(":scope > .flickity-viewport > .flickity-slider"),
           ),
+        label: "Flickity instance on an enabled carousel",
       },
       {
         when: () =>
           typeof readProp(win, "Flickity.data") === "function" &&
           typeof readProp(win, "Flickity.prototype.select") === "function",
+        label: "Flickity constructor (window.Flickity)",
       },
     ],
   },
@@ -110,6 +123,7 @@ export const animationDefinitions: Definition[] = [
         when: () =>
           typeof readProp(win, "Splide.prototype.mount") === "function" &&
           typeof readProp(win, "Splide.prototype.go") === "function",
+        label: "Splide constructor (window.Splide)",
       },
     ],
   },
@@ -123,6 +137,7 @@ export const animationDefinitions: Definition[] = [
           (typeof readProp(win, "jQuery.fn.owlCarousel") === "function" ||
             typeof readProp(win, "$.fn.owlCarousel") === "function") &&
           !!document.querySelector(".owl-carousel.owl-loaded .owl-stage-outer > .owl-stage"),
+        label: "Owl Carousel jQuery plugin on a loaded carousel",
       },
     ],
   },
@@ -145,6 +160,11 @@ export const animationDefinitions: Definition[] = [
     category: "animation",
     modes: () =>
       NUMBER_FLOW_ELEMENTS.filter(([tag]) => customElements.get(tag)).map(([, mode]) => mode),
-    signals: [{ when: () => NUMBER_FLOW_ELEMENTS.some(([tag]) => customElements.get(tag)) }],
+    signals: [
+      {
+        when: () => NUMBER_FLOW_ELEMENTS.some(([tag]) => customElements.get(tag)),
+        label: "NumberFlow custom elements are registered",
+      },
+    ],
   },
 ];

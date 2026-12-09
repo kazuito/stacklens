@@ -97,7 +97,7 @@ export function hasMethods(target: unknown, ...paths: string[]): boolean {
 }
 
 export function globalVersion(path: string) {
-  return () => versionString(readProp(win, path));
+  return { global: path, semver: true } as const;
 }
 
 export function meta(name: string): string | null {

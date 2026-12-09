@@ -12,6 +12,10 @@ const report = {
       version: "16.4.5",
       modes: ["App Router", "Prerendered"],
       confidence: "certain",
+      evidence: [
+        { kind: "check", label: "App Router flight data (self.__next_f)" },
+        { kind: "global", path: "next.version", version: "16.4.5" },
+      ],
     },
     {
       id: "react",
@@ -20,6 +24,11 @@ const report = {
       version: "19+",
       modes: [],
       confidence: "certain",
+      evidence: [
+        { kind: "check", label: "React fibers on DOM elements (__reactFiber$)" },
+        { kind: "check", label: "React root container" },
+        { kind: "check", label: "Shape of the React root", version: "19+" },
+      ],
     },
   ],
   libraries: [
@@ -30,6 +39,13 @@ const report = {
       version: "4.x",
       modes: [],
       confidence: "certain",
+      evidence: [
+        { kind: "cssVar", name: "--tw-border-style", on: "body" },
+        { kind: "cssVar", name: "--default-font-family" },
+        { kind: "check", label: "Tailwind v4 @property and @layer rules" },
+        { kind: "cssVar", name: "--tw-ring-offset-shadow", on: "body" },
+        { kind: "check", label: "Tailwind-style utility classes", likely: true },
+      ],
     },
     {
       id: "radix",
@@ -37,10 +53,41 @@ const report = {
       category: "components",
       modes: ["Primitives"],
       confidence: "certain",
+      evidence: [{ kind: "idPrefix", prefix: "radix-" }],
     },
-    { id: "base-ui", name: "Base UI", category: "components", modes: [], confidence: "certain" },
-    { id: "shadcn", name: "shadcn/ui", category: "components", modes: [], confidence: "likely" },
-    { id: "turbopack", name: "Turbopack", category: "build", modes: [], confidence: "certain" },
+    {
+      id: "base-ui",
+      name: "Base UI",
+      category: "components",
+      modes: [],
+      confidence: "certain",
+      evidence: [
+        { kind: "idPrefix", prefix: "base-ui-" },
+        { kind: "attribute", name: "data-base-ui-click-trigger" },
+      ],
+    },
+    {
+      id: "shadcn",
+      name: "shadcn/ui",
+      category: "components",
+      modes: [],
+      confidence: "likely",
+      evidence: [
+        {
+          kind: "check",
+          label: "data-slot attributes with Radix or Base UI and Tailwind",
+          likely: true,
+        },
+      ],
+    },
+    {
+      id: "turbopack",
+      name: "Turbopack",
+      category: "build",
+      modes: [],
+      confidence: "certain",
+      evidence: [{ kind: "global", path: "TURBOPACK" }],
+    },
     {
       id: "vercel-analytics",
       name: "Vercel Analytics",
@@ -48,6 +95,10 @@ const report = {
       version: "1.5.0",
       modes: [],
       confidence: "certain",
+      evidence: [
+        { kind: "script", url: "/_vercel/insights/script.js" },
+        { kind: "selector", selector: "script[data-sdkn^='@vercel/analytics']", version: "1.5.0" },
+      ],
     },
   ],
   rendering: {

@@ -76,7 +76,7 @@ export const browserRuntimeDefinitions: Definition[] = [
     id: "elm",
     name: "Elm",
     role: "runtime",
-    signals: [{ when: hasElmModules }],
+    signals: [{ when: hasElmModules, label: "Elm modules with init or embed (window.Elm)" }],
   },
   {
     id: "mithril",
@@ -93,8 +93,15 @@ export const browserRuntimeDefinitions: Definition[] = [
     name: "Ajax.NET Professional",
     category: "other",
     signals: [
-      { when: () => hasMethods(win, "AjaxPro.AjaxClass", "AjaxPro.Request") },
-      { when: hasAjaxProScripts, likely: true },
+      {
+        when: () => hasMethods(win, "AjaxPro.AjaxClass", "AjaxPro.Request"),
+        label: "window.AjaxPro API",
+      },
+      {
+        when: hasAjaxProScripts,
+        label: "AjaxPro core.ashx and prototype.ashx scripts",
+        likely: true,
+      },
     ],
   },
   {
@@ -104,9 +111,13 @@ export const browserRuntimeDefinitions: Definition[] = [
     signals: [
       { script: DATASTAR_BUNDLE },
       { script: DATASTAR_PACKAGE },
-      { when: hasDatastarAttributes, likely: true },
+      {
+        when: hasDatastarAttributes,
+        label: "Datastar data-* signal and action attributes",
+        likely: true,
+      },
     ],
-    version: [datastarVersion],
+    version: [{ label: "Datastar script URL", read: datastarVersion }],
   },
   {
     id: "ef",
@@ -125,6 +136,7 @@ export const browserRuntimeDefinitions: Definition[] = [
         when: () =>
           readProp(win, "frontity.state.frontity.platform") === "client" &&
           !!readProp(win, "frontity.actions"),
+        label: "Frontity client state (window.frontity)",
       },
       { selector: "script#__FRONTITY_CONNECT_STATE__" },
       { global: "__FRONTITY_PUBLIC_PATH__" },
@@ -147,21 +159,27 @@ export const browserRuntimeDefinitions: Definition[] = [
     name: "Enyo",
     role: "runtime",
     signals: [
-      { when: () => hasMethods(win, "enyo.kind") },
+      { when: () => hasMethods(win, "enyo.kind"), label: "window.enyo.kind" },
       { script: /\/enyo(?:\.min)?\.js(?:[?#]|$)/i, likely: true },
     ],
     version: [
-      () =>
-        hasMethods(win, "enyo.kind")
-          ? versionString(readProp(win, "enyo.version.enyo"))
-          : undefined,
+      {
+        label: "window.enyo.version",
+        read: () =>
+          hasMethods(win, "enyo.kind")
+            ? versionString(readProp(win, "enyo.version.enyo"))
+            : undefined,
+      },
     ],
   },
   {
     id: "redwood",
     name: "RedwoodJS",
     role: "meta",
-    signals: [{ global: "__REDWOOD__APOLLO_STATE" }, { when: hasRedwoodRoot, likely: true }],
+    signals: [
+      { global: "__REDWOOD__APOLLO_STATE" },
+      { when: hasRedwoodRoot, label: "React root in div#redwood-app", likely: true },
+    ],
   },
   {
     id: "unpoly",
@@ -210,9 +228,15 @@ export const browserRuntimeDefinitions: Definition[] = [
           (document.querySelector("xmp[theme], textarea[theme]") ||
             (document.querySelector(".navbar #headline") &&
               document.querySelector("#content.container"))),
+        label: "Strapdown script with its markup",
         likely: true,
       },
     ],
-    version: [(ctx) => versionString(scriptMatch(ctx.snapshot, STRAPDOWN_RELEASE)?.[1])],
+    version: [
+      {
+        label: "Strapdown release script URL",
+        read: (ctx) => versionString(scriptMatch(ctx.snapshot, STRAPDOWN_RELEASE)?.[1]),
+      },
+    ],
   },
 ];

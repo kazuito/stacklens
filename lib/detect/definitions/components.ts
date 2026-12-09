@@ -96,6 +96,7 @@ export const componentDefinitions: Definition[] = [
           (ctx.has("radix") || ctx.has("base-ui")) &&
           ctx.has("tailwind") &&
           document.querySelector("[data-slot]"),
+        label: "data-slot attributes with Radix or Base UI and Tailwind",
         likely: true,
       },
     ],

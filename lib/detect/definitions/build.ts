@@ -119,6 +119,7 @@ export const buildDefinitions: Definition[] = [
       { global: "__vite_is_modern_browser" },
       {
         when: () => moduleScriptUrls().some((url) => /rolldown-runtime/.test(url)),
+        label: "Rolldown runtime module script",
         likely: true,
         mode: "Rolldown (Vite 8+)",
       },
@@ -127,6 +128,7 @@ export const buildDefinitions: Definition[] = [
           moduleScriptUrls().some((url) =>
             /\/assets\/[\w.-]+-(?=[\w-]*[A-Z0-9_])[\w-]{8}\.js$/.test(url),
           ),
+        label: "Vite-style hashed module scripts under /assets/",
         likely: true,
       },
     ],
@@ -136,11 +138,20 @@ export const buildDefinitions: Definition[] = [
     id: "rspack",
     name: "Rspack",
     category: "build",
-    signals: [{ when: (ctx) => preferredRuntimes(ctx).some(({ rspack }) => rspack), likely: true }],
+    signals: [
+      {
+        when: (ctx) => preferredRuntimes(ctx).some(({ rspack }) => rspack),
+        label: "Rspack chunk runtime",
+        likely: true,
+      },
+    ],
     version: [
-      (ctx) =>
-        preferredRuntimes(ctx).find(({ rspack, scope }) => rspack && scope === "page")
-          ?.rspackVersion,
+      {
+        label: "Rspack runtime",
+        read: (ctx) =>
+          preferredRuntimes(ctx).find(({ rspack, scope }) => rspack && scope === "page")
+            ?.rspackVersion,
+      },
     ],
     modes: (ctx) => [
       preferredRuntimes(ctx)
@@ -156,9 +167,11 @@ export const buildDefinitions: Definition[] = [
       {
         when: (ctx) =>
           preferredRuntimes(ctx).some(({ rspack, scope }) => !rspack && scope === "page"),
+        label: "webpack chunk runtime of the page",
       },
       {
         when: (ctx) => preferredRuntimes(ctx).some(({ rspack }) => !rspack),
+        label: "webpack chunk runtime",
         likely: true,
       },
     ],

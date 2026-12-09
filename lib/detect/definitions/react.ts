@@ -129,11 +129,18 @@ export const reactDefinitions: Definition[] = [
     name: "React",
     role: "runtime",
     signals: [
-      { when: (ctx) => ctx.snapshot.expandos.has("__reactFiber$") },
-      { when: (ctx) => ctx.tree },
+      {
+        when: (ctx) => ctx.snapshot.expandos.has("__reactFiber$"),
+        label: "React fibers on DOM elements (__reactFiber$)",
+      },
+      { when: (ctx) => ctx.tree, label: "React root container" },
       { selector: "[data-reactroot]", likely: true, version: "≤17" },
     ],
-    version: [rendererVersion, { global: "React.version" }, (ctx) => rootGeneration(ctx)?.version],
+    version: [
+      { label: "React DevTools renderer", read: rendererVersion },
+      { global: "React.version" },
+      { label: "Shape of the React root", read: (ctx) => rootGeneration(ctx)?.version },
+    ],
     modes: (ctx) => [
       ctx.tree?.widgetOnly && WIDGET_MODE,
       rootGeneration(ctx)?.label,
@@ -144,7 +151,10 @@ export const reactDefinitions: Definition[] = [
     id: "next",
     name: "Next.js",
     role: "meta",
-    signals: [{ global: "__NEXT_DATA__" }, { when: isAppRouter }],
+    signals: [
+      { global: "__NEXT_DATA__" },
+      { when: isAppRouter, label: "App Router flight data (self.__next_f)" },
+    ],
     version: [{ global: "next.version" }],
     modes: nextModes,
   },
@@ -165,8 +175,8 @@ export const reactDefinitions: Definition[] = [
     role: () => (win.__reactRouterContext ? "meta" : "router"),
     signals: [
       { global: "__reactRouterContext" },
-      { when: (ctx) => routerContexts(ctx).dataRouter },
-      { when: (ctx) => routerContexts(ctx).navigation },
+      { when: (ctx) => routerContexts(ctx).dataRouter, label: "React Router data router context" },
+      { when: (ctx) => routerContexts(ctx).navigation, label: "React Router navigation context" },
     ],
     version: [{ global: "__reactRouterVersion" }],
     modes: reactRouterModes,
@@ -175,7 +185,10 @@ export const reactDefinitions: Definition[] = [
     id: "tanstack-start",
     name: "TanStack Start",
     role: "meta",
-    signals: [{ global: "__TSS_START_OPTIONS__" }, { when: tanstackSsr, likely: true }],
+    signals: [
+      { global: "__TSS_START_OPTIONS__" },
+      { when: tanstackSsr, label: "TanStack SSR data (window.$_TSR)", likely: true },
+    ],
     modes: (ctx) => [tanstackSsr() && "SSR", tanstackRoutes(ctx)],
   },
   {
@@ -183,7 +196,10 @@ export const reactDefinitions: Definition[] = [
     name: "TanStack Router",
     role: "router",
     when: (ctx) => !ctx.has("tanstack-start"),
-    signals: [{ when: (ctx) => routerContexts(ctx).tanstackRouter }, { global: "__TSR_ROUTER__" }],
+    signals: [
+      { when: (ctx) => routerContexts(ctx).tanstackRouter, label: "TanStack Router context" },
+      { global: "__TSR_ROUTER__" },
+    ],
     modes: (ctx) => [tanstackRoutes(ctx)],
   },
   {

@@ -68,9 +68,12 @@ export const frameworkDefinitions: Definition[] = [
     role: "runtime",
     signals: [{ className: /^svelte-[a-z0-9]{4,}$/, likely: true }],
     version: [
-      () => {
-        const versions: Set<string> | undefined = win.__svelte?.v;
-        return versions?.size ? [...versions].join(", ") : undefined;
+      {
+        label: "Svelte runtime versions (window.__svelte.v)",
+        read: () => {
+          const versions: Set<string> | undefined = win.__svelte?.v;
+          return versions?.size ? [...versions].join(", ") : undefined;
+        },
       },
     ],
   },
@@ -129,6 +132,7 @@ export const frameworkDefinitions: Definition[] = [
     signals: [
       {
         when: (ctx) => preactRoots(ctx).length > 0,
+        label: "Preact VNodes on DOM elements",
         version: "10+",
       },
       { global: "__PREACT_DEVTOOLS__", likely: true },
@@ -165,7 +169,12 @@ export const frameworkDefinitions: Definition[] = [
     name: "Lit",
     role: "runtime",
     signals: [{ global: "litElementVersions" }, { global: "reactiveElementVersions" }],
-    version: [() => highestVersion(win.litHtmlVersions)],
+    version: [
+      {
+        label: "lit-html versions (window.litHtmlVersions)",
+        read: () => highestVersion(win.litHtmlVersions),
+      },
+    ],
   },
   { id: "alpine", name: "Alpine.js", role: "runtime", version: [{ global: "Alpine.version" }] },
   { id: "htmx", name: "htmx", role: "runtime", version: [{ global: "htmx.version" }] },
@@ -197,6 +206,7 @@ export const frameworkDefinitions: Definition[] = [
               element.getAttribute("data-action") ?? "",
             ),
           ),
+        label: "Stimulus data-controller and data-action attributes",
         likely: true,
       },
     ],
@@ -214,6 +224,7 @@ export const frameworkDefinitions: Definition[] = [
             page?.tagName === "SCRIPT" ? page.textContent : page?.getAttribute("data-page");
           return !!json?.includes('"component"');
         },
+        label: "Inertia page object in data-page",
       },
     ],
   },
@@ -221,7 +232,12 @@ export const frameworkDefinitions: Definition[] = [
     id: "shopify",
     name: "Shopify",
     role: "meta",
-    signals: [{ when: () => typeof readProp(win, "Shopify.shop") === "string" }],
+    signals: [
+      {
+        when: () => typeof readProp(win, "Shopify.shop") === "string",
+        label: "window.Shopify.shop",
+      },
+    ],
     modes: () => {
       const theme = readProp(win, "Shopify.theme");
       const name = theme?.schema_name ?? theme?.name;
@@ -236,6 +252,7 @@ export const frameworkDefinitions: Definition[] = [
       {
         when: ({ snapshot }) =>
           sameOriginScriptPath(snapshot, /^\/on\/demandware\.static\/Sites-[\w-]+-Site\/-\//),
+        label: "Scripts under /on/demandware.static/",
       },
     ],
   },
@@ -244,9 +261,13 @@ export const frameworkDefinitions: Definition[] = [
     name: "Hydrogen",
     role: "meta",
     signals: [
-      { when: (ctx) => /\bHydrogen\b/.test(ctx.headers?.get("powered-by") ?? "") },
+      {
+        when: (ctx) => /\bHydrogen\b/.test(ctx.headers?.get("powered-by") ?? ""),
+        label: "powered-by: Hydrogen response header",
+      },
       {
         when: (ctx) => isOxygen(ctx) && (ctx.has("remix") || ctx.has("react-router")),
+        label: "Served by Shopify Oxygen with React Router",
         likely: true,
       },
     ],
@@ -259,6 +280,7 @@ export const frameworkDefinitions: Definition[] = [
     signals: [
       {
         when: () => typeof win.M === "function" && "_" in win.M && hasComment(/^M_[$#]/),
+        label: "Marko runtime (window.M) and <!--M_ comments",
         version: "6",
       },
       { selector: "[data-marko-key], [data-marko]", likely: true },
@@ -306,6 +328,7 @@ export const frameworkDefinitions: Definition[] = [
         when: ({ snapshot }) =>
           !!(readProp(win, "CQ.CoreComponents") || readProp(win, "Granite.Sling")) &&
           sameOriginScriptPath(snapshot, /^\/etc\.clientlibs\//),
+        label: "AEM client libraries under /etc.clientlibs/",
       },
     ],
   },
@@ -318,6 +341,7 @@ export const frameworkDefinitions: Definition[] = [
         when: () =>
           typeof readProp(win, "Drupal.attachBehaviors") === "function" &&
           (!!readProp(win, "drupalSettings") || !!readProp(win, "Drupal.settings")),
+        label: "Drupal.attachBehaviors and drupalSettings",
       },
     ],
     version: [{ meta: "generator", pattern: /^Drupal (\d+(?:\.\d+)*)(?:\s|$)/i }],
@@ -331,6 +355,7 @@ export const frameworkDefinitions: Definition[] = [
         when: () =>
           typeof readProp(win, "Liferay.ThemeDisplay.getLayoutId") === "function" &&
           typeof readProp(win, "Liferay.Portlet.ready") === "function",
+        label: "Liferay.ThemeDisplay and Liferay.Portlet APIs",
       },
     ],
     version: [{ meta: "generator", pattern: /^Liferay (?:Portal |DXP )?(\d+(?:\.\d+)*)(?:\s|$)/i }],
@@ -341,7 +366,10 @@ export const frameworkDefinitions: Definition[] = [
     role: "meta",
     signals: [
       { selector: "html[data-wf-site]" },
-      { when: () => win.Webflow?.require || win.Webflow?.push },
+      {
+        when: () => win.Webflow?.require || win.Webflow?.push,
+        label: "Webflow runtime (window.Webflow)",
+      },
     ],
   },
   {
@@ -359,7 +387,10 @@ export const frameworkDefinitions: Definition[] = [
     role: "meta",
     signals: [
       { meta: "generator", pattern: /^Wix\.com/ },
-      { when: (ctx) => ctx.headers?.has("x-wix-request-id") },
+      {
+        when: (ctx) => ctx.headers?.has("x-wix-request-id"),
+        label: "x-wix-request-id response header",
+      },
       { windowKey: "webpackJsonp__wix_thunderbolt" },
     ],
   },
@@ -380,11 +411,14 @@ export const frameworkDefinitions: Definition[] = [
       { selector: "starlight-theme-select, starlight-menu-button" },
     ],
     version: [
-      () =>
-        document
-          .querySelector('meta[name="generator"][content^="Starlight"]')
-          ?.getAttribute("content")
-          ?.match(/^Starlight v?([\d.]+)/)?.[1],
+      {
+        label: "Starlight generator meta tag",
+        read: () =>
+          document
+            .querySelector('meta[name="generator"][content^="Starlight"]')
+            ?.getAttribute("content")
+            ?.match(/^Starlight v?([\d.]+)/)?.[1],
+      },
     ],
   },
   {

@@ -24,10 +24,16 @@ export const graphicsDefinitions: Definition[] = [
       {
         when: (ctx) =>
           ["__data__", "__on", "__zoom", "__brush"].some((key) => ctx.snapshot.expandos.has(key)),
+        label: "D3 data bound to DOM elements",
         likely: true,
       },
     ],
-    version: [() => (typeof win.d3?.select === "function" ? win.d3.version : undefined)],
+    version: [
+      {
+        label: "window.d3.version",
+        read: () => (typeof win.d3?.select === "function" ? win.d3.version : undefined),
+      },
+    ],
   },
   {
     id: "chartjs",
@@ -37,9 +43,15 @@ export const graphicsDefinitions: Definition[] = [
       {
         when: () =>
           [...document.querySelectorAll("canvas")].some((canvas) => (canvas as any).$chartjs),
+        label: "Chart.js instance on a canvas",
       },
     ],
-    version: [() => (win.Chart?.registry ? win.Chart.version : undefined)],
+    version: [
+      {
+        label: "window.Chart.version",
+        read: () => (win.Chart?.registry ? win.Chart.version : undefined),
+      },
+    ],
   },
   {
     id: "echarts",
@@ -47,7 +59,11 @@ export const graphicsDefinitions: Definition[] = [
     category: "graphics",
     signals: [{ selector: "[_echarts_instance_]" }],
     version: [
-      () => (typeof win.echarts?.getInstanceByDom === "function" ? win.echarts.version : undefined),
+      {
+        label: "window.echarts.version",
+        read: () =>
+          typeof win.echarts?.getInstanceByDom === "function" ? win.echarts.version : undefined,
+      },
     ],
   },
   {
@@ -56,7 +72,11 @@ export const graphicsDefinitions: Definition[] = [
     category: "graphics",
     signals: [{ selector: "svg.highcharts-root" }],
     version: [
-      () => (typeof win.Highcharts?.chart === "function" ? win.Highcharts.version : undefined),
+      {
+        label: "window.Highcharts.version",
+        read: () =>
+          typeof win.Highcharts?.chart === "function" ? win.Highcharts.version : undefined,
+      },
     ],
   },
   {
@@ -72,10 +92,13 @@ export const graphicsDefinitions: Definition[] = [
     category: "graphics",
     signals: [{ selector: ".leaflet-container" }],
     version: [
-      () => {
-        const leaflet = win.L;
-        if (!leaflet?.GeoJSON || !(leaflet.marker || leaflet.Marker)) return undefined;
-        return leaflet.version ?? leaflet.VERSION;
+      {
+        label: "window.L.version",
+        read: () => {
+          const leaflet = win.L;
+          if (!leaflet?.GeoJSON || !(leaflet.marker || leaflet.Marker)) return undefined;
+          return leaflet.version ?? leaflet.VERSION;
+        },
       },
     ],
   },
@@ -92,11 +115,14 @@ export const graphicsDefinitions: Definition[] = [
     category: "graphics",
     signals: [{ selector: ".maplibregl-map" }],
     version: [
-      () => {
-        const getVersion = readProp(win, "maplibregl.getVersion");
-        return typeof getVersion === "function"
-          ? getVersion()
-          : readProp(win, "maplibregl.version");
+      {
+        label: "maplibregl.getVersion()",
+        read: () => {
+          const getVersion = readProp(win, "maplibregl.getVersion");
+          return typeof getVersion === "function"
+            ? getVersion()
+            : readProp(win, "maplibregl.version");
+        },
       },
     ],
   },

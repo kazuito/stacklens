@@ -61,8 +61,11 @@ export const browserUiDefinitions: Definition[] = [
     name: "Wink",
     category: "components",
     version: [
-      () =>
-        hasMethods(win, "wink.byId") ? versionString(readProp(win, "wink.version")) : undefined,
+      {
+        label: "window.wink.version",
+        read: () =>
+          hasMethods(win, "wink.byId") ? versionString(readProp(win, "wink.version")) : undefined,
+      },
     ],
   },
   {
@@ -74,22 +77,31 @@ export const browserUiDefinitions: Definition[] = [
         when: () =>
           hasMethods(win, "alertify.notify", "alertify.dialog") &&
           typeof readProp(win, "alertify.defaults.autoReset") === "boolean",
+        label: "window.alertify API",
       },
       { script: ALERTIFY_SCRIPT },
     ],
-    version: [(ctx) => pinnedVersion(scriptMatch(ctx.snapshot, ALERTIFY_SCRIPT)?.[1])],
+    version: [
+      {
+        label: "AlertifyJS script URL",
+        read: (ctx) => pinnedVersion(scriptMatch(ctx.snapshot, ALERTIFY_SCRIPT)?.[1]),
+      },
+    ],
   },
   {
     id: "openui5",
     name: "OpenUI5",
     role: "runtime",
-    signals: [{ when: openUi5Script }],
+    signals: [{ when: openUi5Script, label: "OpenUI5 core script from its CDN" }],
     version: [
-      (ctx) => {
-        const script = openUi5Script(ctx);
-        return script
-          ? (pinnedVersion(script[1]) ?? versionString(readProp(win, "sap.ui.version")))
-          : undefined;
+      {
+        label: "OpenUI5 script URL or sap.ui.version",
+        read: (ctx) => {
+          const script = openUi5Script(ctx);
+          return script
+            ? (pinnedVersion(script[1]) ?? versionString(readProp(win, "sap.ui.version")))
+            : undefined;
+        },
       },
     ],
   },
@@ -97,7 +109,12 @@ export const browserUiDefinitions: Definition[] = [
     id: "hogan-js",
     name: "Hogan.js",
     category: "other",
-    signals: [{ when: () => hasMethods(win, "Hogan.Template", "Hogan.Template.prototype.render") }],
+    signals: [
+      {
+        when: () => hasMethods(win, "Hogan.Template", "Hogan.Template.prototype.render"),
+        label: "window.Hogan.Template",
+      },
+    ],
   },
   {
     id: "alloyui",
@@ -108,10 +125,12 @@ export const browserUiDefinitions: Definition[] = [
         when: () =>
           hasMethods(win, "AUI") &&
           (readProp(win, "YUI.AUI") || readProp(win, "YUI.Env.mods.aui-base")),
+        label: "window.AUI with YUI",
       },
       {
         when: () =>
           !!readProp(win, "YUI.Env.mods.aui") && !!readProp(win, "YUI.Env.mods.aui-base-core"),
+        label: "AlloyUI modules in YUI.Env.mods",
       },
     ],
     version: [{ script: ALLOYUI_SCRIPT }],
@@ -125,14 +144,21 @@ export const browserUiDefinitions: Definition[] = [
         when: () =>
           hasMethods(win, "riot.mount", "riot.unmount", "riot.register") ||
           hasMethods(win, "riot.mount", "riot.observable", "riot.tag2"),
+        label: "window.riot API",
       },
-      { when: (ctx) => ctx.snapshot.elements.some(hasRiotComponent) },
+      {
+        when: (ctx) => ctx.snapshot.elements.some(hasRiotComponent),
+        label: "Riot component on a DOM element",
+      },
     ],
     version: [
-      () =>
-        hasMethods(win, "riot.mount")
-          ? versionString(String(readProp(win, "riot.version")).replace(/^v/, ""))
-          : undefined,
+      {
+        label: "window.riot.version",
+        read: () =>
+          hasMethods(win, "riot.mount")
+            ? versionString(String(readProp(win, "riot.version")).replace(/^v/, ""))
+            : undefined,
+      },
     ],
   },
   {
@@ -142,15 +168,25 @@ export const browserUiDefinitions: Definition[] = [
     signals: [
       {
         when: () => readProp(win, "Meteor.isClient") === true && hasMethods(win, "Meteor.startup"),
+        label: "window.Meteor client API",
       },
-      { when: () => readProp(win, "__meteor_runtime_config__.meteorRelease") === "none" },
+      {
+        when: () => readProp(win, "__meteor_runtime_config__.meteorRelease") === "none",
+        label: "__meteor_runtime_config__ with meteorRelease: none",
+      },
     ],
     version: [
-      () =>
-        readProp(win, "Meteor.isClient") === true && hasMethods(win, "Meteor.startup")
-          ? meteorVersion(readProp(win, "Meteor.release"))
-          : undefined,
-      () => meteorVersion(readProp(win, "__meteor_runtime_config__.meteorRelease")),
+      {
+        label: "Meteor.release",
+        read: () =>
+          readProp(win, "Meteor.isClient") === true && hasMethods(win, "Meteor.startup")
+            ? meteorVersion(readProp(win, "Meteor.release"))
+            : undefined,
+      },
+      {
+        label: "__meteor_runtime_config__.meteorRelease",
+        read: () => meteorVersion(readProp(win, "__meteor_runtime_config__.meteorRelease")),
+      },
     ],
   },
   {
@@ -158,7 +194,10 @@ export const browserUiDefinitions: Definition[] = [
     name: "Twitter Flight",
     role: "runtime",
     signals: [
-      { when: () => hasMethods(win, "flight.component", "flight.compose.mixin") },
+      {
+        when: () => hasMethods(win, "flight.component", "flight.compose.mixin"),
+        label: "window.flight API",
+      },
       {
         script:
           /^https?:\/\/flightjs\.github\.io\/release\/latest\/flight(?:\.min)?\.js(?:[?#]|$)/i,
@@ -173,15 +212,22 @@ export const browserUiDefinitions: Definition[] = [
       { script: POLYMER_SCRIPT },
       {
         when: () => document.querySelector("dom-module") && document.querySelector("dom-bind"),
+        label: "dom-module and dom-bind elements",
         likely: true,
       },
     ],
     version: [
-      () =>
-        hasMethods(win, "Polymer.dom")
-          ? versionString(readProp(win, "Polymer.version"))
-          : undefined,
-      (ctx) => pinnedVersion(scriptMatch(ctx.snapshot, POLYMER_SCRIPT)?.[1]),
+      {
+        label: "window.Polymer.version",
+        read: () =>
+          hasMethods(win, "Polymer.dom")
+            ? versionString(readProp(win, "Polymer.version"))
+            : undefined,
+      },
+      {
+        label: "Polymer script URL",
+        read: (ctx) => pinnedVersion(scriptMatch(ctx.snapshot, POLYMER_SCRIPT)?.[1]),
+      },
     ],
   },
   {
@@ -189,15 +235,22 @@ export const browserUiDefinitions: Definition[] = [
     name: "Phaser",
     category: "graphics",
     version: [
-      () =>
-        hasMethods(win, "Phaser.Game") ? versionString(readProp(win, "Phaser.VERSION")) : undefined,
+      {
+        label: "window.Phaser.VERSION",
+        read: () =>
+          hasMethods(win, "Phaser.Game")
+            ? versionString(readProp(win, "Phaser.VERSION"))
+            : undefined,
+      },
     ],
   },
   {
     id: "gridster",
     name: "Gridster",
     category: "components",
-    signals: [{ when: () => hasMethods(win, "jQuery.fn.gridster") }],
+    signals: [
+      { when: () => hasMethods(win, "jQuery.fn.gridster"), label: "Gridster jQuery plugin" },
+    ],
   },
   {
     id: "stitches",
@@ -210,6 +263,7 @@ export const browserUiDefinitions: Definition[] = [
           Array.from(document.querySelectorAll("style")).some((style) =>
             STITCHES_INLINE.test(style.textContent ?? ""),
           ),
+        label: "Stitches style rules",
       },
     ],
   },
@@ -218,12 +272,15 @@ export const browserUiDefinitions: Definition[] = [
     name: "Webix",
     category: "components",
     signals: [
-      { when: () => hasMethods(win, "webix.ui", "webix.protoUI") },
+      { when: () => hasMethods(win, "webix.ui", "webix.protoUI"), label: "window.webix API" },
       { script: /^https?:\/\/cdn\.webix\.com\/[^/?#]+\/webix(?:\.min)?\.js(?:[?#]|$)/i },
     ],
     version: [
-      () =>
-        hasMethods(win, "webix.ui") ? versionString(readProp(win, "webix.version")) : undefined,
+      {
+        label: "window.webix.version",
+        read: () =>
+          hasMethods(win, "webix.ui") ? versionString(readProp(win, "webix.version")) : undefined,
+      },
     ],
   },
   {
@@ -237,6 +294,7 @@ export const browserUiDefinitions: Definition[] = [
           ctx.snapshot.elements.some((element) =>
             hasMethods(readProp(element, "$aurelia"), "start", "stop"),
           ),
+        label: "Aurelia 2 app on a DOM element",
         version: "2",
       },
       {
@@ -245,6 +303,7 @@ export const browserUiDefinitions: Definition[] = [
           ctx.snapshot.elements.some((element) =>
             hasMethods(readProp(element, "aurelia"), "start", "setRoot"),
           ),
+        label: "Aurelia 1 app on a DOM element",
         version: "1",
       },
       { attribute: /^(?:data-)?aurelia-app$/, likely: true },
@@ -257,6 +316,7 @@ export const browserUiDefinitions: Definition[] = [
     signals: [
       {
         when: () => hasMethods(win, "Transifex.live.translateNode", "Transifex.live.translateText"),
+        label: "Transifex Live API",
       },
       { script: /^https?:\/\/cdn\.transifex\.com\/live\.js(?:[?#]|$)/i },
     ],
@@ -272,7 +332,10 @@ export const browserUiDefinitions: Definition[] = [
     name: "Essential JS 2",
     category: "components",
     signals: [
-      { when: () => hasMethods(win, "ej.base.enableRipple", "ej.base.getComponent") },
+      {
+        when: () => hasMethods(win, "ej.base.enableRipple", "ej.base.getComponent"),
+        label: "Syncfusion ej.base API",
+      },
       {
         when: (ctx) =>
           ctx.snapshot.expandos.has("ej2_instances") &&
@@ -284,6 +347,7 @@ export const browserUiDefinitions: Definition[] = [
               element.classList.contains("e-lib")
             );
           }),
+        label: "Syncfusion component instances on DOM elements",
       },
       { selector: ".e-control.e-lib", likely: true },
       { script: EJ2_SCRIPT },

@@ -53,11 +53,14 @@ export const browserLibraryDefinitions: Definition[] = [
     id: "marionette",
     name: "Marionette.js",
     role: "runtime",
-    signals: [{ when: marionette }],
+    signals: [{ when: marionette, label: "Marionette Application and Region classes" }],
     version: [
-      (ctx) => {
-        const path = marionette(ctx);
-        return path ? versionString(readProp(win, `${path}.VERSION`)) : undefined;
+      {
+        label: "Marionette.VERSION",
+        read: (ctx) => {
+          const path = marionette(ctx);
+          return path ? versionString(readProp(win, `${path}.VERSION`)) : undefined;
+        },
       },
     ],
   },
@@ -117,6 +120,7 @@ export const browserLibraryDefinitions: Definition[] = [
       {
         when: () =>
           ["rxjs", "Rx"].some((path) => hasMethods(readProp(win, path), "Observable", "Subject")),
+        label: "RxJS Observable and Subject (window.rxjs)",
       },
     ],
     version: [{ script: rxjsCdn }],
@@ -135,6 +139,7 @@ export const browserLibraryDefinitions: Definition[] = [
             hasMethods(io, "Manager", "Socket")
           );
         },
+        label: "Socket.IO client (window.io)",
       },
       {
         script: /^https?:\/\/[^/?#]+\/socket\.io\/socket\.io(?:\.min)?\.js(?:[?#]|$)/,
@@ -153,6 +158,7 @@ export const browserLibraryDefinitions: Definition[] = [
         when: () =>
           hasMethods(win, "jss.create", "jss.default.createStyleSheet") ||
           hasMethods(readProp(win, "jss"), "createStyleSheet", "setup"),
+        label: "JSS API (window.jss)",
       },
     ],
   },
@@ -161,7 +167,7 @@ export const browserLibraryDefinitions: Definition[] = [
     name: "Ext JS",
     role: "runtime",
     signals: [],
-    version: [extVersion],
+    version: [{ label: "window.Ext version", read: extVersion }],
     modes: () => {
       const toolkit = readProp(win, "Ext.toolkit");
       return [toolkit === "classic" && "Classic", toolkit === "modern" && "Modern"];
@@ -188,17 +194,33 @@ export const browserLibraryDefinitions: Definition[] = [
     id: "reveal",
     name: "Reveal.js",
     role: "runtime",
-    signals: [{ when: hasReveal }, { selector: ".reveal > .slides > section", likely: true }],
-    version: [() => (hasReveal() ? versionString(readProp(win, "Reveal.VERSION")) : undefined)],
+    signals: [
+      { when: hasReveal, label: "Reveal.js API (window.Reveal)" },
+      { selector: ".reveal > .slides > section", likely: true },
+    ],
+    version: [
+      {
+        label: "window.Reveal.VERSION",
+        read: () => (hasReveal() ? versionString(readProp(win, "Reveal.VERSION")) : undefined),
+      },
+    ],
   },
   {
     id: "canjs",
     name: "CanJS",
     role: "runtime",
     signals: [
-      { when: canLegacy },
-      { when: () => hasMethods(readProp(win, "can"), "stache", "StacheElement") },
+      { when: canLegacy, label: "CanJS Component and Map (window.can)" },
+      {
+        when: () => hasMethods(readProp(win, "can"), "stache", "StacheElement"),
+        label: "CanJS stache and StacheElement (window.can)",
+      },
     ],
-    version: [() => (canLegacy() ? versionString(readProp(win, "can.VERSION")) : undefined)],
+    version: [
+      {
+        label: "window.can.VERSION",
+        read: () => (canLegacy() ? versionString(readProp(win, "can.VERSION")) : undefined),
+      },
+    ],
   },
 ];

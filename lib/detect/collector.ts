@@ -1,5 +1,6 @@
 import type {
   Confidence,
+  Evidence,
   FrameworkFinding,
   FrameworkRole,
   LibraryCategory,
@@ -10,11 +11,19 @@ interface Signal {
   version?: string | null;
   modes?: (string | false | null | undefined)[];
   confidence?: Confidence;
+  evidence?: Evidence[];
+}
+
+function sameEvidence(a: Evidence, b: Evidence): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
 }
 
 function merge<T extends FrameworkFinding | LibraryFinding>(finding: T, signal: Signal): T {
   for (const mode of signal.modes ?? []) {
     if (mode && !finding.modes.includes(mode)) finding.modes.push(mode);
+  }
+  for (const item of signal.evidence ?? []) {
+    if (!finding.evidence.some((known) => sameEvidence(known, item))) finding.evidence.push(item);
   }
   if (signal.version && !finding.version) finding.version = signal.version;
   if (signal.confidence === "certain" || signal.confidence === undefined)
@@ -29,7 +38,7 @@ export class Collector {
   framework(id: string, name: string, role: FrameworkRole, signal: Signal = {}): FrameworkFinding {
     let finding = this.frameworks.get(id);
     if (!finding) {
-      finding = { id, name, role, modes: [], confidence: "likely" };
+      finding = { id, name, role, modes: [], confidence: "likely", evidence: [] };
       this.frameworks.set(id, finding);
     }
     return merge(finding, signal);
@@ -43,7 +52,7 @@ export class Collector {
   ): LibraryFinding {
     let finding = this.libraries.get(id);
     if (!finding) {
-      finding = { id, name, category, modes: [], confidence: "likely" };
+      finding = { id, name, category, modes: [], confidence: "likely", evidence: [] };
       this.libraries.set(id, finding);
     }
     return merge(finding, signal);

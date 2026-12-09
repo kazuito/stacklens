@@ -5,6 +5,7 @@ import type {
   LibraryFinding,
   Report,
 } from "@/lib/types";
+import { evidenceText } from "./evidence";
 import { renderingBadge, renderingTitle, signalText } from "./rendering";
 import { sortFrameworks, sortLibraries } from "./sort";
 
@@ -25,12 +26,15 @@ const CATEGORY_LABEL: Record<LibraryCategory, string> = {
   other: "Other",
 };
 
-function findingLine(
-  { name, version, modes, confidence }: FrameworkFinding | LibraryFinding,
+function findingLines(
+  { name, version, modes, confidence, evidence }: FrameworkFinding | LibraryFinding,
   kind?: string,
 ) {
   const facts = [kind, ...modes, confidence === "likely" && "likely"].filter(Boolean);
-  return `- **${name}**${version ? ` ${version}` : ""}${facts.length ? ` (${facts.join(", ")})` : ""}`;
+  return [
+    `- **${name}**${version ? ` ${version}` : ""}${facts.length ? ` (${facts.join(", ")})` : ""}`,
+    ...evidence.map((item) => `  - ${evidenceText(item)}`),
+  ];
 }
 
 export function reportToMarkdown(report: Report) {
@@ -52,7 +56,7 @@ export function reportToMarkdown(report: Report) {
 
   const frameworks = sortFrameworks(report.frameworks);
   if (frameworks.length === 0) lines.push("None detected");
-  for (const finding of frameworks) lines.push(findingLine(finding, ROLE_LABEL[finding.role]));
+  for (const finding of frameworks) lines.push(...findingLines(finding, ROLE_LABEL[finding.role]));
 
   const libraries = sortLibraries(report.libraries);
   if (libraries.length > 0) lines.push("", "## Libraries");
@@ -62,7 +66,7 @@ export function reportToMarkdown(report: Report) {
       category = finding.category;
       lines.push("", `### ${CATEGORY_LABEL[category]}`, "");
     }
-    lines.push(findingLine(finding));
+    lines.push(...findingLines(finding));
   }
 
   lines.push(

@@ -31,9 +31,10 @@ export type SignalTest =
   | { windowKey: string }
   /** A loaded script URL matches */
   | { script: RegExp }
-  /** Some React context provider value satisfies the predicate */
-  | { context: (value: any) => unknown }
-  | { when: (ctx: DetectContext) => unknown };
+  /** Some React context provider value satisfies the predicate; `label` says what was found */
+  | { context: (value: any) => unknown; label: string }
+  /** `label` says what was found, e.g. "Preact VNodes on DOM elements" */
+  | { when: (ctx: DetectContext) => unknown; label: string };
 
 export type Signal = SignalTest & {
   /** Heuristic evidence: on its own it only yields confidence "likely" */
@@ -46,13 +47,15 @@ export type Signal = SignalTest & {
 
 /** A version source that resolves proves the definition, so it counts as a certain signal. */
 export type VersionSource =
-  | { global: string; prefix?: string }
+  /** `semver` only accepts a full version string such as "1.2.3" */
+  | { global: string; prefix?: string; semver?: true }
   | { selector: string; attribute: string }
   /** First capture group of the meta tag's content */
   | { meta: string; pattern: RegExp }
   /** First capture group of a loaded script URL */
   | { script: RegExp }
-  | ((ctx: DetectContext) => string | null | undefined);
+  /** `label` says where the version comes from, e.g. "Rspack runtime" */
+  | { read: (ctx: DetectContext) => string | null | undefined; label: string };
 
 export type Mode = string | false | null | undefined;
 

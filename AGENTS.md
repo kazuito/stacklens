@@ -31,7 +31,7 @@ Git hooks (`lefthook.yml`, installed by `pnpm install`): pre-commit runs `biome 
 
 - `lib/detect/index.ts`: entry; fetches the initial HTML and stylesheets, takes a DOM snapshot, walks React, runs all definitions, then reports the `<meta name="generator">` as a fallback library.
 - `lib/detect/definition.ts`: the declarative `Definition` / `Signal` / `VersionSource` types, `DetectContext` and `derive()`.
-- `lib/detect/engine.ts`: evaluates definitions in order and feeds matches into the `Collector`. Each definition runs in its own try/catch.
+- `lib/detect/engine.ts`: evaluates definitions in order and feeds matches into the `Collector`. Each definition runs in its own try/catch. Every matching signal and the version source that resolved become the finding's `evidence` (structured `Evidence` from `lib/types.ts`: the matched global, selector, attribute name, sampled class names, script URL without query or fragment, or a check's `label`).
 - `lib/detect/definitions/`: one file per area (`react`, `vue`, `frameworks`, `styling`, `components`, `animation`, `graphics`, `state`, `build`, `analytics`, `other`); `index.ts` fixes the evaluation order. `browser-libraries`, `browser-ui` and `browser-runtimes` hold legacy and long-tail browser-global libraries of every role and category (RequireJS, Knockout, Riot, Moon, ...); put new detectors in the matching area file, and `page.ts` provides the shared `hasMethods` / `globalVersion` / `versionString` helpers.
 - `lib/detect/collector.ts`: `Collector` merges findings by id.
 - `lib/detect/page.ts`: DOM snapshot (capped at 6000 elements) and helpers (`readProp`, `cssVar`, `meta`, ...).
@@ -42,7 +42,7 @@ Git hooks (`lefthook.yml`, installed by `pnpm install`): pre-commit runs `biome 
 - `assets/icon.svg`: the extension icon source. WXT picks up the PNGs in `public/icon/`; regenerate them after editing the SVG with `for s in 16 32 48 128; do magick -background none -density 1152 assets/icon.svg -resize ${s}x${s} -strip PNG32:public/icon/$s.png; done`.
 - `scripts/hero/`: parts of the README hero. `browser-frame.svg` is the Chrome skeleton (top-right corner of a window, drawn in canvas coordinates of the 1200×675 layout), `hero.html` lays out the brand, the frame with its fades and spotlight, the real StackLens icon on the action button and the built popup in an iframe, and `stub.js` fakes the extension APIs with a ui.shadcn.com report and opens Analytics. Edit these and run `pnpm hero` after the popup or the icon changes.
 - `lib/logos.ts`: maps finding ids to logos from `@thesvg/icons` (bundled, light/dark variants). Add an entry when you add a detector whose logo exists on thesvg.org; others fall back to a monogram. Logos with dark fills go in `INVERT_ON_DARK`; wordmarks that can't be read at 14px go in `BRAND_MARK`.
-- `lib/links.ts`: maps finding ids to the official site (GitHub when there is none); the popup links the top layer's name, layer plate names and library chips there (`components/Homepage.tsx`). One link per id, not per mode.
+- `lib/links.ts`: maps finding ids to the official site (GitHub when there is none); the popup links the top layer's name, layer plate names and library chips there (`components/FindingLink.tsx`, a Base UI `PreviewCard` that shows the finding's evidence on hover; `entrypoints/popup/evidence.ts` turns evidence into text for it and for the Markdown copy). One link per id, not per mode.
 
 ## Adding a detector
 
@@ -70,7 +70,8 @@ Rules:
 - A resolved `version` source counts as proof (`"certain"`). The first one that resolves wins.
 - `likely: true` marks a heuristic signal. A match backed only by heuristic signals is `"likely"`.
 - A signal can carry `mode` (added when it hits) and `version` (a fallback such as `"5.x"`, used only when no version source resolves).
-- Signal types: `global`, `selector`, `attribute`, `className` (+`min`), `idPrefix`, `cssVar` (+`on: "body"`), `meta` + `pattern`, `windowKey`, `script` (a `<script src>` or fetched script URL; as a version source its first capture group), `context` (React context value predicate). The escape hatch is `when: (ctx) => ...`.
+- Signal types: `global`, `selector`, `attribute`, `className` (+`min`), `idPrefix`, `cssVar` (+`on: "body"`), `meta` + `pattern`, `windowKey`, `script` (a `<script src>` or fetched script URL; as a version source its first capture group), `context` (React context value predicate). The escape hatch is `when: (ctx) => ...`. `context` and `when` signals need a `label` saying what was found ("React context holding a QueryClient"); the hover card shows it as the evidence.
+- A version source that is a function is written `{ label, read: (ctx) => ... }`, with the label naming where the version comes from. `globalVersion(path)` is a `global` source that accepts only full version strings.
 - `when` on the definition is a precondition, e.g. `when: (ctx) => ctx.has("preact")`. `ctx.has()` only sees definitions listed earlier in `definitions/index.ts`.
 - Wrap work shared by several definitions in `derive((ctx) => ...)` so it runs once per scan (see `vueRuntime`, `routerContexts`).
 - Keep `lib/detect` free of popup imports (logos, React UI): `detector.js` is injected into every inspected page.
@@ -78,7 +79,7 @@ Rules:
 ## Conventions
 
 - UI text is English. Mode strings in detectors are shown in the UI, so keep them short and in English.
-- No evidence/debug strings in findings; collect only what the popup displays.
+- No debug strings in findings; collect only what the popup displays. Evidence stays structured and short (no page text, no query strings) and is rendered by the popup.
 - Framework `role`: `meta` (meta-framework) > `router` > `runtime`. The popup sorts layers in that order.
 - Prefer verified runtime signals (globals, attributes, context shapes) over class-name heuristics. Mark heuristic signals `likely: true`.
 - Detector code should not throw on odd pages: use `readProp` and guard `typeof` checks (the engine still catches per definition).

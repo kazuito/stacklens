@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { Evidence } from "@/lib/types";
 import { createContext } from "@/test/context";
 import { provider, renderTree } from "@/test/react-fiber";
 import { Collector } from "./collector";
@@ -21,11 +22,12 @@ function runOne(definition: Definition) {
 }
 
 describe("signals", () => {
-  const cases: { type: string; signal: Signal; arrange: () => void }[] = [
+  const cases: { type: string; signal: Signal; arrange: () => void; evidence: Evidence }[] = [
     {
       type: "global",
       signal: { global: "htmx.config" },
       arrange: () => vi.stubGlobal("htmx", { config: {} }),
+      evidence: { kind: "global", path: "htmx.config" },
     },
     {
       type: "selector",
@@ -33,6 +35,7 @@ describe("signals", () => {
       arrange: () => {
         document.body.innerHTML = '<div id="__nuxt"></div>';
       },
+      evidence: { kind: "selector", selector: "#__nuxt" },
     },
     {
       type: "attribute",
@@ -40,6 +43,7 @@ describe("signals", () => {
       arrange: () => {
         document.body.innerHTML = "<div data-radix-collection-item></div>";
       },
+      evidence: { kind: "attribute", name: "data-radix-collection-item" },
     },
     {
       type: "className",
@@ -47,6 +51,7 @@ describe("signals", () => {
       arrange: () => {
         document.body.innerHTML = '<div class="chakra-stack"><p class="chakra-text"></p></div>';
       },
+      evidence: { kind: "className", tokens: ["chakra-stack", "chakra-text"] },
     },
     {
       type: "idPrefix (id)",
@@ -54,6 +59,7 @@ describe("signals", () => {
       arrange: () => {
         document.body.innerHTML = '<button id="headlessui-menu-button-1"></button>';
       },
+      evidence: { kind: "idPrefix", prefix: "headlessui-" },
     },
     {
       type: "idPrefix (ARIA reference)",
@@ -61,16 +67,19 @@ describe("signals", () => {
       arrange: () => {
         document.body.innerHTML = '<button aria-controls="radix-:r1:"></button>';
       },
+      evidence: { kind: "idPrefix", prefix: "radix-" },
     },
     {
       type: "cssVar on :root",
       signal: { cssVar: "--made-with-panda" },
       arrange: () => document.documentElement.style.setProperty("--made-with-panda", "🐼"),
+      evidence: { kind: "cssVar", name: "--made-with-panda" },
     },
     {
       type: "cssVar on body",
       signal: { cssVar: "--tw-pan-x", on: "body" },
       arrange: () => document.body.style.setProperty("--tw-pan-x", "initial"),
+      evidence: { kind: "cssVar", name: "--tw-pan-x", on: "body" },
     },
     {
       type: "meta",
@@ -78,11 +87,13 @@ describe("signals", () => {
       arrange: () => {
         document.head.innerHTML = '<meta name="generator" content="Hugo 0.140.0">';
       },
+      evidence: { kind: "meta", name: "generator", content: "Hugo 0.140.0" },
     },
     {
       type: "windowKey",
       signal: { windowKey: "webpackChunk" },
       arrange: () => vi.stubGlobal("webpackChunk_app", []),
+      evidence: { kind: "windowKey", key: "webpackChunk_app" },
     },
     {
       type: "script",
@@ -91,25 +102,31 @@ describe("signals", () => {
         document.head.innerHTML =
           '<script src="https://www.googletagmanager.com/gtag/js?id=G-TEST"></script>';
       },
+      evidence: { kind: "script", url: "https://www.googletagmanager.com/gtag/js" },
     },
     {
       type: "context",
-      signal: { context: (value) => value.queryCache },
+      signal: { context: (value) => value.queryCache, label: "QueryClient context" },
       arrange: () => renderTree([provider({ queryCache: {} })]),
+      evidence: { kind: "check", label: "QueryClient context" },
     },
     {
       type: "when",
-      signal: { when: () => document.title === "Ready" },
+      signal: { when: () => document.title === "Ready", label: "Ready title" },
       arrange: () => {
         document.title = "Ready";
       },
+      evidence: { kind: "check", label: "Ready title" },
     },
   ];
 
-  it.each(cases)("matches a $type signal", ({ signal, arrange }) => {
+  it.each(cases)("matches a $type signal", ({ signal, arrange, evidence }) => {
     arrange();
 
-    expect(runOne(library({ signals: [signal] }))).toMatchObject({ confidence: "certain" });
+    expect(runOne(library({ signals: [signal] }))).toMatchObject({
+      confidence: "certain",
+      evidence: [evidence],
+    });
   });
 
   it.each(cases)("does not match a $type signal without evidence", ({ signal }) => {
@@ -127,7 +144,9 @@ describe("signals", () => {
   it("ignores context values that are not objects or whose predicate throws", () => {
     renderTree([provider("theme"), provider(null), provider({ store: null })]);
 
-    const finding = runOne(library({ signals: [{ context: (value) => value.store.getState }] }));
+    const finding = runOne(
+      library({ signals: [{ context: (value) => value.store.getState, label: "Store" }] }),
+    );
 
     expect(finding).toBeUndefined();
   });
@@ -217,14 +236,14 @@ describe("version sources", () => {
     expect(runOne(library({ version: [{ script: /lib@([\d.]+)\// }] }))?.version).toBe("4.5.6");
   });
 
-  it("calls a function source with the context", () => {
-    const source = vi.fn((ctx: DetectContext) => (ctx.headers ? "from-headers" : null));
+  it("calls a reader source with the context", () => {
+    const read = vi.fn((ctx: DetectContext) => (ctx.headers ? "from-headers" : null));
     const collector = new Collector();
     const ctx = createContext({ collector, headers: new Headers() });
 
-    runDefinitions([library({ version: [source] })], ctx, collector);
+    runDefinitions([library({ version: [{ label: "Headers", read }] })], ctx, collector);
 
-    expect(source).toHaveBeenCalledWith(ctx);
+    expect(read).toHaveBeenCalledWith(ctx);
     expect(collector.libraries.get("lib")?.version).toBe("from-headers");
   });
 
@@ -238,7 +257,7 @@ describe("version sources", () => {
           { global: "Lib.version" },
           { global: "Lib.build" },
           { global: "Lib.release" },
-          later,
+          { label: "Later", read: later },
         ],
       }),
     );
@@ -270,11 +289,97 @@ describe("version sources", () => {
     const finding = runOne(
       library({
         signals: [{ cssVar: "--tw-pan-x", on: "body", version: "3.x" }],
-        version: [() => "3.4.17"],
+        version: [{ label: "Stylesheet", read: () => "3.4.17" }],
       }),
     );
 
     expect(finding?.version).toBe("3.4.17");
+  });
+});
+
+describe("evidence", () => {
+  it("lists every matching signal and marks heuristic ones", () => {
+    vi.stubGlobal("Lib", {});
+    document.body.innerHTML = '<div class="lib-root"></div>';
+
+    const finding = runOne(
+      library({
+        signals: [{ className: /^lib-/, likely: true }, { global: "Lib" }, { global: "Missing" }],
+      }),
+    );
+
+    expect(finding?.evidence).toEqual([
+      { kind: "className", tokens: ["lib-root"], likely: true },
+      { kind: "global", path: "Lib" },
+    ]);
+  });
+
+  it("adds the version source that resolved with its version", () => {
+    vi.stubGlobal("Lib", { version: "2.0.0" });
+    document.head.innerHTML =
+      '<script src="https://cdn.test/lib@2.0.0/lib.js?key=secret#x"></script>';
+
+    const finding = runOne(
+      library({
+        version: [
+          { global: "Lib.missing" },
+          { script: /lib@([\d.]+)\// },
+          { global: "Lib.version" },
+        ],
+      }),
+    );
+
+    expect(finding?.evidence).toEqual([
+      { kind: "script", url: "https://cdn.test/lib@2.0.0/lib.js", version: "2.0.0" },
+    ]);
+  });
+
+  it("puts the version on a signal that found the same thing", () => {
+    document.body.innerHTML = '<app-root ng-version="19.2.0"></app-root>';
+
+    const finding = runOne(
+      library({
+        signals: [{ selector: "[ng-version]" }],
+        version: [{ selector: "[ng-version]", attribute: "ng-version" }],
+      }),
+    );
+
+    expect(finding?.evidence).toEqual([
+      { kind: "selector", selector: "[ng-version]", version: "19.2.0" },
+    ]);
+  });
+
+  it("labels a reader source and accepts only full versions from a semver global", () => {
+    vi.stubGlobal("Lib", { version: "beta 2" });
+
+    const finding = runOne(
+      library({
+        version: [
+          { global: "Lib.version", semver: true },
+          { label: "Lib API", read: () => "2.1.0" },
+        ],
+      }),
+    );
+
+    expect(finding?.evidence).toEqual([{ kind: "check", label: "Lib API", version: "2.1.0" }]);
+  });
+
+  it("samples at most three matching class names", () => {
+    document.body.innerHTML = '<p class="x-a x-b x-c x-d x-e"></p>';
+
+    const finding = runOne(library({ signals: [{ className: /^x-/, min: 4 }] }));
+
+    expect(finding?.evidence).toEqual([{ kind: "className", tokens: ["x-a", "x-b", "x-c"] }]);
+  });
+
+  it("shortens long meta content", () => {
+    document.head.innerHTML = `<meta name="generator" content="Site ${"x".repeat(200)}">`;
+
+    const finding = runOne(library({ signals: [{ meta: "generator", pattern: /^Site/ }] }));
+
+    expect(finding?.evidence).toEqual([
+      { kind: "meta", name: "generator", content: `Site ${"x".repeat(75)}` },
+    ]);
   });
 });
 
@@ -310,7 +415,9 @@ describe("runDefinitions", () => {
   it("skips a definition whose precondition fails without testing its signals", () => {
     const signal = vi.fn(() => true);
 
-    const finding = runOne(library({ when: () => false, signals: [{ when: signal }] }));
+    const finding = runOne(
+      library({ when: () => false, signals: [{ when: signal, label: "Signal" }] }),
+    );
 
     expect(finding).toBeUndefined();
     expect(signal).not.toHaveBeenCalled();
@@ -340,6 +447,7 @@ describe("runDefinitions", () => {
             when: () => {
               throw new Error("odd page");
             },
+            label: "Throws",
           },
         ],
       }),
@@ -353,7 +461,7 @@ describe("runDefinitions", () => {
   it("lets ctx.has() see only definitions evaluated earlier", () => {
     vi.stubGlobal("App", {});
     const dependsOnBase = (id: string) =>
-      library({ id, signals: [{ when: (ctx) => ctx.has("base") }] });
+      library({ id, signals: [{ when: (ctx) => ctx.has("base"), label: "Base" }] });
 
     const collector = run([
       dependsOnBase("before"),

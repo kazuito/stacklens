@@ -13,6 +13,24 @@ export type LibraryCategory =
   | "analytics"
   | "other";
 
+/** What on the page matched a detector, shown when hovering a finding */
+export type Evidence = (
+  | { kind: "global"; path: string }
+  | { kind: "selector"; selector: string }
+  | { kind: "attribute"; name: string }
+  | { kind: "className"; tokens: string[] }
+  | { kind: "idPrefix"; prefix: string }
+  | { kind: "cssVar"; name: string; on?: "body" }
+  | { kind: "meta"; name: string; content: string }
+  | { kind: "windowKey"; key: string }
+  | { kind: "script"; url: string }
+  | { kind: "check"; label: string }
+) & {
+  likely?: true;
+  /** The version this evidence revealed */
+  version?: string;
+};
+
 interface BaseFinding {
   id: string;
   name: string;
@@ -20,6 +38,7 @@ interface BaseFinding {
   /** Short facts about how it is used, e.g. "App Router", "SPA mode" */
   modes: string[];
   confidence: Confidence;
+  evidence: Evidence[];
 }
 
 export interface FrameworkFinding extends BaseFinding {

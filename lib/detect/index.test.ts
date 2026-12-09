@@ -35,6 +35,10 @@ describe("detect", () => {
           version: "19+",
           modes: ["createRoot / hydrateRoot"],
           confidence: "certain",
+          evidence: [
+            { kind: "check", label: "React root container" },
+            { kind: "check", label: "Shape of the React root", version: "19+" },
+          ],
         },
         {
           id: "next",
@@ -43,6 +47,10 @@ describe("detect", () => {
           version: "15.3.0",
           modes: ["App Router", "Prerendered"],
           confidence: "certain",
+          evidence: [
+            { kind: "check", label: "App Router flight data (self.__next_f)" },
+            { kind: "global", path: "next.version", version: "15.3.0" },
+          ],
         },
       ]),
     );
@@ -53,6 +61,13 @@ describe("detect", () => {
       version: "4.1.11",
       modes: [],
       confidence: "certain",
+      evidence: [
+        {
+          kind: "check",
+          label: "Tailwind header comment in the stylesheet",
+          version: "4.1.11",
+        },
+      ],
     });
   });
 
@@ -89,6 +104,7 @@ describe("detect", () => {
       version: "0.140.2",
       modes: [],
       confidence: "certain",
+      evidence: [{ kind: "meta", name: "generator", content: "Hugo 0.140.2", version: "0.140.2" }],
     });
   });
 

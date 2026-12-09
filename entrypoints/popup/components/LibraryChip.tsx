@@ -1,19 +1,16 @@
 import type { LibraryFinding } from "@/lib/types";
 import { cn } from "../cn";
-import { Homepage } from "./Homepage";
+import { FindingLink } from "./FindingLink";
 import { Logo } from "./Logo";
 import { Version } from "./Version";
 
 export function LibraryChip({ finding }: { finding: LibraryFinding }) {
   const likely = finding.confidence === "likely";
-  const title = [finding.name, finding.version, finding.modes.join(", "), likely && "(likely)"]
-    .filter(Boolean)
-    .join(" ");
 
   return (
-    <li className="flex min-w-0 max-w-full" title={title}>
-      <Homepage
-        id={finding.id}
+    <li className="flex min-w-0 max-w-full">
+      <FindingLink
+        finding={finding}
         className={cn(
           "inline-flex h-6.5 min-w-0 max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-bg px-2",
           likely && "border-dashed border-line-strong",
@@ -30,7 +27,7 @@ export function LibraryChip({ finding }: { finding: LibraryFinding }) {
             {finding.modes.join(", ")}
           </span>
         )}
-      </Homepage>
+      </FindingLink>
     </li>
   );
 }

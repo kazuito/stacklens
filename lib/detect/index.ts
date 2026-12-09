@@ -13,8 +13,12 @@ function detectGenerator(collector: Collector) {
   if (!generator) return;
   const detected = [...collector.frameworks.values()].map((finding) => finding.name.toLowerCase());
   if (detected.some((name) => generator.toLowerCase().startsWith(name))) return;
+  const version = generator.match(/v?(\d+(\.\d+)+)/)?.[1];
   collector.library("generator", generator.replace(/\s+v?[\d.]+.*$/, ""), "other", {
-    version: generator.match(/v?(\d+(\.\d+)+)/)?.[1],
+    version,
+    evidence: [
+      { kind: "meta", name: "generator", content: generator, ...(version && { version }) },
+    ],
   });
 }
 

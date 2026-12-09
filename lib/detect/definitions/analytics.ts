@@ -128,6 +128,7 @@ export const analyticsDefinitions: Definition[] = [
         when: () =>
           typeof readProp(win, "optimizely.get") === "function" &&
           typeof readProp(win, "optimizely.push") === "function",
+        label: "window.optimizely API",
       },
     ],
   },
@@ -137,10 +138,13 @@ export const analyticsDefinitions: Definition[] = [
     category: "analytics",
     signals: [{ script: /^https?:\/\/cdn\.parsely\.com\/keys\/[^/?#]+\/p\.js(?:[?#]|$)/ }],
     version: [
-      () => {
-        if (typeof readProp(win, "PARSELY.onReady") !== "function") return undefined;
-        const version = readProp(win, "PARSELY.version");
-        return typeof version === "string" && /^\d+\.\d+/.test(version) ? version : undefined;
+      {
+        label: "window.PARSELY.version",
+        read: () => {
+          if (typeof readProp(win, "PARSELY.onReady") !== "function") return undefined;
+          const version = readProp(win, "PARSELY.version");
+          return typeof version === "string" && /^\d+\.\d+/.test(version) ? version : undefined;
+        },
       },
     ],
   },
@@ -168,6 +172,7 @@ export const analyticsDefinitions: Definition[] = [
             names.some((name) => typeof name === "string" && typeof win[name] === "function")
           );
         },
+        label: "Snowplow tracker in GlobalSnowplowNamespace",
       },
     ],
     version: [
@@ -196,6 +201,7 @@ export const analyticsDefinitions: Definition[] = [
         when: () =>
           typeof readProp(win, "_satellite.track") === "function" &&
           typeof readProp(win, "_satellite.getVar") === "function",
+        label: "window._satellite API",
       },
     ],
   },
@@ -208,6 +214,7 @@ export const analyticsDefinitions: Definition[] = [
         when: () =>
           typeof readProp(win, "AppMeasurement") === "function" &&
           typeof readProp(win, "AppMeasurement.getInstance") === "function",
+        label: "window.AppMeasurement",
         mode: "AppMeasurement",
       },
       {
@@ -227,6 +234,7 @@ export const analyticsDefinitions: Definition[] = [
         when: () =>
           typeof readProp(win, "Munchkin.init") === "function" &&
           typeof readProp(win, "Munchkin.munchkinFunction") === "function",
+        label: "window.Munchkin API",
       },
     ],
   },
@@ -279,14 +287,21 @@ export const analyticsDefinitions: Definition[] = [
     id: "google-tag-manager",
     name: "Google Tag Manager",
     category: "analytics",
-    signals: [{ when: () => hasGoogleTag("GTM-") }, { script: /googletagmanager\.com\/gtm\.js/ }],
+    signals: [
+      { when: () => hasGoogleTag("GTM-"), label: "GTM- container in google_tag_manager" },
+      { script: /googletagmanager\.com\/gtm\.js/ },
+    ],
   },
   {
     id: "google-analytics",
     name: "Google Analytics",
     category: "analytics",
     signals: [
-      { when: () => hasGoogleTag("G-"), mode: "GA4" },
+      {
+        when: () => hasGoogleTag("G-"),
+        label: "G- measurement ID in google_tag_manager",
+        mode: "GA4",
+      },
       { script: /googletagmanager\.com\/gtag\/js\?id=G-/, mode: "GA4" },
       { script: /google-analytics\.com\/(?:analytics|ga|urchin)\.js/, mode: "Universal Analytics" },
       { global: "gaGlobal" },
@@ -304,9 +319,12 @@ export const analyticsDefinitions: Definition[] = [
       },
     ],
     version: [
-      () => {
-        const analytics = readProp(win, "analytics");
-        return typeof analytics?.track === "function" ? analytics.VERSION : null;
+      {
+        label: "window.analytics.VERSION",
+        read: () => {
+          const analytics = readProp(win, "analytics");
+          return typeof analytics?.track === "function" ? analytics.VERSION : null;
+        },
       },
     ],
   },
@@ -349,7 +367,7 @@ export const analyticsDefinitions: Definition[] = [
     name: "Plausible",
     category: "analytics",
     signals: [
-      { when: () => typeof win.plausible === "function" },
+      { when: () => typeof win.plausible === "function", label: "window.plausible function" },
       { script: /plausible\.io\/js\// },
     ],
   },
@@ -407,7 +425,11 @@ export const analyticsDefinitions: Definition[] = [
     category: "analytics",
     signals: [
       { script: /clarity\.ms\/tag\/(?!uet\/)/ },
-      { when: () => typeof win.clarity === "function", likely: true },
+      {
+        when: () => typeof win.clarity === "function",
+        label: "window.clarity function",
+        likely: true,
+      },
     ],
     version: [{ script: /clarity\.ms\/(?:s\/)?([\d.]+)(?:-\w+)?\/clarity\.js/ }],
   },
@@ -483,7 +505,7 @@ export const analyticsDefinitions: Definition[] = [
     name: "HubSpot",
     category: "analytics",
     signals: [
-      { when: () => Array.isArray(win._hsq) },
+      { when: () => Array.isArray(win._hsq), label: "window._hsq queue" },
       { script: /\/\/js(?:-\w+)?\.hs-(?:scripts|analytics)\.(?:com|net)\// },
     ],
   },

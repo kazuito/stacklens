@@ -23,13 +23,16 @@ export const stylingDefinitions: Definition[] = [
     category: "styling",
     signals: [{ script: /^https?:\/\/kit\.fontawesome\.com\/[a-f\d]+\.js(?:[?#]|$)/, mode: "Kit" }],
     version: [
-      () => {
-        for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')) {
-          const version = link.href.match(
-            /^https?:\/\/(?:maxcdn\.bootstrapcdn\.com\/font-awesome\/|cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/|use\.fontawesome\.com\/releases\/v)(\d+\.\d+\.\d+)\/css\/(?:font-awesome|all)(?:\.min)?\.css(?:[?#]|$)/,
-          )?.[1];
-          if (version) return version;
-        }
+      {
+        label: "Font Awesome stylesheet URL",
+        read: () => {
+          for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')) {
+            const version = link.href.match(
+              /^https?:\/\/(?:maxcdn\.bootstrapcdn\.com\/font-awesome\/|cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/|use\.fontawesome\.com\/releases\/v)(\d+\.\d+\.\d+)\/css\/(?:font-awesome|all)(?:\.min)?\.css(?:[?#]|$)/,
+            )?.[1];
+            if (version) return version;
+          }
+        },
       },
     ],
   },
@@ -40,13 +43,26 @@ export const stylingDefinitions: Definition[] = [
     signals: [
       { cssVar: "--tw-border-style", on: "body", version: "4.x" },
       { cssVar: "--default-font-family", version: "4.x" },
-      { when: (ctx) => ctx.styles.tailwindV4Rules, version: "4.x" },
+      {
+        when: (ctx) => ctx.styles.tailwindV4Rules,
+        label: "Tailwind v4 @property and @layer rules",
+        version: "4.x",
+      },
       { cssVar: "--tw-ring-offset-shadow", on: "body", version: "3.x" },
       { cssVar: "--tw-border-spacing-x", on: "body", version: "3.x" },
       { cssVar: "--tw-pan-x", on: "body", version: "3.x" },
-      { when: (ctx) => looksLikeTailwindClasses(ctx.snapshot), likely: true },
+      {
+        when: (ctx) => looksLikeTailwindClasses(ctx.snapshot),
+        label: "Tailwind-style utility classes",
+        likely: true,
+      },
     ],
-    version: [(ctx) => ctx.styles.tailwindHeader],
+    version: [
+      {
+        label: "Tailwind header comment in the stylesheet",
+        read: (ctx) => ctx.styles.tailwindHeader,
+      },
+    ],
   },
   {
     id: "styled-components",
@@ -54,7 +70,10 @@ export const stylingDefinitions: Definition[] = [
     category: "styling",
     signals: [
       { selector: "style[data-styled]" },
-      { when: (ctx) => ctx.tree?.typeMarkers.has("styledComponentId") },
+      {
+        when: (ctx) => ctx.tree?.typeMarkers.has("styledComponentId"),
+        label: "styled-components on React component types",
+      },
     ],
     version: [{ selector: "style[data-styled]", attribute: "data-styled-version" }],
   },
@@ -64,7 +83,10 @@ export const stylingDefinitions: Definition[] = [
     category: "styling",
     signals: [
       { selector: "style[data-emotion]" },
-      { when: (ctx) => ctx.tree?.typeMarkers.has("emotion") },
+      {
+        when: (ctx) => ctx.tree?.typeMarkers.has("emotion"),
+        label: "Emotion on React component types",
+      },
     ],
   },
   {
@@ -104,22 +126,28 @@ export const stylingDefinitions: Definition[] = [
     signals: [{ cssVar: "--bs-body-font-family", version: "5.x" }],
     version: [
       { global: "bootstrap.Tooltip.VERSION" },
-      (ctx) => ctx.styles.bootstrapHeader,
-      () => {
-        for (const jquery of [readProp(win, "jQuery"), readProp(win, "$")]) {
-          for (const plugin of ["modal", "tooltip", "collapse", "carousel"]) {
-            const implementation = readProp(jquery, `fn.${plugin}`);
-            if (
-              typeof implementation !== "function" ||
-              typeof readProp(implementation, "noConflict") !== "function"
-            )
-              continue;
-            const version = readProp(implementation, "Constructor.VERSION");
-            if (typeof version === "string" && /^[34]\.\d+\.\d+(?:-[\w.]+)?$/.test(version)) {
-              return version;
+      {
+        label: "Bootstrap header comment in the stylesheet",
+        read: (ctx) => ctx.styles.bootstrapHeader,
+      },
+      {
+        label: "Bootstrap jQuery plugin VERSION",
+        read: () => {
+          for (const jquery of [readProp(win, "jQuery"), readProp(win, "$")]) {
+            for (const plugin of ["modal", "tooltip", "collapse", "carousel"]) {
+              const implementation = readProp(jquery, `fn.${plugin}`);
+              if (
+                typeof implementation !== "function" ||
+                typeof readProp(implementation, "noConflict") !== "function"
+              )
+                continue;
+              const version = readProp(implementation, "Constructor.VERSION");
+              if (typeof version === "string" && /^[34]\.\d+\.\d+(?:-[\w.]+)?$/.test(version)) {
+                return version;
+              }
             }
           }
-        }
+        },
       },
     ],
   },

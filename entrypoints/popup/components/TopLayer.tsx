@@ -1,6 +1,6 @@
 import type { FrameworkFinding } from "@/lib/types";
 import { Badge, LikelyBadge } from "./Badge";
-import { Homepage } from "./Homepage";
+import { FindingLink } from "./FindingLink";
 import { Logo } from "./Logo";
 
 export function TopLayer({ finding }: { finding: FrameworkFinding }) {
@@ -12,13 +12,13 @@ export function TopLayer({ finding }: { finding: FrameworkFinding }) {
         <Logo id={finding.id} name={finding.name} size="stage" />
       </span>
       <h1 className="mt-3 text-balance break-words text-[22px]/[1.2] font-semibold tracking-[-0.04em]">
-        <Homepage
-          id={finding.id}
+        <FindingLink
+          finding={finding}
           className="rounded-md"
           linkClassName="decoration-fg-faint decoration-2 underline-offset-4 hover:underline"
         >
           {finding.name}
-        </Homepage>
+        </FindingLink>
       </h1>
       {finding.version && (
         <p

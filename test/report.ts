@@ -6,6 +6,7 @@ export function framework(finding: Partial<FrameworkFinding> & Pick<FrameworkFin
     role: "runtime",
     modes: [],
     confidence: "certain",
+    evidence: [],
     ...finding,
   } satisfies FrameworkFinding;
 }
@@ -16,6 +17,7 @@ export function library(finding: Partial<LibraryFinding> & Pick<LibraryFinding, 
     category: "other",
     modes: [],
     confidence: "certain",
+    evidence: [],
     ...finding,
   } satisfies LibraryFinding;
 }

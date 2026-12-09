@@ -17,8 +17,26 @@ describe("Collector", () => {
       version: "15.1.0",
       modes: ["App Router"],
       confidence: "certain",
+      evidence: [],
     });
     expect(collector.frameworks.get("next")).toBe(finding);
+  });
+
+  it("merges evidence without duplicates", () => {
+    const collector = new Collector();
+
+    collector.library("lib", "Lib", "other", { evidence: [{ kind: "global", path: "Lib" }] });
+    const finding = collector.library("lib", "Lib", "other", {
+      evidence: [
+        { kind: "global", path: "Lib" },
+        { kind: "selector", selector: "lib-root" },
+      ],
+    });
+
+    expect(finding.evidence).toEqual([
+      { kind: "global", path: "Lib" },
+      { kind: "selector", selector: "lib-root" },
+    ]);
   });
 
   it("treats a signal without confidence as certain", () => {

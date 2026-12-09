@@ -1,9 +1,22 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: page globals and React context values are untyped by nature
 
-import type { Confidence } from "../types";
+import type { Confidence, Evidence } from "../types";
 import type { Collector } from "./collector";
 import type { Definition, DetectContext, Mode, Signal, VersionSource } from "./definition";
-import { cssVar, hasAttributeMatching, meta, readProp, scriptMatch, win } from "./page";
+import {
+  cssVar,
+  hasAttributeMatching,
+  meta,
+  readProp,
+  scriptMatch,
+  versionString,
+  win,
+} from "./page";
+
+const CLASS_SAMPLE = 3;
+const META_LENGTH = 80;
+
+type Found = Evidence | null;
 
 function hasIdPrefix(prefix: string): boolean {
   return !!document.querySelector(
@@ -11,12 +24,13 @@ function hasIdPrefix(prefix: string): boolean {
   );
 }
 
-function countClasses(ctx: DetectContext, pattern: RegExp, min: number): boolean {
-  let count = 0;
+function matchingClasses(ctx: DetectContext, pattern: RegExp, min: number): string[] | null {
+  const tokens: string[] = [];
   for (const token of ctx.snapshot.classTokens) {
-    if (pattern.test(token) && ++count >= min) return true;
+    if (pattern.test(token)) tokens.push(token);
+    if (tokens.length >= Math.max(min, CLASS_SAMPLE)) break;
   }
-  return false;
+  return tokens.length >= min ? tokens.slice(0, CLASS_SAMPLE) : null;
 }
 
 function someContext(ctx: DetectContext, predicate: (value: any) => unknown): boolean {
@@ -32,73 +46,137 @@ function someContext(ctx: DetectContext, predicate: (value: any) => unknown): bo
   );
 }
 
-function test(signal: Signal, ctx: DetectContext): boolean {
-  if ("global" in signal) return !!readProp(win, signal.global);
-  if ("selector" in signal) return !!document.querySelector(signal.selector);
-  if ("attribute" in signal) return !!hasAttributeMatching(ctx.snapshot, signal.attribute);
-  if ("className" in signal) return countClasses(ctx, signal.className, signal.min ?? 1);
-  if ("idPrefix" in signal) return hasIdPrefix(signal.idPrefix);
-  if ("cssVar" in signal) {
-    return !!cssVar(signal.cssVar, signal.on === "body" ? document.body : document.documentElement);
+/** Drops the query and fragment, which can carry tokens; same-origin scripts keep only their path */
+function scriptUrl(url: string): string {
+  const clean = url.replace(/[?#].*$/, "");
+  try {
+    const parsed = new URL(clean, location.href);
+    return parsed.origin === location.origin ? parsed.pathname : clean;
+  } catch {
+    return clean;
   }
-  if ("meta" in signal) return signal.pattern.test(meta(signal.meta) ?? "");
-  if ("windowKey" in signal) {
-    const prefix = signal.windowKey;
-    return ctx.snapshot.windowKeys.some((key) => key.startsWith(prefix));
-  }
-  if ("script" in signal) return !!scriptMatch(ctx.snapshot, signal.script);
-  if ("context" in signal) return someContext(ctx, signal.context);
-  return !!signal.when(ctx);
 }
 
-function resolveVersion(source: VersionSource, ctx: DetectContext): string | undefined {
-  let value: unknown;
-  if (typeof source === "function") value = source(ctx);
-  else if ("global" in source) {
-    value = readProp(win, source.global);
-    if (typeof value !== "string" || !/\d/.test(value)) return undefined;
-    if (source.prefix) value = `${source.prefix}${value}`;
-  } else if ("attribute" in source) {
-    value = document.querySelector(source.selector)?.getAttribute(source.attribute);
-  } else if ("script" in source) {
-    value = scriptMatch(ctx.snapshot, source.script)?.[1];
-  } else value = meta(source.meta)?.match(source.pattern)?.[1];
-  return typeof value === "string" && value ? value : undefined;
+function metaEvidence(name: string, content: string): Evidence {
+  return { kind: "meta", name, content: content.slice(0, META_LENGTH) };
+}
+
+function test(signal: Signal, ctx: DetectContext): Found {
+  if ("global" in signal) {
+    return readProp(win, signal.global) ? { kind: "global", path: signal.global } : null;
+  }
+  if ("selector" in signal) {
+    return document.querySelector(signal.selector)
+      ? { kind: "selector", selector: signal.selector }
+      : null;
+  }
+  if ("attribute" in signal) {
+    const name = hasAttributeMatching(ctx.snapshot, signal.attribute);
+    return name ? { kind: "attribute", name } : null;
+  }
+  if ("className" in signal) {
+    const tokens = matchingClasses(ctx, signal.className, signal.min ?? 1);
+    return tokens ? { kind: "className", tokens } : null;
+  }
+  if ("idPrefix" in signal) {
+    return hasIdPrefix(signal.idPrefix) ? { kind: "idPrefix", prefix: signal.idPrefix } : null;
+  }
+  if ("cssVar" in signal) {
+    const onBody = signal.on === "body";
+    if (!cssVar(signal.cssVar, onBody ? document.body : document.documentElement)) return null;
+    return { kind: "cssVar", name: signal.cssVar, ...(onBody && { on: "body" as const }) };
+  }
+  if ("meta" in signal) {
+    const content = meta(signal.meta) ?? "";
+    return signal.pattern.test(content) ? metaEvidence(signal.meta, content) : null;
+  }
+  if ("windowKey" in signal) {
+    const prefix = signal.windowKey;
+    const key = ctx.snapshot.windowKeys.find((key) => key.startsWith(prefix));
+    return key ? { kind: "windowKey", key } : null;
+  }
+  if ("script" in signal) {
+    const match = scriptMatch(ctx.snapshot, signal.script);
+    return match ? { kind: "script", url: scriptUrl(match.input ?? match[0]) } : null;
+  }
+  if ("context" in signal) {
+    return someContext(ctx, signal.context) ? { kind: "check", label: signal.label } : null;
+  }
+  return signal.when(ctx) ? { kind: "check", label: signal.label } : null;
+}
+
+function resolveVersion(source: VersionSource, ctx: DetectContext): Found {
+  if ("read" in source) {
+    const version = source.read(ctx);
+    return typeof version === "string" && version
+      ? { kind: "check", label: source.label, version }
+      : null;
+  }
+  if ("global" in source) {
+    const value = readProp(win, source.global);
+    const valid = source.semver
+      ? versionString(value)
+      : typeof value === "string" && /\d/.test(value);
+    if (!valid) return null;
+    return { kind: "global", path: source.global, version: `${source.prefix ?? ""}${value}` };
+  }
+  if ("attribute" in source) {
+    const version = document.querySelector(source.selector)?.getAttribute(source.attribute);
+    return version ? { kind: "selector", selector: source.selector, version } : null;
+  }
+  if ("script" in source) {
+    const match = scriptMatch(ctx.snapshot, source.script);
+    const version = match?.[1];
+    return version ? { kind: "script", url: scriptUrl(match.input ?? match[0]), version } : null;
+  }
+  const content = meta(source.meta);
+  const version = content?.match(source.pattern)?.[1];
+  return content && version ? { ...metaEvidence(source.meta, content), version } : null;
 }
 
 interface Match {
   version?: string;
   modes: Mode[];
   confidence: Confidence;
+  evidence: Evidence[];
 }
 
 function evaluate(definition: Definition, ctx: DetectContext): Match | null {
   if (definition.when && !definition.when(ctx)) return null;
 
-  let matched = false;
   let certain = false;
   let fallbackVersion: string | undefined;
   const modes: Mode[] = [];
+  const evidence: Evidence[] = [];
   for (const signal of definition.signals ?? []) {
-    if (!test(signal, ctx)) continue;
-    matched = true;
-    if (!signal.likely) certain = true;
+    const found = test(signal, ctx);
+    if (!found) continue;
+    if (signal.likely) found.likely = true;
+    else certain = true;
     if (signal.mode) modes.push(signal.mode);
     fallbackVersion ??= signal.version;
+    evidence.push(found);
   }
 
   let version: string | undefined;
   for (const source of definition.version ?? []) {
-    version = resolveVersion(source, ctx);
-    if (version) break;
+    const found = resolveVersion(source, ctx);
+    if (!found) continue;
+    version = found.version;
+    certain = true;
+    const { version: _, ...matched } = found;
+    const same = evidence.find((item) => JSON.stringify(item) === JSON.stringify(matched));
+    if (same) same.version = version;
+    else evidence.push(found);
+    break;
   }
-  if (version) matched = certain = true;
-  if (!matched) return null;
+  if (!evidence.length) return null;
 
   return {
     version: version ?? fallbackVersion,
     modes: [...modes, ...(definition.modes?.(ctx) ?? [])],
     confidence: certain ? "certain" : "likely",
+    evidence,
   };
 }
 
