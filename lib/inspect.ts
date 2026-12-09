@@ -1,6 +1,8 @@
 import type { Report } from "./types";
 
-export type InspectResult = { status: "ok"; report: Report } | { status: "error"; message: string };
+export type InspectResult =
+  | { status: "ok"; report: Report }
+  | { status: "error"; message: string; restricted?: true };
 
 const RETRY_DELAY_MS = 2400;
 const activeTabs = () => browser.tabs.query({ active: true, currentWindow: true });
@@ -40,6 +42,7 @@ export async function inspectActiveTab(
     ) {
       return {
         status: "error",
+        restricted: true,
         message:
           "This page can't be inspected. Extensions can't access browser internal pages or the Chrome Web Store.",
       };

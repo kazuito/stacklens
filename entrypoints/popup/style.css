@@ -12,6 +12,7 @@
   --color-fg-faint: #8f8f8f;
   --color-line: #ebebeb;
   --color-line-strong: #d4d4d4;
+  --color-link: #0068d6;
   --color-ok: #45a557;
   --color-info: #5b8def;
   --color-warn: #f5a623;
@@ -49,6 +50,7 @@
   --color-fg-faint: #707070;
   --color-line: #302e2c;
   --color-line-strong: #484542;
+  --color-link: #52a8ff;
   --share-lightness: 0.72;
 }
 

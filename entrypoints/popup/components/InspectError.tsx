@@ -1,32 +1,56 @@
+import { lazy, Suspense, useState } from "react";
 import { cn } from "../cn";
 import { Logo } from "./Logo";
 
-const TILES = [
-  { id: "react", name: "React", className: "z-10 -rotate-12 translate-y-1.5" },
-  { id: "vue", name: "Vue", className: "z-20 -rotate-4 -ml-5" },
-  { id: "svelte", name: "Svelte", className: "z-20 rotate-4 -ml-5" },
-  { id: "angular", name: "Angular", className: "z-10 rotate-12 translate-y-1.5 -ml-5" },
+const DraggableErrorLogos = lazy(() => import("./DraggableErrorLogos"));
+
+export const ERROR_LOGOS = [
+  { id: "react", name: "React", x: -72, y: 6, layer: 1, rotation: "-rotate-12" },
+  { id: "vue", name: "Vue", x: -24, y: 0, layer: 2, rotation: "-rotate-4" },
+  { id: "svelte", name: "Svelte", x: 24, y: 0, layer: 2, rotation: "rotate-4" },
+  { id: "angular", name: "Angular", x: 72, y: 6, layer: 1, rotation: "rotate-12" },
 ] as const;
 
-export function InspectError({ message }: { message: string }) {
+export const errorTile =
+  "grid size-15 place-items-center rounded-2xl border border-line bg-bg shadow-[0_2px_8px_-2px_rgb(0_0_0/0.12)]";
+
+export function InspectError({ message, restricted }: { message: string; restricted?: true }) {
+  const [row, setRow] = useState<HTMLDivElement | null>(null);
+  const logos = <StaticErrorLogos />;
   return (
-    <div className="flex flex-col items-center py-4 text-center" role="alert">
-      <div className="isolate flex" aria-hidden="true">
-        {TILES.map(({ id, name, className }) => (
-          <span
-            key={id}
-            className={cn(
-              "grid size-15 place-items-center rounded-2xl border border-line bg-bg shadow-[0_2px_8px_-2px_rgb(0_0_0/0.1)]",
-              className,
-            )}
-          >
-            <span className="opacity-80 saturate-50">
-              <Logo id={id} name={name} size="stage" />
-            </span>
-          </span>
-        ))}
+    <div className="flex flex-col items-center py-4 text-center">
+      <div ref={setRow} className="flex h-15 w-full justify-center">
+        {restricted && row ? (
+          <Suspense fallback={logos}>
+            <DraggableErrorLogos row={row} />
+          </Suspense>
+        ) : (
+          logos
+        )}
       </div>
-      <p className="mt-5 max-w-72 text-balance text-label text-fg-muted">{message}</p>
+      <p className="mt-5 max-w-72 text-balance text-label text-fg-muted" role="alert">
+        {message}
+      </p>
+    </div>
+  );
+}
+
+function StaticErrorLogos() {
+  return (
+    <div className="isolate flex" aria-hidden="true">
+      {ERROR_LOGOS.map(({ id, name, layer, rotation }) => (
+        <span
+          key={id}
+          className={cn(
+            errorTile,
+            "not-first:-ml-3",
+            rotation,
+            layer === 1 ? "z-10 translate-y-1.5" : "z-20",
+          )}
+        >
+          <Logo id={id} name={name} size="stage" className="opacity-80 saturate-50" />
+        </span>
+      ))}
     </div>
   );
 }

@@ -68,6 +68,7 @@ describe("inspectActiveTab", () => {
 
     expect(result).toMatchObject({
       status: "error",
+      restricted: true,
       message: expect.stringMatching(/can't be inspected/),
     });
     expect(execute).not.toHaveBeenCalled();
