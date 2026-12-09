@@ -3,7 +3,7 @@ import { type ReactNode, useState } from "react";
 import { homepageFor } from "@/lib/links";
 import type { FrameworkFinding, LibraryFinding } from "@/lib/types";
 import { cn } from "../cn";
-import { evidenceParts, visibleEvidence } from "../evidence";
+import { type EvidencePart, evidenceParts, splitTail, visibleEvidence } from "../evidence";
 import { LikelyBadge } from "./Badge";
 
 interface FindingLinkProps {
@@ -46,7 +46,7 @@ export function FindingLink({ finding, className, linkClassName, children }: Fin
       </PreviewCard.Trigger>
       <PreviewCard.Portal>
         <PreviewCard.Positioner side="bottom" sideOffset={6} collisionPadding={8}>
-          <PreviewCard.Popup className="w-72 max-w-(--available-width) origin-(--transform-origin) rounded-lg border border-line bg-bg px-3 py-2.5 text-left shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50">
+          <PreviewCard.Popup className="w-max max-w-[min(--spacing(72),var(--available-width))] origin-(--transform-origin) rounded-lg border border-line bg-bg px-3 py-2.5 text-left shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50">
             <Evidence finding={finding} />
           </PreviewCard.Popup>
         </PreviewCard.Positioner>
@@ -80,17 +80,8 @@ function Evidence({ finding }: { finding: FrameworkFinding | LibraryFinding }) {
             />
             <span className="min-w-0 text-pretty wrap-break-word">
               {evidenceParts(evidence).map((part, index) =>
-                part.code ? (
-                  <code
-                    // biome-ignore lint/suspicious/noArrayIndexKey: parts are static per evidence
-                    key={index}
-                    className="rounded-sm bg-bg-muted px-1 font-mono text-[0.95em] text-fg"
-                  >
-                    {part.text}
-                  </code>
-                ) : (
-                  part.text
-                ),
+                // biome-ignore lint/suspicious/noArrayIndexKey: parts are static per evidence
+                part.code ? <Code key={index} part={part} /> : part.text,
               )}
               {evidence.version && (
                 <span className="ml-1 whitespace-nowrap font-mono text-fg-faint">
@@ -118,5 +109,17 @@ function Evidence({ finding }: { finding: FrameworkFinding | LibraryFinding }) {
         </p>
       )}
     </>
+  );
+}
+
+function Code({ part: { text, middle } }: { part: EvidencePart }) {
+  const className = "rounded-sm bg-bg-muted px-1 font-mono text-[0.95em] text-fg";
+  if (!middle) return <code className={className}>{text}</code>;
+  const [head, tail] = splitTail(text);
+  return (
+    <code className={cn(className, "inline-flex max-w-full")} title={text}>
+      <span className="truncate">{head}</span>
+      <span className="shrink-0">{tail}</span>
+    </code>
   );
 }

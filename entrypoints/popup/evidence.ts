@@ -3,28 +3,21 @@ import type { Evidence } from "@/lib/types";
 export interface EvidencePart {
   text: string;
   code?: true;
+  /** Long values are cut in the middle so the end (a script's file name) stays readable */
+  middle?: true;
 }
 
-const URL_PATH_LIMIT = 48;
+const TAIL_LIMIT = 20;
 
-/** Host and path without the scheme; long paths keep only their file name */
 export function shortUrl(url: string): string {
-  let host = "";
-  let path = url;
-  if (!url.startsWith("/")) {
-    try {
-      const parsed = new URL(url);
-      host = parsed.host;
-      path = parsed.pathname;
-    } catch {
-      return url;
-    }
-  }
-  if (path.length > URL_PATH_LIMIT) {
-    const file = path.slice(path.lastIndexOf("/") + 1);
-    path = `/…/${file.length > URL_PATH_LIMIT ? `…${file.slice(1 - URL_PATH_LIMIT)}` : file}`;
-  }
-  return `${host}${path}`;
+  return url.replace(/^[a-z][\w+.-]*:\/\//i, "");
+}
+
+/** Splits a value into a head that may be truncated and a tail that always stays visible */
+export function splitTail(text: string): [head: string, tail: string] {
+  const slash = text.lastIndexOf("/");
+  const start = slash >= 0 && text.length - slash <= TAIL_LIMIT ? slash : text.length - TAIL_LIMIT;
+  return start > 0 ? [text.slice(0, start), text.slice(start)] : ["", text];
 }
 
 const COLLAPSED_COUNT = 2;
@@ -62,7 +55,7 @@ export function evidenceParts(evidence: Evidence): EvidencePart[] {
     case "meta":
       return [{ text: "Meta tag " }, { text: `${evidence.name}: ${evidence.content}`, code: true }];
     case "script":
-      return [{ text: "Script " }, { text: shortUrl(evidence.url), code: true }];
+      return [{ text: "Script " }, { text: shortUrl(evidence.url), code: true, middle: true }];
     case "check":
       return [{ text: evidence.label }];
   }

@@ -1,22 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { evidenceParts, evidenceText, shortUrl, visibleEvidence } from "./evidence";
+import { evidenceParts, evidenceText, shortUrl, splitTail, visibleEvidence } from "./evidence";
 
 describe("shortUrl", () => {
   it("drops the scheme and keeps same-origin paths", () => {
     expect(shortUrl("https://cdn.example.com/lib/app.js")).toBe("cdn.example.com/lib/app.js");
     expect(shortUrl("/_next/static/chunks/main.js")).toBe("/_next/static/chunks/main.js");
   });
+});
 
-  it("keeps only the file name of a long path", () => {
-    const url = `https://cdn.example.com/${"deep/".repeat(12)}runtime.js`;
-
-    expect(shortUrl(url)).toBe("cdn.example.com/…/runtime.js");
+describe("splitTail", () => {
+  it("keeps a short file name as the tail", () => {
+    expect(splitTail("c.amazon-adsystem.com/aax2/apstag.js")).toEqual([
+      "c.amazon-adsystem.com/aax2",
+      "/apstag.js",
+    ]);
   });
 
-  it("cuts a long file name from the start", () => {
-    const file = `${"a".repeat(60)}.js`;
+  it("keeps the last characters of a long file name", () => {
+    expect(splitTail("/_next/static/chunks/main-app-0a1b2c3d4e5f6a7b.js")).toEqual([
+      "/_next/static/chunks/main-app",
+      "-0a1b2c3d4e5f6a7b.js",
+    ]);
+  });
 
-    expect(shortUrl(`/${file}`)).toBe(`/…/…${file.slice(-47)}`);
+  it("leaves a short value whole", () => {
+    expect(splitTail("/app.js")).toEqual(["", "/app.js"]);
   });
 });
 
