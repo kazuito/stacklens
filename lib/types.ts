@@ -39,7 +39,14 @@ export type FrameworkRenderMode = "spa" | "request" | "build" | "server";
 
 export type RenderingSignal =
   /** The framework's own config or payload, e.g. React Router `isSpaMode`, Next.js `gssp` */
-  | { type: "framework"; framework: string; mode: FrameworkRenderMode; source: string }
+  | {
+      type: "framework";
+      framework: string;
+      mode: FrameworkRenderMode;
+      source: string;
+      /** The framework can regenerate this page in the background (ISR) */
+      mayRevalidate?: true;
+    }
   /** Hydration markers a framework only emits when it renders on the server */
   | { type: "markers"; framework: string }
   /** How much of the text visible now was already in the initial HTML response */

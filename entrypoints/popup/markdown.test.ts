@@ -76,4 +76,28 @@ describe("reportToMarkdown", () => {
     expect(markdown).not.toContain("- Title:");
     expect(markdown).not.toContain("## Libraries");
   });
+
+  it("notes when the page may be ISR without claiming it was built at build time", () => {
+    const markdown = reportToMarkdown(
+      report({
+        rendering: {
+          verdict: "server",
+          timing: "build",
+          signals: [
+            {
+              type: "framework",
+              framework: "Next.js",
+              mode: "build",
+              source: "getStaticProps",
+              mayRevalidate: true,
+            },
+          ],
+        },
+      }),
+    );
+
+    expect(markdown).toContain(
+      "- Rendering: Prerendered (SSG)\n  - Next.js prerendered this page (getStaticProps). It may be ISR.\n",
+    );
+  });
 });

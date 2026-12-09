@@ -54,7 +54,13 @@ const report = {
     verdict: "server",
     timing: "build",
     signals: [
-      { type: "framework", framework: "Next.js", mode: "build", source: "x-nextjs-prerender" },
+      {
+        type: "framework",
+        framework: "Next.js",
+        mode: "build",
+        source: "x-nextjs-prerender",
+        mayRevalidate: true,
+      },
       { type: "markers", framework: "React" },
       { type: "content", matched: 5400, visible: 5412 },
     ],

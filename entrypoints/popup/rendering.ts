@@ -6,11 +6,15 @@ export function renderingBadge({ verdict, timing }: Rendering): string {
   return timing === "request" ? "SSR" : timing === "build" ? "SSG" : "SSR / SSG";
 }
 
-export function renderingTitle({ verdict, timing }: Rendering): string {
+const mayRevalidate = (signals: RenderingSignal[]) =>
+  signals.some((signal) => signal.type === "framework" && signal.mayRevalidate);
+
+export function renderingTitle({ verdict, timing, signals }: Rendering): string {
   if (verdict === "unknown") return "Unknown";
   if (verdict === "client") return "Client-rendered";
   if (timing === "request") return "Server-rendered on each request";
-  if (timing === "build") return "Prerendered at build time";
+  if (timing === "build")
+    return mayRevalidate(signals) ? "Prerendered" : "Prerendered at build time";
   return "Server-rendered";
 }
 
@@ -24,6 +28,11 @@ const FRAMEWORK_MODE = {
 export function signalText(signal: RenderingSignal): string {
   switch (signal.type) {
     case "framework":
+      if (signal.mayRevalidate) {
+        const action =
+          signal.mode === "build" ? "prerendered this page" : FRAMEWORK_MODE[signal.mode];
+        return `${signal.framework} ${action} (${signal.source}). It may be ISR.`;
+      }
       return `${signal.framework} ${FRAMEWORK_MODE[signal.mode]} (${signal.source}).`;
     case "markers":
       return `The initial HTML has ${signal.framework} hydration markers.`;

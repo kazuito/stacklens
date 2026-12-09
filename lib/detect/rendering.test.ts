@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { htmlResponse, neverResolves, stubFetch } from "@/test/fetch";
+import type { Rendering } from "../types";
 import { fetchInitialDocument, judgeRendering } from "./rendering";
 
 const words = (count: number, word = "Docs") => Array(count).fill(word).join(" ");
@@ -10,6 +11,9 @@ function serve(body: string | (() => Response | Promise<Response>), headers = {}
     [location.href]: typeof body === "string" ? () => htmlResponse(body, headers) : body,
   });
 }
+
+const revalidates = ({ signals: [first] }: Rendering) =>
+  first?.type === "framework" ? first.mayRevalidate : undefined;
 
 function judge(html: string, headers: Record<string, string> = {}) {
   return judgeRendering(html, new Headers(headers));
@@ -160,11 +164,29 @@ describe("judgeRendering", () => {
       ).toEqual({
         verdict: "server",
         signals: [
-          { type: "framework", framework: "Next.js", mode: "server", source: "RSC payload" },
+          {
+            type: "framework",
+            framework: "Next.js",
+            mode: "server",
+            source: "RSC payload",
+            mayRevalidate: true,
+          },
           { type: "content", matched: 0, visible: 420 },
         ],
       });
     });
+
+    it.each([
+      [{ gsp: true }, true],
+      [{ gssp: true }, undefined],
+      [{ autoExport: true }, undefined],
+      [{ nextExport: true }, undefined],
+    ] as const)(
+      "notes possible ISR for the Next.js Pages Router data %o",
+      (data, mayRevalidate) => {
+        expect(revalidates(judge(nextData({ props: {}, ...data })))).toBe(mayRevalidate);
+      },
+    );
 
     it("reads the Next.js prerender header", () => {
       expect(
@@ -174,7 +196,7 @@ describe("judgeRendering", () => {
       ).toMatchObject({
         timing: "build",
         signals: [
-          { type: "framework", mode: "build", source: "x-nextjs-prerender" },
+          { type: "framework", mode: "build", source: "x-nextjs-prerender", mayRevalidate: true },
           expect.anything(),
         ],
       });
@@ -208,8 +230,14 @@ describe("judgeRendering", () => {
       });
       expect(judge(payload('[{"serverRendered":1},true]'))).toMatchObject({
         verdict: "server",
-        signals: [{ type: "framework", framework: "Nuxt", mode: "server" }, expect.anything()],
+        signals: [
+          { type: "framework", framework: "Nuxt", mode: "server", mayRevalidate: true },
+          expect.anything(),
+        ],
       });
+      expect(
+        judge(payload('[{"serverRendered":1,"prerenderedAt":2},true,1765000000000]')).signals[0],
+      ).not.toHaveProperty("mayRevalidate");
     });
 
     it("reads Nuxt 2 serverRendered", () => {
@@ -246,13 +274,16 @@ describe("judgeRendering", () => {
     });
 
     it.each([
-      ["kit.start(app, element, {\n node_ids: [0, 2],", "server", "server"],
-      ["kit.start(app, element);", "client", "spa"],
-    ] as const)("reads how SvelteKit starts: %s", (start, verdict, mode) => {
-      expect(judge(`${shell}<script>${start}</script>`)).toMatchObject({
+      ["kit.start(app, element, {\n node_ids: [0, 2],", "server", "server", true],
+      ["kit.start(app, element);", "client", "spa", undefined],
+    ] as const)("reads how SvelteKit starts: %s", (start, verdict, mode, mayRevalidate) => {
+      const rendering = judge(`${shell}<script>${start}</script>`);
+
+      expect(rendering).toMatchObject({
         verdict,
         signals: [{ framework: "SvelteKit", mode }, expect.anything()],
       });
+      expect(revalidates(rendering)).toBe(mayRevalidate);
     });
 
     it.each([

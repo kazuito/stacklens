@@ -131,13 +131,18 @@ function scriptContent(html: string, id: string): { tag: string; content: string
   return match ? { tag: match[1] ?? "", content: match[2] ?? "" } : undefined;
 }
 
+function frameworkSignal(
+  framework: string,
+  mode: FrameworkRenderMode,
+  source: string,
+  mayRevalidate = false,
+): FrameworkSignal {
+  return { type: "framework", framework, mode, source, ...(mayRevalidate && { mayRevalidate }) };
+}
+
 function nextSignal(html: string, headers: Headers): FrameworkSignal | undefined {
-  const signal = (mode: FrameworkRenderMode, source: string): FrameworkSignal => ({
-    type: "framework",
-    framework: "Next.js",
-    mode,
-    source,
-  });
+  const signal = (mode: FrameworkRenderMode, source: string, mayRevalidate = false) =>
+    frameworkSignal("Next.js", mode, source, mayRevalidate);
   const prerendered = headers.get("x-nextjs-prerender")
     ? "x-nextjs-prerender"
     : headers.get("x-nextjs-cache") && "x-nextjs-cache";
@@ -150,31 +155,27 @@ function nextSignal(html: string, headers: Headers): FrameworkSignal | undefined
     } catch {}
     if (data.nextExport) return signal("build", "output: export");
     if (data.gssp) return signal("request", "getServerSideProps");
-    if (data.gsp) return signal("build", "getStaticProps");
+    if (data.gsp) return signal("build", "getStaticProps", true);
     if (data.gip || data.appGip) return signal("request", "getInitialProps");
     if (data.autoExport) return signal("build", "automatic static optimization");
-    return prerendered ? signal("build", prerendered) : signal("server", "__NEXT_DATA__");
+    return prerendered ? signal("build", prerendered, true) : signal("server", "__NEXT_DATA__");
   }
   if (html.includes("self.__next_f")) {
-    return prerendered ? signal("build", prerendered) : signal("server", "RSC payload");
+    return prerendered ? signal("build", prerendered, true) : signal("server", "RSC payload", true);
   }
   return undefined;
 }
 
 function nuxtSignal(html: string): FrameworkSignal | undefined {
-  const signal = (mode: FrameworkRenderMode, source: string): FrameworkSignal => ({
-    type: "framework",
-    framework: "Nuxt",
-    mode,
-    source,
-  });
+  const signal = (mode: FrameworkRenderMode, source: string, mayRevalidate = false) =>
+    frameworkSignal("Nuxt", mode, source, mayRevalidate);
   const payload = scriptContent(html, "__NUXT_DATA__");
   const ssr = payload?.tag.match(/\sdata-ssr=["']?(true|false)/)?.[1];
   if (payload && ssr === "false") return signal("spa", "ssr: false");
   if (payload && ssr === "true") {
     return payload.content.includes('"prerenderedAt"')
       ? signal("build", "prerenderedAt")
-      : signal("server", "data-ssr");
+      : signal("server", "data-ssr", true);
   }
   const legacy = inlineAssignment(html, "__NUXT__");
   const serverRendered = legacy ? flag(legacy, "serverRendered") : undefined;
@@ -207,8 +208,8 @@ function svelteKitSignal(html: string): FrameworkSignal | undefined {
   const start = html.match(/kit\.start\(\s*app\s*,\s*element\s*([,)])/)?.[1];
   if (!start) return undefined;
   return start === ","
-    ? { type: "framework", framework: "SvelteKit", mode: "server", source: "hydration data" }
-    : { type: "framework", framework: "SvelteKit", mode: "spa", source: "ssr = false" };
+    ? frameworkSignal("SvelteKit", "server", "hydration data", true)
+    : frameworkSignal("SvelteKit", "spa", "ssr = false");
 }
 
 function angularSignal(html: string): FrameworkSignal | undefined {
