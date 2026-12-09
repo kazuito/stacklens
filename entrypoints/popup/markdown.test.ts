@@ -40,7 +40,8 @@ describe("reportToMarkdown", () => {
         "",
         "- URL: https://example.com/docs",
         "- Title: Example Docs",
-        "- Rendering: Server-rendered (SSR / SSG), 1200 chars of text in the initial HTML",
+        "- Rendering: Server-rendered (SSR / SSG)",
+        "  - 95% of the visible text (1,150 of 1,200 characters) was already in the initial HTML.",
         "- Scanned: 2026-01-01T00:00:00.000Z by StackLens",
         "",
         "## Frameworks",
@@ -67,7 +68,7 @@ describe("reportToMarkdown", () => {
 
   it("says when nothing was detected and omits empty fields", () => {
     const markdown = reportToMarkdown(
-      report({ title: "", rendering: { verdict: "unknown", initialTextLength: null } }),
+      report({ title: "", rendering: { verdict: "unknown", signals: [] } }),
     );
 
     expect(markdown).toContain("## Frameworks\n\nNone detected\n");

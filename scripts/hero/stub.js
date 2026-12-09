@@ -50,7 +50,15 @@ const report = {
       confidence: "certain",
     },
   ],
-  rendering: { verdict: "server", initialTextLength: 5400 },
+  rendering: {
+    verdict: "server",
+    timing: "build",
+    signals: [
+      { type: "framework", framework: "Next.js", mode: "build", source: "x-nextjs-prerender" },
+      { type: "markers", framework: "React" },
+      { type: "content", matched: 5400, visible: 5412 },
+    ],
+  },
   durationMs: 27,
 };
 

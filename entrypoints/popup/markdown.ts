@@ -5,6 +5,7 @@ import type {
   LibraryFinding,
   Report,
 } from "@/lib/types";
+import { renderingBadge, renderingTitle, signalText } from "./rendering";
 import { sortFrameworks, sortLibraries } from "./sort";
 
 const ROLE_LABEL: Record<FrameworkRole, string> = {
@@ -24,12 +25,6 @@ const CATEGORY_LABEL: Record<LibraryCategory, string> = {
   other: "Other",
 };
 
-const RENDERING_LABEL = {
-  server: "Server-rendered (SSR / SSG)",
-  client: "Client-rendered (CSR)",
-  unknown: "Unknown",
-} as const;
-
 function findingLine(
   { name, version, modes, confidence }: FrameworkFinding | LibraryFinding,
   kind?: string,
@@ -39,15 +34,16 @@ function findingLine(
 }
 
 export function reportToMarkdown(report: Report) {
-  const { verdict, initialTextLength } = report.rendering;
+  const { rendering } = report;
   const lines = [
     `# Frontend stack of ${new URL(report.url).host}`,
     "",
     `- URL: ${report.url}`,
     ...(report.title ? [`- Title: ${report.title}`] : []),
-    `- Rendering: ${RENDERING_LABEL[verdict]}${
-      initialTextLength === null ? "" : `, ${initialTextLength} chars of text in the initial HTML`
+    `- Rendering: ${renderingTitle(rendering)}${
+      rendering.verdict === "unknown" ? "" : ` (${renderingBadge(rendering)})`
     }`,
+    ...rendering.signals.map((signal) => `  - ${signalText(signal)}`),
     `- Scanned: ${report.scannedAt} by StackLens`,
     "",
     "## Frameworks",

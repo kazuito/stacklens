@@ -27,7 +27,10 @@ export function report(overrides: Partial<Report> = {}): Report {
     scannedAt: "2026-01-01T00:00:00.000Z",
     frameworks: [],
     libraries: [],
-    rendering: { verdict: "server", initialTextLength: 1200 },
+    rendering: {
+      verdict: "server",
+      signals: [{ type: "content", matched: 1150, visible: 1200 }],
+    },
     durationMs: 42,
     ...overrides,
   };

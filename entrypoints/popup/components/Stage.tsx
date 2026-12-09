@@ -1,11 +1,14 @@
+import { Popover } from "@base-ui/react/popover";
 import type { ReactNode } from "react";
 import type { Rendering } from "@/lib/types";
 import { cn } from "../cn";
+import { renderingBadge, renderingTitle, signalText } from "../rendering";
 import { IconButton } from "./IconButton";
 
-const VERDICT = {
-  server: { detail: "SSR / SSG", title: "Server-rendered", dot: "bg-ok" },
-  client: { detail: "CSR", title: "Client-rendered", dot: "bg-warn" },
+const VERDICT_DOT = {
+  server: "bg-ok",
+  client: "bg-warn",
+  unknown: "bg-line-strong",
 } as const;
 
 interface StageProps {
@@ -37,9 +40,7 @@ export function Stage({
         <span className="min-w-0 flex-1 truncate text-label font-medium text-fg-muted">
           {host ?? "StackLens"}
         </span>
-        {rendering && rendering.verdict !== "unknown" && (
-          <RenderingPill verdict={rendering.verdict} />
-        )}
+        {rendering && rendering.verdict !== "unknown" && <RenderingPill rendering={rendering} />}
         <div className="flex" data-capture-exclude="">
           <RescanButton onClick={onRescan} disabled={busy} />
           {menu}
@@ -50,16 +51,35 @@ export function Stage({
   );
 }
 
-function RenderingPill({ verdict }: { verdict: keyof typeof VERDICT }) {
-  const { detail, title, dot } = VERDICT[verdict];
+function RenderingPill({ rendering }: { rendering: Rendering }) {
+  const title = renderingTitle(rendering);
   return (
-    <span
-      className="flex h-6 items-center gap-1.5 rounded-full border border-line bg-bg px-2 text-meta font-medium"
-      title={title}
-    >
-      <span className={cn("size-1.5 rounded-full", dot)} />
-      {detail}
-    </span>
+    <Popover.Root>
+      <Popover.Trigger
+        openOnHover
+        delay={150}
+        aria-label={title}
+        className="flex h-6 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-bg px-2 text-meta font-medium outline-none focus-visible:outline-2 focus-visible:outline-fg"
+      >
+        <span className={cn("size-1.5 rounded-full", VERDICT_DOT[rendering.verdict])} />
+        {renderingBadge(rendering)}
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={8}>
+          <Popover.Popup className="w-60 max-w-(--available-width) origin-(--transform-origin) rounded-lg border border-line bg-bg px-3 py-2.5 shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50">
+            <Popover.Title className="text-label font-medium">{title}</Popover.Title>
+            <Popover.Description render={<ul />} className="mt-2 flex flex-col gap-1.5">
+              {rendering.signals.map((signal) => (
+                <li key={signalText(signal)} className="flex gap-2 text-meta text-fg-muted">
+                  <span className="mt-1.5 size-1 flex-none rounded-full bg-line-strong" />
+                  {signalText(signal)}
+                </li>
+              ))}
+            </Popover.Description>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
 

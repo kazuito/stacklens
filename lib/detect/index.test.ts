@@ -3,7 +3,7 @@ import { htmlResponse, stubFetch } from "@/test/fetch";
 import { component, provider, react19FiberRoot, renderTree } from "@/test/react-fiber";
 import { detect } from "./index";
 
-const ssrHtml = `<body><div id="__next"><h1>${"Docs ".repeat(60)}</h1></div></body>`;
+const ssrHtml = `<body><div id="__next"><h1>${"Docs ".repeat(60)}</h1></div><script>(self.__next_f=self.__next_f||[]).push([0])</script></body>`;
 
 describe("detect", () => {
   it("reports a Next.js App Router page with Tailwind 4", async () => {
@@ -22,7 +22,7 @@ describe("detect", () => {
     expect(report).toMatchObject({
       url: location.href,
       title: "Docs",
-      rendering: { verdict: "server", initialTextLength: 240 },
+      rendering: { verdict: "server", timing: "build" },
     });
     expect(new Date(report.scannedAt).toISOString()).toBe(report.scannedAt);
     expect(report.durationMs).toBeGreaterThanOrEqual(0);
@@ -72,7 +72,7 @@ describe("detect", () => {
     await expect(detect()).resolves.toMatchObject({
       frameworks: [],
       libraries: [],
-      rendering: { verdict: "unknown", initialTextLength: null },
+      rendering: { verdict: "unknown", signals: [] },
     });
   });
 

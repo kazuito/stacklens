@@ -32,10 +32,26 @@ export interface LibraryFinding extends BaseFinding {
 
 export type RenderingVerdict = "server" | "client" | "unknown";
 
+/** When the server rendered the HTML: per request (SSR) or at build time (SSG) */
+export type RenderingTiming = "request" | "build";
+
+export type FrameworkRenderMode = "spa" | "request" | "build" | "server";
+
+export type RenderingSignal =
+  /** The framework's own config or payload, e.g. React Router `isSpaMode`, Next.js `gssp` */
+  | { type: "framework"; framework: string; mode: FrameworkRenderMode; source: string }
+  /** Hydration markers a framework only emits when it renders on the server */
+  | { type: "markers"; framework: string }
+  /** How much of the text visible now was already in the initial HTML response */
+  | { type: "content"; matched: number; visible: number }
+  /** Fallback when the page shows too little text to compare */
+  | { type: "initial-text"; length: number }
+  | { type: "generator"; name: string };
+
 export interface Rendering {
   verdict: RenderingVerdict;
-  /** Visible text length inside the app container of the initial HTML response */
-  initialTextLength: number | null;
+  timing?: RenderingTiming;
+  signals: RenderingSignal[];
 }
 
 export interface Report {
