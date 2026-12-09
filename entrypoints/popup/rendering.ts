@@ -68,9 +68,8 @@ export function signalParts(signal: RenderingSignal): SignalPart[] {
     }
     case "markers":
       return [
-        { text: "The initial HTML has " },
         ...frameworkParts(signal.framework, " hydration markers"),
-        { text: "." },
+        { text: " are in the initial HTML." },
       ];
     case "content": {
       const share = signal.matched / signal.visible;

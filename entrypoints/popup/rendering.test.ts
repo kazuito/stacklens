@@ -21,12 +21,11 @@ describe("signalParts", () => {
 
   it("emphasizes hydration markers and splits combined frameworks", () => {
     expect(signalParts({ type: "markers", framework: "Vue or Svelte" })).toEqual([
-      { text: "The initial HTML has " },
       { text: "Vue", strong: true, logo: "vue" },
       { text: " or ", strong: true },
       { text: "Svelte", strong: true, logo: "svelte" },
       { text: " hydration markers", strong: true },
-      { text: "." },
+      { text: " are in the initial HTML." },
     ]);
   });
 

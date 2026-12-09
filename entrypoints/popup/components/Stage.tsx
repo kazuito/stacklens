@@ -79,7 +79,7 @@ function RenderingPill({ rendering }: { rendering: Rendering }) {
               {rendering.signals.map((signal) => (
                 <li key={signalText(signal)} className="flex gap-2 text-meta text-fg-muted">
                   <span className="mt-1.5 size-1 flex-none rounded-full bg-line-strong" />
-                  <span>
+                  <span className="text-pretty">
                     {signalParts(signal).map((part, index) => (
                       // biome-ignore lint/suspicious/noArrayIndexKey: parts are static per signal
                       <Part key={index} part={part} />
