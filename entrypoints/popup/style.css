@@ -48,11 +48,13 @@
   --color-fg-faint: #707070;
   --color-line: #302e2c;
   --color-line-strong: #484542;
+  --share-lightness: 0.55;
 }
 
 @layer base {
   :root {
     color-scheme: light;
+    --share-lightness: 0.82;
     @apply bg-bg;
   }
 

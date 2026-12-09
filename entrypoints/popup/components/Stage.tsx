@@ -1,9 +1,16 @@
 import { Popover } from "@base-ui/react/popover";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Rendering } from "@/lib/types";
 import { cn } from "../cn";
-import { renderingBadge, renderingTitle, signalText } from "../rendering";
+import {
+  renderingBadge,
+  renderingTitle,
+  type SignalPart,
+  signalParts,
+  signalText,
+} from "../rendering";
 import { IconButton } from "./IconButton";
+import { Logo } from "./Logo";
 
 const VERDICT_DOT = {
   server: "bg-ok",
@@ -72,7 +79,12 @@ function RenderingPill({ rendering }: { rendering: Rendering }) {
               {rendering.signals.map((signal) => (
                 <li key={signalText(signal)} className="flex gap-2 text-meta text-fg-muted">
                   <span className="mt-1.5 size-1 flex-none rounded-full bg-line-strong" />
-                  {signalText(signal)}
+                  <span>
+                    {signalParts(signal).map((part, index) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: parts are static per signal
+                      <Part key={index} part={part} />
+                    ))}
+                  </span>
                 </li>
               ))}
             </Popover.Description>
@@ -80,6 +92,32 @@ function RenderingPill({ rendering }: { rendering: Rendering }) {
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+function Part({ part: { text, strong, logo, share } }: { part: SignalPart }) {
+  if (!strong) return text;
+  if (share !== undefined) {
+    return (
+      <span
+        style={{ "--share": share } as CSSProperties}
+        className="bg-[linear-gradient(transparent_55%,oklch(var(--share-lightness)_0.17_calc(25_+_var(--share)*120)/0.6)_55%)] px-0.5 text-fg"
+      >
+        {text}
+      </span>
+    );
+  }
+  if (!logo) return <span className="text-fg">{text}</span>;
+  return (
+    <span className="whitespace-nowrap text-fg">
+      <Logo
+        id={logo}
+        name={text}
+        size="chip"
+        className="mr-1 inline-block size-3 align-[-0.15em]"
+      />
+      {text}
+    </span>
   );
 }
 

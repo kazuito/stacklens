@@ -10,9 +10,10 @@ interface LogoProps {
   id: string;
   name: string;
   size: keyof typeof SIZE;
+  className?: string;
 }
 
-export function Logo({ id, name, size }: LogoProps) {
+export function Logo({ id, name, size, className }: LogoProps) {
   const logo = logoFor(id);
   const { box, fallback } = SIZE[size];
 
@@ -32,7 +33,12 @@ export function Logo({ id, name, size }: LogoProps) {
   }
   return (
     <span
-      className={cn("block flex-none", box, logo.invertOnDark && "dark:invert dark:hue-rotate-180")}
+      className={cn(
+        "block flex-none",
+        box,
+        logo.invertOnDark && "dark:invert dark:hue-rotate-180",
+        className,
+      )}
     >
       <img src={logo.light} alt="" className="block size-full object-contain dark:hidden" />
       <img src={logo.dark} alt="" className="hidden size-full object-contain dark:block" />

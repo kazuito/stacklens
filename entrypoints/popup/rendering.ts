@@ -1,3 +1,4 @@
+import { logoFor } from "@/lib/logos";
 import type { Rendering, RenderingSignal } from "@/lib/types";
 
 export function renderingBadge({ verdict, timing }: Rendering): string {
@@ -25,24 +26,78 @@ const FRAMEWORK_MODE = {
   server: "rendered this page on the server",
 } as const;
 
-export function signalText(signal: RenderingSignal): string {
+export interface SignalPart {
+  text: string;
+  strong?: true;
+  logo?: string;
+  /** 0 to 1, colors the text from red to green */
+  share?: number;
+}
+
+const FRAMEWORK_ID: Record<string, string> = {
+  "next.js": "next",
+  "react router": "react-router",
+};
+
+function frameworkParts(name: string, rest = ""): SignalPart[] {
+  return name
+    .split(/( or )/)
+    .flatMap((text, index): SignalPart[] => {
+      if (index % 2) return [{ text, strong: true }];
+      const lower = text.toLowerCase();
+      const id = FRAMEWORK_ID[lower] ?? lower;
+      return [{ text, strong: true, ...(logoFor(id) && { logo: id }) }];
+    })
+    .concat(rest ? [{ text: rest, strong: true }] : []);
+}
+
+const count = (value: number) => value.toLocaleString("en");
+
+export function signalParts(signal: RenderingSignal): SignalPart[] {
   switch (signal.type) {
-    case "framework":
-      if (signal.mayRevalidate) {
-        const action =
-          signal.mode === "build" ? "prerendered this page" : FRAMEWORK_MODE[signal.mode];
-        return `${signal.framework} ${action} (${signal.source}). It may be ISR.`;
-      }
-      return `${signal.framework} ${FRAMEWORK_MODE[signal.mode]} (${signal.source}).`;
+    case "framework": {
+      const action =
+        signal.mayRevalidate && signal.mode === "build"
+          ? "prerendered this page"
+          : FRAMEWORK_MODE[signal.mode];
+      const tail = signal.mayRevalidate ? " It may be ISR." : "";
+      return [
+        ...frameworkParts(signal.framework),
+        { text: ` ${action} (${signal.source}).${tail}` },
+      ];
+    }
     case "markers":
-      return `The initial HTML has ${signal.framework} hydration markers.`;
+      return [
+        { text: "The initial HTML has " },
+        ...frameworkParts(signal.framework, " hydration markers"),
+        { text: "." },
+      ];
     case "content": {
-      const share = Math.floor((signal.matched / signal.visible) * 100);
-      return `${share}% of the visible text (${signal.matched.toLocaleString("en")} of ${signal.visible.toLocaleString("en")} characters) was already in the initial HTML.`;
+      const share = signal.matched / signal.visible;
+      return [
+        { text: `${Math.floor(share * 100)}%`, strong: true, share },
+        {
+          text: ` of the visible text (${count(signal.matched)} of ${count(signal.visible)} characters) was already in the initial HTML.`,
+        },
+      ];
     }
     case "initial-text":
-      return `The page shows too little text to compare. The initial HTML has ${signal.length.toLocaleString("en")} characters of text.`;
+      return [
+        { text: "The page shows too little text to compare. The initial HTML has " },
+        { text: `${count(signal.length)} characters`, strong: true },
+        { text: " of text." },
+      ];
     case "generator":
-      return `Built with ${signal.name}, a static site generator.`;
+      return [
+        { text: "Built with " },
+        ...frameworkParts(signal.name),
+        { text: ", a static site generator." },
+      ];
   }
+}
+
+export function signalText(signal: RenderingSignal): string {
+  return signalParts(signal)
+    .map(({ text }) => text)
+    .join("");
 }
