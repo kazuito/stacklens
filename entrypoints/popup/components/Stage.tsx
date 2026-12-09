@@ -99,10 +99,14 @@ function Part({ part: { text, strong, logo, share } }: { part: SignalPart }) {
   if (!strong) return text;
   if (share !== undefined) {
     return (
-      <span
-        style={{ "--share": share } as CSSProperties}
-        className="bg-[linear-gradient(transparent_55%,oklch(var(--share-lightness)_0.17_calc(25_+_var(--share)*120)/0.6)_55%)] px-0.5 text-fg"
-      >
+      <span className="whitespace-nowrap text-fg">
+        <span
+          style={{ "--share": share } as CSSProperties}
+          className="mr-1 inline-block size-2.5 rounded-full border border-(--share-color) p-px align-[-1px] [--share-color:oklch(var(--share-lightness)_0.17_calc(25_+_var(--share)*120))]"
+          aria-hidden="true"
+        >
+          <span className="block size-full rounded-full bg-[conic-gradient(var(--share-color)_calc(var(--share)*360deg),transparent_0)]" />
+        </span>
         {text}
       </span>
     );
