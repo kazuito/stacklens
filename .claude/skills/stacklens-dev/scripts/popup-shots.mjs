@@ -26,7 +26,7 @@ A shot is a list of steps joined with " > ". Without shots, only the initial pop
 const WIDTH = 360;
 const MAX_HEIGHT = 600;
 const SCALE = 2;
-const HOVER_SETTLE_MS = 700;
+const HOVER_SETTLE_MS = 1000;
 const MIME = {
   ".html": "text/html",
   ".js": "text/javascript",

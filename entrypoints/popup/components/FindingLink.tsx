@@ -6,8 +6,12 @@ import { cn } from "../cn";
 import { type EvidencePart, evidenceParts, splitTail, visibleEvidence } from "../evidence";
 import { LikelyBadge } from "./Badge";
 
+type Finding = FrameworkFinding | LibraryFinding;
+
+const evidenceCard = PreviewCard.createHandle<Finding>();
+
 interface FindingLinkProps {
-  finding: FrameworkFinding | LibraryFinding;
+  finding: Finding;
   className?: string;
   linkClassName?: string;
   children: ReactNode;
@@ -34,28 +38,38 @@ export function FindingLink({ finding, className, linkClassName, children }: Fin
   }
 
   return (
-    <PreviewCard.Root>
-      <PreviewCard.Trigger
-        delay={300}
-        closeDelay={100}
-        render={url ? undefined : <span />}
-        {...(url && { href: url, target: "_blank", rel: "noreferrer" })}
-        className={cn(focusable, className, url && linkClassName)}
-      >
-        {children}
-      </PreviewCard.Trigger>
-      <PreviewCard.Portal>
-        <PreviewCard.Positioner side="bottom" sideOffset={6} collisionPadding={8}>
-          <PreviewCard.Popup className="w-max max-w-[min(--spacing(72),var(--available-width))] origin-(--transform-origin) rounded-lg border border-line bg-bg px-3 py-2.5 text-left shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50">
-            <Evidence finding={finding} />
-          </PreviewCard.Popup>
-        </PreviewCard.Positioner>
-      </PreviewCard.Portal>
+    <PreviewCard.Trigger
+      handle={evidenceCard}
+      payload={finding}
+      delay={600}
+      closeDelay={150}
+      render={url ? undefined : <span />}
+      {...(url && { href: url, target: "_blank", rel: "noreferrer" })}
+      className={cn(focusable, className, url && linkClassName)}
+    >
+      {children}
+    </PreviewCard.Trigger>
+  );
+}
+
+/** One card shared by every FindingLink, so moving to another link while it is open skips the delay */
+export function EvidenceCard() {
+  return (
+    <PreviewCard.Root handle={evidenceCard}>
+      {({ payload: finding }) => (
+        <PreviewCard.Portal>
+          <PreviewCard.Positioner side="bottom" sideOffset={6} collisionPadding={8}>
+            <PreviewCard.Popup className="w-max max-w-[min(--spacing(72),var(--available-width))] origin-(--transform-origin) rounded-lg border border-line bg-bg px-3 py-2.5 text-left shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50">
+              {finding && <Evidence key={finding.id} finding={finding} />}
+            </PreviewCard.Popup>
+          </PreviewCard.Positioner>
+        </PreviewCard.Portal>
+      )}
     </PreviewCard.Root>
   );
 }
 
-function Evidence({ finding }: { finding: FrameworkFinding | LibraryFinding }) {
+function Evidence({ finding }: { finding: Finding }) {
   const likely = finding.confidence === "likely";
   const [expanded, setExpanded] = useState(false);
   const { shown, hidden } = visibleEvidence(finding.evidence, expanded);

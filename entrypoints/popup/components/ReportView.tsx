@@ -1,5 +1,6 @@
 import type { Report } from "@/lib/types";
 import { sortFrameworks, sortLibraries } from "../sort";
+import { EvidenceCard } from "./FindingLink";
 import { LayerPlate } from "./LayerPlate";
 import { Analytics, Libraries } from "./LibrarySection";
 import { MoreMenu } from "./MoreMenu";
@@ -41,6 +42,7 @@ export function ReportView({ report, onRescan }: ReportViewProps) {
       <p className="mt-4 px-4 text-right font-mono text-meta text-fg-faint" title="Scan time">
         {report.durationMs}ms
       </p>
+      <EvidenceCard />
     </main>
   );
 }
