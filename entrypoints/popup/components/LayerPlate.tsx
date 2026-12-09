@@ -1,5 +1,5 @@
 import { type FrameworkFinding, WIDGET_MODE } from "@/lib/types";
-import { cn } from "../cn";
+import { cn } from "../lib/cn";
 import { Badge, LikelyBadge } from "./Badge";
 import { FindingLink } from "./FindingLink";
 import { Logo } from "./Logo";

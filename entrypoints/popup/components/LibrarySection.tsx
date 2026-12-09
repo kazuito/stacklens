@@ -1,6 +1,6 @@
 import { Collapsible } from "@base-ui/react/collapsible";
 import type { LibraryFinding } from "@/lib/types";
-import { cn } from "../cn";
+import { cn } from "../lib/cn";
 import { LibraryChip } from "./LibraryChip";
 
 const title = "flex items-center gap-1.5 text-label font-medium text-fg-muted";

@@ -3,7 +3,7 @@ import { MoreMenu } from "./components/MoreMenu";
 import { ReportView } from "./components/ReportView";
 import { LibrariesSkeleton, StageSkeleton } from "./components/Skeleton";
 import { Stage } from "./components/Stage";
-import { useInspection } from "./useInspection";
+import { useInspection } from "./lib/useInspection";
 
 export function App() {
   const { result, inspect } = useInspection();

@@ -2,8 +2,8 @@ import { PreviewCard } from "@base-ui/react/preview-card";
 import { type ReactNode, useState } from "react";
 import { homepageFor } from "@/lib/links";
 import type { FrameworkFinding, LibraryFinding } from "@/lib/types";
-import { cn } from "../cn";
-import { type EvidencePart, evidenceParts, splitTail, visibleEvidence } from "../evidence";
+import { cn } from "../lib/cn";
+import { type EvidencePart, evidenceParts, splitTail, visibleEvidence } from "../lib/evidence";
 import { LikelyBadge } from "./Badge";
 
 type Finding = FrameworkFinding | LibraryFinding;

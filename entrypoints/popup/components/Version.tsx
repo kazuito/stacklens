@@ -1,4 +1,4 @@
-import { cn } from "../cn";
+import { cn } from "../lib/cn";
 
 export function Version({ value, className }: { value?: string; className?: string }) {
   return value ? (

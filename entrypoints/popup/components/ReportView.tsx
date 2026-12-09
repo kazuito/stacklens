@@ -1,5 +1,5 @@
 import type { Report } from "@/lib/types";
-import { sortFrameworks, sortLibraries } from "../sort";
+import { sortFrameworks, sortLibraries } from "../lib/sort";
 import { EvidenceCard } from "./FindingLink";
 import { LayerPlate } from "./LayerPlate";
 import { Analytics, Libraries } from "./LibrarySection";

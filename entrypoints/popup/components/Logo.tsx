@@ -1,5 +1,5 @@
 import { logoFor } from "@/lib/logos";
-import { cn } from "../cn";
+import { cn } from "../lib/cn";
 
 const SIZE = {
   chip: { box: "size-3.5", fallback: "rounded-[3px] bg-bg-muted text-[9px]" },

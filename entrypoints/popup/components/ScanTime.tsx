@@ -1,8 +1,8 @@
 import { Popover } from "@base-ui/react/popover";
 import type { CSSProperties } from "react";
 import type { Report } from "@/lib/types";
-import { cn } from "../cn";
-import { scanTimeline } from "../timeline";
+import { cn } from "../lib/cn";
+import { scanTimeline } from "../lib/timeline";
 
 const KINDS = {
   network: { label: "Network", color: "bg-ok" },

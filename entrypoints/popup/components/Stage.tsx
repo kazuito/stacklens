@@ -1,14 +1,14 @@
 import { Popover } from "@base-ui/react/popover";
 import type { CSSProperties, ReactNode } from "react";
 import type { Rendering } from "@/lib/types";
-import { cn } from "../cn";
+import { cn } from "../lib/cn";
 import {
   renderingBadge,
   renderingTitle,
   type SignalPart,
   signalParts,
   signalText,
-} from "../rendering";
+} from "../lib/rendering";
 import { IconButton } from "./IconButton";
 import { Logo } from "./Logo";
 

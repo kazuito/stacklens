@@ -1,7 +1,7 @@
 import { type Draggable, DraggableRenderer, inOrder, param, translate } from "dragology";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { cn } from "../cn";
+import { cn } from "../lib/cn";
 import { ERROR_LOGOS, errorTile } from "./InspectError";
 import { Logo } from "./Logo";
 

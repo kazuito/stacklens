@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { cn } from "../cn";
+import { cn } from "../lib/cn";
 import { Logo } from "./Logo";
 
 const DraggableErrorLogos = lazy(() => import("./DraggableErrorLogos"));

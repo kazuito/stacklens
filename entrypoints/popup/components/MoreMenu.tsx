@@ -1,9 +1,9 @@
 import { Menu } from "@base-ui/react/menu";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Report } from "@/lib/types";
-import { copyImage, copyText } from "../capture";
-import { reportToMarkdown } from "../markdown";
-import { THEMES, type Theme, useTheme } from "../theme";
+import { copyImage, copyText } from "../lib/capture";
+import { reportToMarkdown } from "../lib/markdown";
+import { THEMES, type Theme, useTheme } from "../lib/theme";
 import { IconButton } from "./IconButton";
 
 const REPO_URL = "https://github.com/kazuito/stacklens";

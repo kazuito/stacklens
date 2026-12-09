@@ -1,5 +1,5 @@
 import type { LibraryFinding } from "@/lib/types";
-import { cn } from "../cn";
+import { cn } from "../lib/cn";
 import { FindingLink } from "./FindingLink";
 import { Logo } from "./Logo";
 import { Version } from "./Version";

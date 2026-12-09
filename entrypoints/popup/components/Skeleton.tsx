@@ -1,4 +1,4 @@
-import { cn } from "../cn";
+import { cn } from "../lib/cn";
 
 const block =
   "block animate-shimmer bg-linear-90/srgb from-bg-muted from-25% via-line via-50% to-bg-muted to-75% bg-size-[200%_100%] motion-reduce:animate-none";
