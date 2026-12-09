@@ -10,6 +10,7 @@ import apacheEcharts from "@thesvg/icons/apache-echarts";
 import apolloGraphql from "@thesvg/icons/apollo-graphql";
 import arkUi from "@thesvg/icons/ark-ui";
 import astro from "@thesvg/icons/astro";
+import aurelia from "@thesvg/icons/aurelia";
 import backbonedotjs from "@thesvg/icons/backbonedotjs";
 import baseUi from "@thesvg/icons/base-ui";
 import bootstrap from "@thesvg/icons/bootstrap";
@@ -24,6 +25,7 @@ import datadog from "@thesvg/icons/datadog";
 import docusaurus from "@thesvg/icons/docusaurus";
 import drupal from "@thesvg/icons/drupal";
 import dynatrace from "@thesvg/icons/dynatrace";
+import elm from "@thesvg/icons/elm";
 import ember from "@thesvg/icons/ember";
 import fathom from "@thesvg/icons/fathom";
 import fontAwesome from "@thesvg/icons/font-awesome";
@@ -37,6 +39,7 @@ import googleAnalytics from "@thesvg/icons/google-analytics";
 import googleMaps from "@thesvg/icons/google-maps";
 import googleTagManager from "@thesvg/icons/google-tag-manager";
 import gsap from "@thesvg/icons/gsap";
+import handlebarsdotjs from "@thesvg/icons/handlebarsdotjs";
 import headlessUi from "@thesvg/icons/headless-ui";
 import heap from "@thesvg/icons/heap";
 import highcharts from "@thesvg/icons/highcharts";
@@ -44,8 +47,10 @@ import hotjar from "@thesvg/icons/hotjar";
 import htmx from "@thesvg/icons/htmx";
 import hubspot from "@thesvg/icons/hubspot";
 import inertia from "@thesvg/icons/inertia";
+import inferno from "@thesvg/icons/inferno";
 import ionic from "@thesvg/icons/ionic";
 import jquery from "@thesvg/icons/jquery";
+import jss from "@thesvg/icons/jss";
 import leaflet from "@thesvg/icons/leaflet";
 import line from "@thesvg/icons/line";
 import linkedin from "@thesvg/icons/linkedin";
@@ -58,9 +63,12 @@ import maplibre from "@thesvg/icons/maplibre";
 import marko from "@thesvg/icons/marko";
 import matomo from "@thesvg/icons/matomo";
 import meta from "@thesvg/icons/meta";
+import meteor from "@thesvg/icons/meteor";
 import microsoftBing from "@thesvg/icons/microsoft-bing";
+import mithril from "@thesvg/icons/mithril";
 import mixpanel from "@thesvg/icons/mixpanel";
 import mobx from "@thesvg/icons/mobx";
+import moon from "@thesvg/icons/moon";
 import motion from "@thesvg/icons/motion";
 import mui from "@thesvg/icons/mui";
 import newRelic from "@thesvg/icons/new-relic";
@@ -69,11 +77,13 @@ import nextra from "@thesvg/icons/nextra";
 import nuxt from "@thesvg/icons/nuxt";
 import pandacss from "@thesvg/icons/pandacss";
 import parcel from "@thesvg/icons/parcel";
+import phaser from "@thesvg/icons/phaser";
 import phoenixFramework from "@thesvg/icons/phoenix-framework";
 import pinia from "@thesvg/icons/pinia";
 import pinterest from "@thesvg/icons/pinterest";
 import pixijs from "@thesvg/icons/pixijs";
 import plausibleAnalytics from "@thesvg/icons/plausible-analytics";
+import polymerProject from "@thesvg/icons/polymer-project";
 import posthog from "@thesvg/icons/posthog";
 import preact from "@thesvg/icons/preact";
 import qualtrics from "@thesvg/icons/qualtrics";
@@ -85,16 +95,22 @@ import reactAria from "@thesvg/icons/react-aria";
 import reactRouter from "@thesvg/icons/react-router";
 import reddit from "@thesvg/icons/reddit";
 import redux from "@thesvg/icons/redux";
+import redwoodjs from "@thesvg/icons/redwoodjs";
 import rekaUi from "@thesvg/icons/reka-ui";
 import relay from "@thesvg/icons/relay";
 import remix from "@thesvg/icons/remix";
+import revealdotjs from "@thesvg/icons/revealdotjs";
+import riot from "@thesvg/icons/riot";
 import rspack from "@thesvg/icons/rspack";
+import rxjs from "@thesvg/icons/rxjs";
 import salesforce from "@thesvg/icons/salesforce";
+import sencha from "@thesvg/icons/sencha";
 import sentry from "@thesvg/icons/sentry";
 import shadcnUi from "@thesvg/icons/shadcn-ui";
 import shopify from "@thesvg/icons/shopify";
 import simpleAnalytics from "@thesvg/icons/simple-analytics";
 import snapchat from "@thesvg/icons/snapchat";
+import socketdotio from "@thesvg/icons/socketdotio";
 import solid from "@thesvg/icons/solid";
 import squarespace from "@thesvg/icons/squarespace";
 import statsig from "@thesvg/icons/statsig";
@@ -106,6 +122,7 @@ import tailwindcss from "@thesvg/icons/tailwindcss";
 import tanstack from "@thesvg/icons/tanstack";
 import threejs from "@thesvg/icons/threejs";
 import tiktok from "@thesvg/icons/tiktok";
+import transifex from "@thesvg/icons/transifex";
 import turbo from "@thesvg/icons/turbo";
 import turbopack from "@thesvg/icons/turbopack";
 import type { IconModule } from "@thesvg/icons/types";
@@ -125,6 +142,34 @@ import x from "@thesvg/icons/x";
 import yandex from "@thesvg/icons/yandex";
 
 const ICONS: Record<string, IconModule> = {
+  "adobe-client-data-layer": adobe,
+  aurelia,
+  elm,
+  extjs: sencha,
+  handlebars: handlebarsdotjs,
+  inferno,
+  jss: {
+    ...jss,
+    variants: { ...jss.variants, light: jss.svg.replace("#F7DF1E", "#7A6500") },
+  },
+  meteor,
+  mithril,
+  moon,
+  phaser,
+  polymer: polymerProject,
+  redwood: redwoodjs,
+  reveal: {
+    ...revealdotjs,
+    variants: {
+      ...revealdotjs.variants,
+      light: revealdotjs.svg.replace("#F2E142", "#7A6500"),
+    },
+  },
+  riot,
+  rxjs,
+  "sencha-touch": sencha,
+  "socket-io": socketdotio,
+  transifex,
   "adobe-analytics": adobe,
   "adobe-experience-manager": adobe,
   "adobe-tags": adobe,
@@ -286,6 +331,9 @@ const INVERT_ON_DARK = new Set([
   "yandex-metrica",
   "x-pixel",
   "microsoft-uet",
+  "handlebars",
+  "mithril",
+  "phaser",
 ]);
 
 /** Logos that lose detail at 14px use the mono mark in the brand color */

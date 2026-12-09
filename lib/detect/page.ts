@@ -85,6 +85,21 @@ export function readProp(target: unknown, path: string): any {
   return current;
 }
 
+export function versionString(value: unknown): string | undefined {
+  return typeof value === "string" &&
+    /^\d+(?:\.\d+)+(?:-[\da-z.-]+)?(?:\+[\da-z.-]+)?$/i.test(value)
+    ? value
+    : undefined;
+}
+
+export function hasMethods(target: unknown, ...paths: string[]): boolean {
+  return paths.every((path) => typeof readProp(target, path) === "function");
+}
+
+export function globalVersion(path: string) {
+  return () => versionString(readProp(win, path));
+}
+
 export function meta(name: string): string | null {
   return document.querySelector(`meta[name="${name}"]`)?.getAttribute("content") ?? null;
 }

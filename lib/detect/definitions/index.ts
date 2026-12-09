@@ -1,6 +1,9 @@
 import type { Definition } from "../definition";
 import { analyticsDefinitions } from "./analytics";
 import { animationDefinitions } from "./animation";
+import { browserLibraryDefinitions } from "./browser-libraries";
+import { browserRuntimeDefinitions } from "./browser-runtimes";
+import { browserUiDefinitions } from "./browser-ui";
 import { buildDefinitions } from "./build";
 import { componentDefinitions } from "./components";
 import { frameworkDefinitions } from "./frameworks";
@@ -24,4 +27,7 @@ export const definitions: Definition[] = [
   ...buildDefinitions,
   ...analyticsDefinitions,
   ...otherDefinitions,
+  ...browserLibraryDefinitions,
+  ...browserUiDefinitions,
+  ...browserRuntimeDefinitions,
 ];
