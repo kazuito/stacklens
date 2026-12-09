@@ -9,6 +9,7 @@ function mountVue3(globalProperties: Record<string, unknown> = {}, version = "3.
   element.setAttribute("data-v-app", "");
   (element as any).__vue_app__ = { version, config: { globalProperties } };
   document.body.append(element);
+  return element;
 }
 
 function mountVue2(root: Record<string, unknown>, version = "2.7.16") {
@@ -16,6 +17,7 @@ function mountVue2(root: Record<string, unknown>, version = "2.7.16") {
   const element = document.createElement("div");
   (element as any).__vue__ = { $root: { constructor: { super: Base }, ...root } };
   document.body.append(element);
+  return element;
 }
 
 const detectVue = () => runAll(vueDefinitions);
@@ -57,6 +59,28 @@ describe("Vue", () => {
 
     expect(collector.frameworks.get("vue-router")?.modes).toEqual(["Hash mode"]);
     expect([...collector.libraries.keys()]).toEqual(["pinia", "vuetify", "vue-i18n"]);
+  });
+
+  it("labels Viafoura's Vue and plugins as widget technologies", () => {
+    const container = document.createElement("vf-widget");
+    document.body.append(container);
+    container.append(mountVue3({ $pinia: {}, $store: { commit: () => {} }, $i18n: {} }));
+
+    const collector = detectVue();
+    expect(collector.frameworks.get("vue")?.modes).toEqual(["Widget"]);
+    for (const id of ["pinia", "vuex", "vue-i18n"]) {
+      expect(collector.libraries.get(id)?.modes).toEqual(["Widget"]);
+    }
+  });
+
+  it("prefers page roots and still reports a plugin used only in a Rebuy widget", () => {
+    mountVue2({ $store: { commit: () => {} } }).id = "rebuy-cart";
+    mountVue3({ $pinia: {} });
+
+    const collector = detectVue();
+    expect(collector.frameworks.get("vue")).toMatchObject({ version: "3.5.13", modes: [] });
+    expect(collector.libraries.get("pinia")?.modes).toEqual([]);
+    expect(collector.libraries.get("vuex")?.modes).toEqual(["Widget"]);
   });
 
   it.each([

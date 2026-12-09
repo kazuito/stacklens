@@ -1,3 +1,5 @@
+import adobe from "@thesvg/icons/adobe";
+import akamai from "@thesvg/icons/akamai";
 import alpinejs from "@thesvg/icons/alpinejs";
 import amp from "@thesvg/icons/amp";
 import amplitude from "@thesvg/icons/amplitude";
@@ -18,9 +20,12 @@ import clarity from "@thesvg/icons/clarity";
 import cloudflare from "@thesvg/icons/cloudflare";
 import cssModules from "@thesvg/icons/css-modules";
 import d3 from "@thesvg/icons/d3";
+import datadog from "@thesvg/icons/datadog";
 import docusaurus from "@thesvg/icons/docusaurus";
+import drupal from "@thesvg/icons/drupal";
 import ember from "@thesvg/icons/ember";
 import fathom from "@thesvg/icons/fathom";
+import foundation from "@thesvg/icons/foundation";
 import framer from "@thesvg/icons/framer";
 import fresh from "@thesvg/icons/fresh";
 import fullstory from "@thesvg/icons/fullstory";
@@ -39,6 +44,7 @@ import inertia from "@thesvg/icons/inertia";
 import ionic from "@thesvg/icons/ionic";
 import jquery from "@thesvg/icons/jquery";
 import leaflet from "@thesvg/icons/leaflet";
+import line from "@thesvg/icons/line";
 import linkedin from "@thesvg/icons/linkedin";
 import lit from "@thesvg/icons/lit";
 import livewire from "@thesvg/icons/livewire";
@@ -61,6 +67,7 @@ import pandacss from "@thesvg/icons/pandacss";
 import parcel from "@thesvg/icons/parcel";
 import phoenixFramework from "@thesvg/icons/phoenix-framework";
 import pinia from "@thesvg/icons/pinia";
+import pinterest from "@thesvg/icons/pinterest";
 import pixijs from "@thesvg/icons/pixijs";
 import plausibleAnalytics from "@thesvg/icons/plausible-analytics";
 import posthog from "@thesvg/icons/posthog";
@@ -81,6 +88,7 @@ import sentry from "@thesvg/icons/sentry";
 import shadcnUi from "@thesvg/icons/shadcn-ui";
 import shopify from "@thesvg/icons/shopify";
 import simpleAnalytics from "@thesvg/icons/simple-analytics";
+import snapchat from "@thesvg/icons/snapchat";
 import solid from "@thesvg/icons/solid";
 import squarespace from "@thesvg/icons/squarespace";
 import statsig from "@thesvg/icons/statsig";
@@ -111,6 +119,17 @@ import x from "@thesvg/icons/x";
 import yandex from "@thesvg/icons/yandex";
 
 const ICONS: Record<string, IconModule> = {
+  "adobe-tags": adobe,
+  "akamai-mpulse": akamai,
+  "datadog-rum": datadog,
+  drupal,
+  foundation,
+  "line-tag": line,
+  "pinterest-tag": pinterest,
+  "snap-pixel": {
+    ...snapchat,
+    variants: { ...snapchat.variants, light: snapchat.variants.mono ?? snapchat.svg },
+  },
   amplitude,
   clarity,
   "cloudflare-web-analytics": cloudflare,
@@ -255,8 +274,8 @@ const INVERT_ON_DARK = new Set([
   "microsoft-uet",
 ]);
 
-/** Wordmark logos that are unreadable at 14px; they use the square mono mark filled with the brand color */
-const BRAND_MARK = new Set(["jquery", "styled-components"]);
+/** Logos that lose detail at 14px use the mono mark in the brand color */
+const BRAND_MARK = new Set(["foundation", "jquery", "styled-components"]);
 
 export interface Logo {
   light: string;
@@ -273,7 +292,7 @@ export function logoFor(id: string): Logo | null {
   if (!icon) return null;
   const { variants } = icon;
   const mark = BRAND_MARK.has(id)
-    ? variants.mono?.replace("<svg ", `<svg fill="#${icon.hex}" `)
+    ? variants.mono?.replace("<svg ", `<svg fill="#${icon.hex}" color="#${icon.hex}" `)
     : undefined;
   return {
     light: dataUri(mark ?? variants.light ?? variants.icon ?? variants.default ?? icon.svg),

@@ -1,5 +1,5 @@
 import type { Definition } from "../definition";
-import type { PageSnapshot } from "../page";
+import { type PageSnapshot, readProp, win } from "../page";
 
 const TAILWIND_UTILITY =
   /^(-?(m|p)[xytrblse]?-|gap-|space-[xy]-|w-|h-|min-[wh]-|max-[wh]-|size-|flex|grid|items-|justify-|self-|place-|text-|font-|leading-|tracking-|bg-|from-|to-|border|rounded|shadow|ring|opacity-|z-|inset-|top-|left-|right-|bottom-|overflow-|truncate$|hidden$|block$|inline-|absolute$|relative$|fixed$|sticky$|transition|duration-|ease-|translate-|scale-|rotate-|cursor-|select-|whitespace-|line-clamp-|aspect-)/;
@@ -56,8 +56,8 @@ export const stylingDefinitions: Definition[] = [
     name: "CSS Modules",
     category: "styling",
     signals: [
-      { className: /^[A-Za-z][\w-]*_[\w-]+__(?=[\w-]*[A-Z0-9])[\w-]{5}$/, likely: true },
-      { className: /^_[\w-]+_[a-z0-9]{5}_\d+$/, likely: true },
+      { className: /^[A-Za-z][\w-]*_[\w-]+__(?=[\w-]*[A-Z0-9])[\w-]{5}$/, min: 2, likely: true },
+      { className: /^_[\w-]+_[a-z0-9]{5}_\d+$/, min: 2, likely: true },
     ],
   },
   {
@@ -86,12 +86,40 @@ export const stylingDefinitions: Definition[] = [
     name: "Bootstrap",
     category: "styling",
     signals: [{ cssVar: "--bs-body-font-family", version: "5.x" }],
-    version: [{ global: "bootstrap.Tooltip.VERSION" }],
+    version: [
+      { global: "bootstrap.Tooltip.VERSION" },
+      (ctx) => ctx.styles.bootstrapHeader,
+      () => {
+        for (const jquery of [readProp(win, "jQuery"), readProp(win, "$")]) {
+          for (const plugin of ["modal", "tooltip", "collapse", "carousel"]) {
+            const implementation = readProp(jquery, `fn.${plugin}`);
+            if (
+              typeof implementation !== "function" ||
+              typeof readProp(implementation, "noConflict") !== "function"
+            )
+              continue;
+            const version = readProp(implementation, "Constructor.VERSION");
+            if (typeof version === "string" && /^[34]\.\d+\.\d+(?:-[\w.]+)?$/.test(version)) {
+              return version;
+            }
+          }
+        }
+      },
+    ],
   },
   {
     id: "bulma",
     name: "Bulma",
     category: "styling",
     signals: [{ cssVar: "--bulma-scheme-main", version: "1.x" }],
+  },
+  {
+    id: "foundation",
+    name: "Foundation",
+    category: "styling",
+    when: () =>
+      typeof readProp(win, "jQuery.fn.foundation") === "function" ||
+      typeof readProp(win, "$.fn.foundation") === "function",
+    version: [{ global: "Foundation.version" }],
   },
 ];

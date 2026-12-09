@@ -1,6 +1,6 @@
-import type { FrameworkFinding } from "@/lib/types";
+import { type FrameworkFinding, WIDGET_MODE } from "@/lib/types";
 import { cn } from "../cn";
-import { LikelyBadge } from "./Badge";
+import { Badge, LikelyBadge } from "./Badge";
 import { Homepage } from "./Homepage";
 import { Logo } from "./Logo";
 import { RoleDetails } from "./RoleDetails";
@@ -30,6 +30,7 @@ export function LayerPlate({ finding, depth }: LayerPlateProps) {
         {finding.name}
       </Homepage>
       <Version value={finding.version} />
+      {finding.modes.includes(WIDGET_MODE) && <Badge>{WIDGET_MODE}</Badge>}
       {finding.confidence === "likely" && <LikelyBadge />}
       <RoleDetails finding={finding} />
     </li>

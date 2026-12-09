@@ -51,6 +51,15 @@ describe("webpack and Rspack", () => {
     expect(detectBuild().get("rspack")?.confidence).toBe("likely");
   });
 
+  it("labels JW Player and Stripe runtimes as widgets even with a relative public path", () => {
+    vi.stubGlobal("rspackChunkjwplayer", chunkGlobal({ p: "" }));
+    vi.stubGlobal("webpackChunkStripeJSouter", chunkGlobal({ p: "" }));
+
+    const libraries = detectBuild();
+    expect(libraries.get("rspack")).toMatchObject({ confidence: "likely", modes: ["Widget"] });
+    expect(libraries.get("webpack")).toMatchObject({ confidence: "likely", modes: ["Widget"] });
+  });
+
   it("treats a sibling CDN subdomain as first-party", () => {
     (window as unknown as { happyDOM: { setURL(url: string): void } }).happyDOM.setURL(
       "https://www.shop.co.uk/",
@@ -60,13 +69,28 @@ describe("webpack and Rspack", () => {
     expect(detectBuild().get("webpack")?.confidence).toBe("certain");
   });
 
-  it("treats the site serving most of the page's scripts as its asset CDN", () => {
+  it("keeps a separate CDN with an unattributed runtime as likely", () => {
     document.head.innerHTML = [1, 2, 3]
       .map((n) => `<script src="https://assets.guim.co.uk/${n}.js"></script>`)
       .join("");
     vi.stubGlobal("webpackChunkdcr", chunkGlobal({ p: "https://assets.guim.co.uk/assets/" }));
 
-    expect(detectBuild().get("webpack")?.confidence).toBe("certain");
+    expect(detectBuild().get("webpack")?.confidence).toBe("likely");
+  });
+
+  it("does not promote a widget that serves more scripts than the page", () => {
+    document.head.innerHTML = [1, 2, 3]
+      .map((n) => `<script src="https://static.klaviyo.com/onsite/js/${n}.js"></script>`)
+      .join("");
+    vi.stubGlobal("webpackChunkmoma_go", chunkGlobal({ p: "" }));
+    vi.stubGlobal(
+      "webpackChunk_klaviyo_onsite_modules",
+      chunkGlobal({ p: "https://static.klaviyo.com/onsite/js/", ruid: "bundler=rspack@1.7.3" }),
+    );
+
+    const libraries = detectBuild();
+    expect(libraries.get("webpack")?.confidence).toBe("certain");
+    expect(libraries.has("rspack")).toBe(false);
   });
 
   it("does not take a widget for the CDN while the page serves more scripts itself", () => {

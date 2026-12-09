@@ -20,6 +20,7 @@ function detectGenerator(collector: Collector) {
 
 export async function detect(): Promise<Report> {
   const started = performance.now();
+  const pageLoading = document.readyState !== "complete";
   const [initial, styles] = await Promise.all([fetchInitialDocument(), readStyleSources()]);
 
   const snapshot = snapshotPage();
@@ -43,5 +44,6 @@ export async function detect(): Promise<Report> {
     libraries: [...collector.libraries.values()],
     rendering: initial.rendering,
     durationMs: Math.round(performance.now() - started),
+    ...(pageLoading && { pageLoading }),
   };
 }

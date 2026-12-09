@@ -1,7 +1,16 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: page globals and DOM expandos are untyped by nature
 
-import type { Definition, DetectContext } from "../definition";
+import { WIDGET_MODE } from "../../types";
+import { type Definition, type DetectContext, derive } from "../definition";
 import { hasAttributeMatching, readProp, win } from "../page";
+import { isWidgetRoot } from "../widgets";
+
+const preactRoots = derive(({ snapshot }) =>
+  snapshot.elements.filter((element) => {
+    const vnode = readProp(element, "__k");
+    return vnode && typeof vnode === "object" && ("__e" in vnode || "__k" in vnode);
+  }),
+);
 
 function isOxygen(ctx: DetectContext): boolean {
   return (
@@ -119,16 +128,15 @@ export const frameworkDefinitions: Definition[] = [
     role: "runtime",
     signals: [
       {
-        when: (ctx) =>
-          ctx.snapshot.elements.some((element) => {
-            const vnode = (element as any).__k;
-            return vnode && typeof vnode === "object" && ("__e" in vnode || "__k" in vnode);
-          }),
+        when: (ctx) => preactRoots(ctx).length > 0,
         version: "10+",
       },
       { global: "__PREACT_DEVTOOLS__", likely: true },
     ],
     version: [{ global: "preact.version" }],
+    modes: (ctx) => [
+      preactRoots(ctx).length > 0 && preactRoots(ctx).every(isWidgetRoot) && WIDGET_MODE,
+    ],
   },
   {
     id: "fresh",
@@ -277,6 +285,32 @@ export const frameworkDefinitions: Definition[] = [
     ],
     version: [{ meta: "generator", pattern: /^WordPress ([\d.]+)/ }],
     modes: wordpressModes,
+  },
+  {
+    id: "drupal",
+    name: "Drupal",
+    role: "meta",
+    signals: [
+      {
+        when: () =>
+          typeof readProp(win, "Drupal.attachBehaviors") === "function" &&
+          !!readProp(win, "drupalSettings"),
+      },
+    ],
+    version: [{ meta: "generator", pattern: /^Drupal (\d+(?:\.\d+)*)(?:\s|$)/i }],
+  },
+  {
+    id: "liferay",
+    name: "Liferay",
+    role: "meta",
+    signals: [
+      {
+        when: () =>
+          typeof readProp(win, "Liferay.ThemeDisplay.getLayoutId") === "function" &&
+          typeof readProp(win, "Liferay.Portlet.ready") === "function",
+      },
+    ],
+    version: [{ meta: "generator", pattern: /^Liferay (?:Portal |DXP )?(\d+(?:\.\d+)*)(?:\s|$)/i }],
   },
   {
     id: "webflow",

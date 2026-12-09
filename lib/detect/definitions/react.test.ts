@@ -41,6 +41,19 @@ describe("React", () => {
     expect(detectReact().frameworks.get("react")?.modes).toContain("2 roots");
   });
 
+  it("labels React only when all mounted roots are widgets", () => {
+    vi.stubGlobal("Liferay", { ThemeDisplay: {} });
+    renderTree([], react18FiberRoot);
+    document.getElementById("root")?.classList.add("lfr-tooltip-scope");
+
+    expect(detectReact().frameworks.get("react")?.modes).toContain("Widget");
+
+    renderTree([], react19FiberRoot);
+    const finding = detectReact().frameworks.get("react");
+    expect(finding?.modes).not.toContain("Widget");
+    expect(finding?.version).toBe("19+");
+  });
+
   it("is likely ≤17 from data-reactroot alone", () => {
     document.body.innerHTML = "<div data-reactroot></div>";
 

@@ -1,5 +1,5 @@
 import type { Definition } from "../definition";
-import { win } from "../page";
+import { readProp, win } from "../page";
 
 const MOTION_PROPS = ["whileHover", "whileInView", "whileTap", "layoutId"];
 
@@ -58,6 +58,72 @@ export const animationDefinitions: Definition[] = [
     signals: [
       { when: (ctx) => ctx.snapshot.expandos.has("swiper") },
       { selector: ".swiper-initialized, swiper-container" },
+    ],
+  },
+  {
+    id: "slick",
+    name: "Slick",
+    category: "animation",
+    signals: [
+      {
+        when: ({ snapshot }) => {
+          const element = snapshot.expandos.get("slick");
+          return (
+            element?.classList.contains("slick-initialized") &&
+            typeof readProp(element, "slick.slickNext") === "function"
+          );
+        },
+      },
+    ],
+  },
+  {
+    id: "flickity",
+    name: "Flickity",
+    category: "animation",
+    signals: [
+      {
+        when: ({ snapshot }) =>
+          snapshot.elements.some(
+            (element) =>
+              element.classList.contains("flickity-enabled") &&
+              typeof readProp(element, "flickityGUID") === "number" &&
+              !!element.querySelector(":scope > .flickity-viewport > .flickity-slider"),
+          ),
+      },
+      {
+        when: () =>
+          typeof readProp(win, "Flickity.data") === "function" &&
+          typeof readProp(win, "Flickity.prototype.select") === "function",
+      },
+    ],
+  },
+  {
+    id: "splide",
+    name: "Splide",
+    category: "animation",
+    signals: [
+      {
+        selector:
+          '.splide.is-initialized[aria-roledescription="carousel"] .splide__track > .splide__list',
+      },
+      {
+        when: () =>
+          typeof readProp(win, "Splide.prototype.mount") === "function" &&
+          typeof readProp(win, "Splide.prototype.go") === "function",
+      },
+    ],
+  },
+  {
+    id: "owl-carousel",
+    name: "Owl Carousel",
+    category: "animation",
+    signals: [
+      {
+        when: () =>
+          (typeof readProp(win, "jQuery.fn.owlCarousel") === "function" ||
+            typeof readProp(win, "$.fn.owlCarousel") === "function") &&
+          !!document.querySelector(".owl-carousel.owl-loaded .owl-stage-outer > .owl-stage"),
+      },
     ],
   },
   { id: "barba", name: "Barba.js", category: "animation", version: [{ global: "barba.version" }] },

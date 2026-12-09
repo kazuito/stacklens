@@ -1,7 +1,7 @@
-import { describe, expect, it, type MockInstance, vi } from "vitest";
+import { afterEach, describe, expect, it, type MockInstance, vi } from "vitest";
 import type { Browser } from "wxt/browser";
 import { fakeBrowser } from "wxt/testing/fake-browser";
-import { report as buildReport } from "@/test/report";
+import { report as buildReport, framework } from "@/test/report";
 import { inspectActiveTab } from "./inspect";
 
 type Tab = Browser.tabs.Tab;
@@ -94,5 +94,86 @@ describe("inspectActiveTab", () => {
       status: "error",
       message: `Couldn't inspect this page (${detail})`,
     });
+  });
+});
+
+describe("initial inspection retry", () => {
+  const withFinding = buildReport({ frameworks: [framework({ id: "react" })] });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([report, { ...withFinding, pageLoading: true }])(
+    "publishes the first report immediately and retries the same document once",
+    async (initial) => {
+      vi.useFakeTimers();
+      activeTab({});
+      const execute = spyExecuteScript()
+        .mockResolvedValueOnce([{ frameId: 0, documentId: "initial-document", result: initial }])
+        .mockResolvedValueOnce([{ frameId: 0, result: withFinding }] as Injection[]);
+      const publish = vi.fn();
+      const pending = inspectActiveTab(publish);
+
+      await vi.advanceTimersByTimeAsync(0);
+      expect(publish).toHaveBeenCalledOnce();
+      expect(publish).toHaveBeenCalledWith({ status: "ok", report: initial });
+      expect(execute).toHaveBeenCalledTimes(1);
+
+      await vi.runAllTimersAsync();
+      await expect(pending).resolves.toEqual({ status: "ok", report: withFinding });
+      expect(execute).toHaveBeenCalledTimes(2);
+      expect(execute).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          target: { tabId: 7, documentIds: ["initial-document"] },
+        }),
+      );
+    },
+  );
+
+  it("does not retry a completed page with findings", async () => {
+    activeTab({ status: "complete" });
+    const execute = injection(withFinding);
+    const publish = vi.fn();
+
+    await expect(inspectActiveTab(publish)).resolves.toEqual({ status: "ok", report: withFinding });
+    expect(execute).toHaveBeenCalledOnce();
+    expect(publish).not.toHaveBeenCalled();
+  });
+
+  it("does not run a retry after a manual rescan cancels it", async () => {
+    vi.useFakeTimers();
+    activeTab({});
+    const execute = injection(report);
+    const controller = new AbortController();
+    const pending = inspectActiveTab(vi.fn(), controller.signal);
+
+    await vi.advanceTimersByTimeAsync(0);
+    controller.abort();
+    await expect(pending).resolves.toEqual({ status: "ok", report });
+    expect(execute).toHaveBeenCalledOnce();
+  });
+
+  it("does not rescan after navigation", async () => {
+    vi.useFakeTimers();
+    activeTab({}).mockResolvedValueOnce([{ id: 7, url: "https://example.com/old" } as Tab]);
+    const execute = injection(report);
+    const pending = inspectActiveTab(vi.fn());
+
+    await vi.runAllTimersAsync();
+    await expect(pending).resolves.toEqual({ status: "ok", report });
+    expect(execute).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the first report when the retry fails", async () => {
+    vi.useFakeTimers();
+    activeTab({ status: "loading" });
+    spyExecuteScript()
+      .mockResolvedValueOnce([{ frameId: 0, result: withFinding }] as Injection[])
+      .mockRejectedValueOnce(new Error("Document was removed"));
+    const pending = inspectActiveTab(vi.fn());
+
+    await vi.runAllTimersAsync();
+    await expect(pending).resolves.toEqual({ status: "ok", report: withFinding });
   });
 });

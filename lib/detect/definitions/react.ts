@@ -1,14 +1,18 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: page globals and React internals are untyped by nature
 
+import { WIDGET_MODE } from "../../types";
 import { type Definition, type DetectContext, derive } from "../definition";
 import { readProp, win } from "../page";
 
 function rendererVersion(): string | undefined {
   const renderers: Map<number, any> | undefined = win.__REACT_DEVTOOLS_GLOBAL_HOOK__?.renderers;
   if (!renderers?.values) return undefined;
-  return [...renderers.values()]
-    .map((renderer) => renderer?.version)
-    .find((version): version is string => typeof version === "string");
+  const versions = new Set(
+    [...renderers.values()]
+      .map((renderer) => renderer?.version)
+      .filter((version): version is string => typeof version === "string"),
+  );
+  return versions.size === 1 ? versions.values().next().value : undefined;
 }
 
 const rootGeneration = derive((ctx): { label: string; version?: string } | null => {
@@ -131,6 +135,7 @@ export const reactDefinitions: Definition[] = [
     ],
     version: [rendererVersion, { global: "React.version" }, (ctx) => rootGeneration(ctx)?.version],
     modes: (ctx) => [
+      ctx.tree?.widgetOnly && WIDGET_MODE,
       rootGeneration(ctx)?.label,
       ctx.tree && ctx.tree.roots.length > 1 && `${ctx.tree.roots.length} roots`,
     ],

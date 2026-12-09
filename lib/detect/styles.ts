@@ -1,9 +1,11 @@
 const STYLESHEET_FETCH_LIMIT = 8;
 const FETCH_TIMEOUT_MS = 1500;
 const TAILWIND_HEADER = /tailwindcss v(\d+(?:\.\d+)*(?:-[\w.]+)?)/;
+const BOOTSTRAP_HEADER = /\/\*[!*\s]*Bootstrap v(\d+\.\d+\.\d+(?:-[\w.]+)?)/;
 
 export interface StyleSources {
   tailwindHeader: string | null;
+  bootstrapHeader?: string;
   tailwindV4Rules: boolean;
 }
 
@@ -44,16 +46,26 @@ export async function readStyleSources(): Promise<StyleSources> {
     }
   }
 
-  const inline = [...document.querySelectorAll("style")].map((style) => style.textContent ?? "");
-  let header = inline.map((text) => text.match(TAILWIND_HEADER)?.[1]).find(Boolean) ?? null;
+  const sources: StyleSources = {
+    tailwindHeader: null,
+    tailwindV4Rules: found.property || found.layers,
+  };
+  const readHeaders = (text: string) => {
+    sources.tailwindHeader ??= text.match(TAILWIND_HEADER)?.[1] ?? null;
+    if (!sources.bootstrapHeader) {
+      const version = text.match(BOOTSTRAP_HEADER)?.[1];
+      if (version) sources.bootstrapHeader = version;
+    }
+  };
+  for (const style of document.querySelectorAll("style")) readHeaders(style.textContent ?? "");
 
-  if (!header) {
+  if (!sources.tailwindHeader || !sources.bootstrapHeader) {
     const hrefs = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href]')]
       .map((link) => link.href)
       .slice(0, STYLESHEET_FETCH_LIMIT);
     const texts = await Promise.all(hrefs.map(fetchText));
-    header = texts.map((text) => text?.match(TAILWIND_HEADER)?.[1]).find(Boolean) ?? null;
+    for (const text of texts) if (text) readHeaders(text);
   }
 
-  return { tailwindHeader: header, tailwindV4Rules: found.property || found.layers };
+  return sources;
 }

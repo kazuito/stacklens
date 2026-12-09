@@ -89,6 +89,15 @@ describe("Preact and Fresh", () => {
 
     expect(detectFrameworks().has("fresh")).toBe(false);
   });
+
+  it("labels Preact detected only inside Civic Cookie Control", () => {
+    document.body.innerHTML = '<div id="ccc"></div>';
+    const element = document.getElementById("ccc");
+    (element as any).__k = { __e: element, __k: [] };
+    vi.stubGlobal("CookieControl", { load: () => {} });
+
+    expect(detectFrameworks().frameworks.get("preact")?.modes).toEqual(["Widget"]);
+  });
 });
 
 describe("Lit", () => {

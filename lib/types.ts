@@ -1,4 +1,5 @@
 export type Confidence = "certain" | "likely";
+export const WIDGET_MODE = "Widget";
 
 export type FrameworkRole = "meta" | "router" | "runtime";
 
@@ -45,4 +46,5 @@ export interface Report {
   libraries: LibraryFinding[];
   rendering: Rendering;
   durationMs: number;
+  pageLoading?: boolean;
 }

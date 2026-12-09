@@ -22,7 +22,7 @@ Git hooks (`lefthook.yml`, installed by `pnpm install`): pre-commit runs `biome 
 
 ## How it works
 
-1. `entrypoints/popup/App.tsx` calls `inspectActiveTab()` (`lib/inspect.ts`) when it opens.
+1. `entrypoints/popup/App.tsx` calls `inspectActiveTab()` (`lib/inspect.ts`) when it opens. If the page is still loading or the report has no findings, the popup shows the first result and retries once on the same document.
 2. That runs `browser.scripting.executeScript({ world: "MAIN", files: ["/detector.js"] })`. Permissions are only `activeTab` + `scripting`.
 3. `entrypoints/detector.ts` is a WXT unlisted script. Its return value, a `Report` from `lib/types.ts`, comes back to the popup. It must stay serializable.
 4. It runs in the page's **MAIN world** so it can read page globals and DOM expandos (`__reactFiber$…`, `__vue_app__`).
@@ -120,6 +120,6 @@ After touching `lib/logos.ts`, run `pnpm logos` and look at the result:
 - Fresh and Stimulus have low contrast on the light background (yellow / mint brand colors).
 - Chart and map libraries are found only in the top document; demos rendered inside iframes (e.g. highcharts.com/demo, echarts.apache.org/examples) show nothing.
 - Marko 6 is detected from its default runtime id (`window.M` + `<!--M_` comments); a custom `runtimeId` or Marko 5 without `data-marko` attributes is missed.
-- Rspack is told apart from webpack by its `rspackChunk*` global (2.x default) or the `__webpack_require__.ruid` runtime (1.x default). An Rspack 2 build that sets `chunkLoadingGlobal: "webpackChunk…"` reads as webpack, and ESM output (e.g. rspack.rs) leaves no global at all. Chat, donation and marketing widgets bring their own webpack/Rspack runtimes: a runtime whose public path sits on another site is ignored when the page has a runtime of its own, and only counts as likely (without a version) when it doesn't. A site whose bundles live on a separate CDN domain counts as first-party only if that domain serves more `<script>` tags than the page's own site.
+- Rspack is told apart from webpack by its `rspackChunk*` global (2.x default) or the `__webpack_require__.ruid` runtime (1.x default). An Rspack 2 build that sets `chunkLoadingGlobal: "webpackChunk…"` reads as webpack, and ESM output (e.g. rspack.rs) leaves no global at all. A runtime with a public path on a separate domain can show up as likely when it is the only available evidence, including for sites that serve their own bundles from a separate CDN. Recognized widget runtimes show a `Widget` label when the page has no identified runtime of its own.
 - Analytics bundled from npm leave no script URL; they are found only by a global they expose (Amplitude's browser SDK exposes none unless loaded from its CDN snippet). `gtag.js` also fills `google_tag_manager`, so Google Tag Manager needs a `GTM-` container id or `gtm.js`, and `clarity` alone (Microsoft Advertising sets it up for UET) only counts as likely. Script URLs come partly from the resource timing buffer (250 entries by default), so on heavy pages a late script can be missed and only its global finds it.
 - Shopify is detected on Liquid storefronts (`Shopify.shop`) and Hydrogen (`powered-by` header, Oxygen assets). Custom headless storefronts that only call the Storefront API (e.g. gymshark.com on Next.js) show no Shopify trace.

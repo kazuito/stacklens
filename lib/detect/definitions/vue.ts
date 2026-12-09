@@ -1,28 +1,9 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: page globals and Vue internals are untyped by nature
 
+import { WIDGET_MODE } from "../../types";
 import { type Definition, type DetectContext, derive } from "../definition";
-import type { PageSnapshot } from "../page";
 import { readProp, win } from "../page";
-
-function vueApp(snapshot: PageSnapshot): any {
-  for (const element of document.querySelectorAll("[data-v-app]")) {
-    const app = (element as any).__vue_app__;
-    if (app) return app;
-  }
-  for (const element of snapshot.elements) {
-    const app = (element as any).__vue_app__;
-    if (app) return app;
-  }
-  return null;
-}
-
-function vue2Instance(snapshot: PageSnapshot): any {
-  for (const element of snapshot.elements) {
-    const instance = (element as any).__vue__;
-    if (instance) return instance.$root ?? instance;
-  }
-  return null;
-}
+import { isWidgetRoot } from "../widgets";
 
 function vue2Version(instance: any): string | undefined {
   let ctor = instance?.constructor;
@@ -33,23 +14,39 @@ function vue2Version(instance: any): string | undefined {
   return undefined;
 }
 
-/** A running Vue app (2 or 3) or a global Vue build; null when Vue is only guessed from markup */
-const vueRuntime = derive((ctx) => {
-  const app = vueApp(ctx.snapshot);
-  const legacy = app ? null : vue2Instance(ctx.snapshot);
-  const globalVersion: string | undefined = readProp(win, "Vue.version");
-  if (!app && !legacy && !globalVersion) return null;
-  return {
-    version: (app?.version ?? vue2Version(legacy) ?? globalVersion) as string | undefined,
-    globals: (app?.config?.globalProperties ?? legacy) as any,
-  };
+interface VueRuntime {
+  version?: string;
+  globals?: unknown;
+  widget: boolean;
+}
+
+const vueRuntimes = derive(({ snapshot }) => {
+  const detected = new Map<unknown, VueRuntime>();
+  for (const element of snapshot.elements) {
+    const app = readProp(element, "__vue_app__");
+    const instance = readProp(element, "__vue__");
+    const root = readProp(instance, "$root") ?? instance;
+    const runtime = app ?? root;
+    if (!runtime || detected.has(runtime)) continue;
+
+    const target = readProp(root, "$el");
+    detected.set(runtime, {
+      version: readProp(app, "version") ?? vue2Version(root),
+      globals: app ? readProp(app, "config.globalProperties") : root,
+      widget: isWidgetRoot(target instanceof Element ? target : element),
+    });
+  }
+  return [...detected.values()].sort((a, b) => Number(a.widget) - Number(b.widget));
 });
 
-const globals = (ctx: DetectContext) => vueRuntime(ctx)?.globals;
-const hasVueRuntime = (ctx: DetectContext) => !!vueRuntime(ctx);
+const globalVersion = () => readProp(win, "Vue.version") as string | undefined;
+const hasVueRuntime = (ctx: DetectContext) => vueRuntimes(ctx).length > 0 || !!globalVersion();
+const pluginRuntime = (ctx: DetectContext, path: string) =>
+  vueRuntimes(ctx).find(({ globals }) => readProp(globals, path));
+const widgetMode = (runtime?: VueRuntime) => runtime?.widget && WIDGET_MODE;
 
 function routerMode(ctx: DetectContext): string {
-  const router = globals(ctx).$router;
+  const router = readProp(pluginRuntime(ctx, "$router")?.globals, "$router");
   const base: string = router.options?.history?.base ?? "";
   const mode: string = router.mode ?? (base.includes("#") ? "hash" : "history");
   return mode === "hash" ? "Hash mode" : mode === "abstract" ? "Memory mode" : "History mode";
@@ -62,7 +59,8 @@ function nuxtModes(ctx: DetectContext): string[] {
   }
   if (win.__NUXT__) {
     const serverRendered =
-      win.__NUXT__.serverRendered ?? globals(ctx)?.$nuxt?.payload?.serverRendered;
+      win.__NUXT__.serverRendered ??
+      readProp(pluginRuntime(ctx, "$nuxt")?.globals, "$nuxt.payload.serverRendered");
     if (serverRendered !== undefined) return [serverRendered ? "SSR" : "SPA"];
   }
   return [];
@@ -74,8 +72,9 @@ export const vueDefinitions: Definition[] = [
     name: "Vue",
     role: "runtime",
     signals: [{ when: hasVueRuntime }, { attribute: /^data-v-[0-9a-f]{8}$/, likely: true }],
-    version: [(ctx) => vueRuntime(ctx)?.version],
+    version: [(ctx) => vueRuntimes(ctx)[0]?.version ?? globalVersion()],
     modes: (ctx) => [
+      widgetMode(vueRuntimes(ctx)[0]),
       hasVueRuntime(ctx) && !!document.querySelector("[data-server-rendered]") && "SSR (Vue 2)",
     ],
   },
@@ -83,8 +82,8 @@ export const vueDefinitions: Definition[] = [
     id: "vue-router",
     name: "Vue Router",
     role: "router",
-    signals: [{ when: (ctx) => globals(ctx)?.$router }],
-    modes: (ctx) => [routerMode(ctx)],
+    signals: [{ when: (ctx) => pluginRuntime(ctx, "$router") }],
+    modes: (ctx) => [widgetMode(pluginRuntime(ctx, "$router")), routerMode(ctx)],
   },
   {
     id: "nuxt",
@@ -92,32 +91,39 @@ export const vueDefinitions: Definition[] = [
     role: "meta",
     when: hasVueRuntime,
     signals: [
-      { when: (ctx) => globals(ctx)?.$nuxt },
+      { when: (ctx) => pluginRuntime(ctx, "$nuxt") },
       { selector: "#__NUXT_DATA__" },
       { selector: "#__nuxt" },
       { global: "__NUXT__" },
-      { when: (ctx) => win.$nuxt && !globals(ctx)?.$nuxt?.versions, version: "2" },
+      {
+        when: (ctx) =>
+          win.$nuxt && !readProp(pluginRuntime(ctx, "$nuxt")?.globals, "$nuxt.versions"),
+        version: "2",
+      },
     ],
-    version: [(ctx) => globals(ctx)?.$nuxt?.versions?.nuxt],
+    version: [(ctx) => readProp(pluginRuntime(ctx, "$nuxt")?.globals, "$nuxt.versions.nuxt")],
     modes: nuxtModes,
   },
   {
     id: "pinia",
     name: "Pinia",
     category: "state",
-    signals: [{ when: (ctx) => globals(ctx)?.$pinia }],
+    signals: [{ when: (ctx) => pluginRuntime(ctx, "$pinia") }],
+    modes: (ctx) => [widgetMode(pluginRuntime(ctx, "$pinia"))],
   },
   {
     id: "vuex",
     name: "Vuex",
     category: "state",
-    signals: [{ when: (ctx) => globals(ctx)?.$store?.commit }],
+    signals: [{ when: (ctx) => pluginRuntime(ctx, "$store.commit") }],
+    modes: (ctx) => [widgetMode(pluginRuntime(ctx, "$store.commit"))],
   },
   {
     id: "vuetify",
     name: "Vuetify",
     category: "components",
-    signals: [{ when: (ctx) => globals(ctx)?.$vuetify }, { className: /^v-application$/ }],
+    signals: [{ when: (ctx) => pluginRuntime(ctx, "$vuetify") }, { className: /^v-application$/ }],
+    modes: (ctx) => [widgetMode(pluginRuntime(ctx, "$vuetify"))],
   },
   {
     id: "quasar",
@@ -125,12 +131,14 @@ export const vueDefinitions: Definition[] = [
     category: "components",
     when: hasVueRuntime,
     signals: [{ global: "Quasar" }],
-    version: [(ctx) => globals(ctx)?.$q?.version],
+    version: [(ctx) => readProp(pluginRuntime(ctx, "$q")?.globals, "$q.version")],
+    modes: (ctx) => [widgetMode(pluginRuntime(ctx, "$q"))],
   },
   {
     id: "vue-i18n",
     name: "Vue I18n",
     category: "other",
-    signals: [{ when: (ctx) => globals(ctx)?.$i18n }],
+    signals: [{ when: (ctx) => pluginRuntime(ctx, "$i18n") }],
+    modes: (ctx) => [widgetMode(pluginRuntime(ctx, "$i18n"))],
   },
 ];

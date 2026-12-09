@@ -100,4 +100,10 @@ export const componentDefinitions: Definition[] = [
       },
     ],
   },
+  {
+    id: "jquery-ui",
+    name: "jQuery UI",
+    category: "components",
+    version: [{ global: "jQuery.ui.version" }, { global: "$.ui.version" }],
+  },
 ];

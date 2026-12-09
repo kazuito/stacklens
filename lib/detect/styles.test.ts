@@ -54,11 +54,25 @@ describe("readStyleSources", () => {
     stylesheetLinks(1);
     document.head.insertAdjacentHTML(
       "beforeend",
-      "<style>/*! tailwindcss v4.1.11 | MIT License */ :root{}</style>",
+      "<style>/*! tailwindcss v4.1.11 | MIT License */ :root{} /* Bootstrap v3.4.1 */</style>",
     );
 
     expect((await readStyleSources()).tailwindHeader).toBe("4.1.11");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("looks for Bootstrap on linked stylesheets even with an inline Tailwind header", async () => {
+    stylesheetLinks(1);
+    document.head.insertAdjacentHTML("beforeend", "<style>/*! tailwindcss v4.1.11 */</style>");
+    stubFetch({
+      "https://cdn.test/0.css": () =>
+        new Response("/*!\n * Bootstrap v3.3.7 (https://getbootstrap.com)\n */"),
+    });
+
+    expect(await readStyleSources()).toMatchObject({
+      tailwindHeader: "4.1.11",
+      bootstrapHeader: "3.3.7",
+    });
   });
 
   it("keeps prerelease suffixes", async () => {

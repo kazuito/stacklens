@@ -11,6 +11,123 @@ function hasGoogleTag(prefix: string): boolean {
 
 export const analyticsDefinitions: Definition[] = [
   {
+    id: "parsely",
+    name: "Parse.ly",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/cdn\.parsely\.com\/keys\/[^/?#]+\/p\.js(?:[?#]|$)/ }],
+    version: [
+      () => {
+        if (typeof readProp(win, "PARSELY.onReady") !== "function") return undefined;
+        const version = readProp(win, "PARSELY.version");
+        return typeof version === "string" && /^\d+\.\d+/.test(version) ? version : undefined;
+      },
+    ],
+  },
+  {
+    id: "chartbeat",
+    name: "Chartbeat",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/static\.chartbeat\.com\/js\/chartbeat(?:_(?:video|mab))?\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "snowplow",
+    name: "Snowplow",
+    category: "analytics",
+    signals: [
+      {
+        when: () => {
+          const names = readProp(win, "GlobalSnowplowNamespace");
+          return (
+            Array.isArray(names) &&
+            names.some((name) => typeof name === "string" && typeof win[name] === "function")
+          );
+        },
+      },
+    ],
+    version: [
+      { script: /^https?:\/\/assets\.wogaa\.sg\/snowplow\/(\d+\.\d+\.\d+)\/sp\.js(?:[?#]|$)/ },
+    ],
+  },
+  {
+    id: "adobe-tags",
+    name: "Adobe Experience Platform Tags",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/assets\.adobedtm\.com\/(?:[^/?#]+\/)+launch-[\w-]+(?:\.min)?\.js(?:[?#]|$)/,
+      },
+      {
+        when: () =>
+          typeof readProp(win, "_satellite.track") === "function" &&
+          typeof readProp(win, "_satellite.getVar") === "function",
+      },
+    ],
+  },
+  {
+    id: "marketo-munchkin",
+    name: "Marketo Munchkin",
+    category: "analytics",
+    signals: [
+      { script: /^https?:\/\/munchkin\.marketo\.net\/(?:\d+\/)?munchkin\.js(?:[?#]|$)/ },
+      {
+        when: () =>
+          typeof readProp(win, "Munchkin.init") === "function" &&
+          typeof readProp(win, "Munchkin.munchkinFunction") === "function",
+      },
+    ],
+  },
+  {
+    id: "contentsquare",
+    name: "Contentsquare",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/t\.contentsquare\.net\/uxa\/[\w-]+\.js(?:[?#]|$)/ }],
+  },
+  {
+    id: "klaviyo",
+    name: "Klaviyo",
+    category: "analytics",
+    signals: [
+      {
+        script: /^https?:\/\/static\.klaviyo\.com\/onsite\/js\/(?:[\w-]+\/)?klaviyo\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "line-tag",
+    name: "LINE Tag",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/d\.line-scdn\.net\/n\/line_tag\/public\/release\/v\d+\/lt\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "smartnews-pixel",
+    name: "SmartNews Pixel",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/cdn\.smartnews-ads\.com\/i\/pixel\.js(?:[?#]|$)/ }],
+  },
+  {
+    id: "snap-pixel",
+    name: "Snap Pixel",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/sc-static\.net\/scevent\.min\.js(?:[?#]|$)/ }],
+  },
+  {
+    id: "pinterest-tag",
+    name: "Pinterest Tag",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/s\.pinimg\.com\/ct\/core\.js(?:[?#]|$)/ }],
+  },
+  {
     id: "google-tag-manager",
     name: "Google Tag Manager",
     category: "analytics",

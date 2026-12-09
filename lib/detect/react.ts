@@ -1,12 +1,14 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: React fibers are internal, untyped structures
 
 import type { PageSnapshot } from "./page";
+import { isWidgetRoot } from "./widgets";
 
 const FIBER_LIMIT = 40_000;
 const CONTEXT_PROVIDER_TAG = 10;
 
 export interface ReactTree {
   roots: any[];
+  widgetOnly: boolean;
   /** `value` props of every context provider in the tree */
   contextValues: unknown[];
   /** Component display names (minified in production, but libraries often set them explicitly) */
@@ -27,41 +29,51 @@ function hostRootOf(fiber: any): any {
   return current;
 }
 
-function collectRoots(snapshot: PageSnapshot): any[] {
-  const roots = new Set<any>();
+function collectRoots(snapshot: PageSnapshot): Map<any, Node> {
+  const roots = new Map<any, Node>();
+  const add = (fiber: any, container: Node) => {
+    if (fiber && !roots.has(fiber)) roots.set(fiber, container);
+  };
   for (const key of Object.keys(document)) {
-    if (key.startsWith("__reactContainer$")) roots.add((document as any)[key]);
+    if (key.startsWith("__reactContainer$")) add((document as any)[key], document);
   }
   for (const element of snapshot.elements) {
     for (const key of Object.keys(element)) {
-      if (key.startsWith("__reactContainer$")) roots.add(rootFromContainer(element, key));
+      if (key.startsWith("__reactContainer$")) add(rootFromContainer(element, key), element);
     }
     const legacy = (element as any)._reactRootContainer;
-    if (legacy) roots.add(legacy._internalRoot?.current ?? legacy.current);
+    if (legacy) add(legacy._internalRoot?.current ?? legacy.current, element);
   }
   if (roots.size === 0) {
     const sample = snapshot.expandos.get("__reactFiber$");
     if (sample) {
       const key = Object.keys(sample).find((k) => k.startsWith("__reactFiber$"));
-      if (key) roots.add(hostRootOf((sample as any)[key]));
+      if (key) {
+        const root = hostRootOf((sample as any)[key]);
+        add(root, root?.stateNode?.containerInfo ?? sample);
+      }
     }
   }
-  return [...roots].filter(Boolean);
+  return roots;
 }
 
 export function walkReact(snapshot: PageSnapshot): ReactTree | null {
   const roots = collectRoots(snapshot);
-  if (roots.length === 0) return null;
+  if (roots.size === 0) return null;
+  const scoped = [...roots]
+    .map(([root, container]) => ({ root, widget: isWidgetRoot(container) }))
+    .sort((a, b) => Number(a.widget) - Number(b.widget));
 
   const tree: ReactTree = {
-    roots,
+    roots: scoped.map(({ root }) => root),
+    widgetOnly: scoped[0]?.widget ?? false,
     contextValues: [],
     componentNames: new Set(),
     typeMarkers: new Set(),
     propNames: new Set(),
   };
 
-  const stack = [...roots];
+  const stack = [...tree.roots];
   let visited = 0;
   while (stack.length > 0 && visited < FIBER_LIMIT) {
     const fiber = stack.pop();

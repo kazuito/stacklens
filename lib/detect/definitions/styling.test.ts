@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { runAll } from "@/test/context";
 import { stylingDefinitions } from "./styling";
 
@@ -81,9 +81,15 @@ describe("styled-components", () => {
 
 describe("CSS Modules", () => {
   it("is likely from hashed class names", () => {
-    document.body.innerHTML = '<div class="NewsArticles_gridOne__F8YYp"></div>';
+    renderClasses(["NewsArticles_gridOne__F8YYp", "NewsArticles_gridTwo__b9PQs"]);
 
     expect(runAll(stylingDefinitions).libraries.get("css-modules")?.confidence).toBe("likely");
+  });
+
+  it("ignores numbered BEM elements", () => {
+    renderClasses(["homepage_top_stories__top_3", "homepage_top_stories__top_4_and_5"]);
+
+    expect(runAll(stylingDefinitions).has("css-modules")).toBe(false);
   });
 
   it("ignores BEM names whose last element has five letters", () => {
@@ -91,5 +97,20 @@ describe("CSS Modules", () => {
       '<button class="splide__toggle__pause"></button><ul class="footer__sitemap__links"></ul>';
 
     expect(runAll(stylingDefinitions).libraries.has("css-modules")).toBe(false);
+  });
+});
+
+describe("Bootstrap", () => {
+  it("reads Bootstrap 3 from the legacy jQuery plugin", () => {
+    const modal = Object.assign(() => {}, {
+      noConflict: () => {},
+      Constructor: { VERSION: "3.4.1" },
+    });
+    vi.stubGlobal("jQuery", { fn: { modal } });
+
+    expect(runAll(stylingDefinitions).libraries.get("bootstrap")).toMatchObject({
+      version: "3.4.1",
+      confidence: "certain",
+    });
   });
 });

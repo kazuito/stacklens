@@ -17,6 +17,15 @@ describe("sortFrameworks", () => {
     ]);
     expect(input.map((finding) => finding.id)).toEqual(["react", "react-router", "next"]);
   });
+
+  it("places widget frameworks after the page's frameworks", () => {
+    const input = [
+      framework({ id: "vue", role: "router", modes: ["Widget"] }),
+      framework({ id: "htmx" }),
+    ];
+
+    expect(sortFrameworks(input).map((finding) => finding.id)).toEqual(["htmx", "vue"]);
+  });
 });
 
 describe("sortLibraries", () => {

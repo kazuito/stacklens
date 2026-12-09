@@ -1,4 +1,9 @@
-import type { FrameworkFinding, LibraryCategory, LibraryFinding } from "@/lib/types";
+import {
+  type FrameworkFinding,
+  type LibraryCategory,
+  type LibraryFinding,
+  WIDGET_MODE,
+} from "@/lib/types";
 
 const ROLE_ORDER = { meta: 0, router: 1, runtime: 2 } as const;
 
@@ -14,7 +19,11 @@ const CATEGORY_ORDER: Record<LibraryCategory, number> = {
 };
 
 export function sortFrameworks(frameworks: FrameworkFinding[]) {
-  return frameworks.toSorted((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
+  return frameworks.toSorted(
+    (a, b) =>
+      Number(a.modes.includes(WIDGET_MODE)) - Number(b.modes.includes(WIDGET_MODE)) ||
+      ROLE_ORDER[a.role] - ROLE_ORDER[b.role],
+  );
 }
 
 export function sortLibraries(libraries: LibraryFinding[]) {
