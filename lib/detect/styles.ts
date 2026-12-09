@@ -1,3 +1,5 @@
+import { Stopwatch } from "./stopwatch";
+
 const STYLESHEET_FETCH_LIMIT = 8;
 const FETCH_TIMEOUT_MS = 1500;
 const TAILWIND_HEADER = /tailwindcss v(\d+(?:\.\d+)*(?:-[\w.]+)?)/;
@@ -36,7 +38,7 @@ function scanRules(rules: CSSRuleList, found: { property: boolean; layers: boole
   }
 }
 
-export async function readStyleSources(): Promise<StyleSources> {
+function scanStyleSheets() {
   const found = { property: false, layers: false };
   for (const sheet of document.styleSheets) {
     try {
@@ -45,6 +47,11 @@ export async function readStyleSources(): Promise<StyleSources> {
       // Cross-origin stylesheets without CORS cannot be read through the CSSOM
     }
   }
+  return found;
+}
+
+export async function readStyleSources(stopwatch = new Stopwatch()): Promise<StyleSources> {
+  const found = stopwatch.run("css-rules", scanStyleSheets);
 
   const sources: StyleSources = {
     tailwindHeader: null,
@@ -63,8 +70,10 @@ export async function readStyleSources(): Promise<StyleSources> {
     const hrefs = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href]')]
       .map((link) => link.href)
       .slice(0, STYLESHEET_FETCH_LIMIT);
-    const texts = await Promise.all(hrefs.map(fetchText));
-    for (const text of texts) if (text) readHeaders(text);
+    if (hrefs.length) {
+      const texts = await stopwatch.wait("stylesheets", () => Promise.all(hrefs.map(fetchText)));
+      for (const text of texts) if (text) readHeaders(text);
+    }
   }
 
   return sources;

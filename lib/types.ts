@@ -80,6 +80,23 @@ export interface Rendering {
   signals: RenderingSignal[];
 }
 
+export type ScanPhase =
+  | "html-response"
+  | "html-download"
+  | "stylesheets"
+  | "css-rules"
+  | "rendering"
+  | "dom"
+  | "react"
+  | "detectors";
+
+/** Milliseconds since the scan started */
+export interface ScanTiming {
+  phase: ScanPhase;
+  start: number;
+  end: number;
+}
+
 export interface Report {
   url: string;
   title: string;
@@ -88,5 +105,7 @@ export interface Report {
   libraries: LibraryFinding[];
   rendering: Rendering;
   durationMs: number;
+  /** Only the phases that ran; the page and its stylesheets are fetched in parallel */
+  timings: ScanTiming[];
   pageLoading?: boolean;
 }

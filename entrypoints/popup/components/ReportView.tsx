@@ -4,6 +4,7 @@ import { EvidenceCard } from "./FindingLink";
 import { LayerPlate } from "./LayerPlate";
 import { Analytics, Libraries } from "./LibrarySection";
 import { MoreMenu } from "./MoreMenu";
+import { ScanTime } from "./ScanTime";
 import { Stage } from "./Stage";
 import { NoFramework, TopLayer } from "./TopLayer";
 
@@ -19,7 +20,7 @@ export function ReportView({ report, onRescan }: ReportViewProps) {
   const analytics = sorted.filter((finding) => finding.category === "analytics");
 
   return (
-    <main className="pb-4">
+    <main className="flex min-h-72 flex-col pb-4">
       <Stage
         host={new URL(report.url).host}
         rendering={report.rendering}
@@ -39,9 +40,9 @@ export function ReportView({ report, onRescan }: ReportViewProps) {
       {libraries.length > 0 && <Libraries findings={libraries} />}
       {analytics.length > 0 && <Analytics findings={analytics} />}
 
-      <p className="mt-4 px-4 text-right font-mono text-meta text-fg-faint" title="Scan time">
-        {report.durationMs}ms
-      </p>
+      <div className="mt-auto flex justify-end px-4 pt-4">
+        <ScanTime report={report} />
+      </div>
       <EvidenceCard />
     </main>
   );

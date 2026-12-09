@@ -117,6 +117,16 @@ const report = {
     ],
   },
   durationMs: 27,
+  timings: [
+    { phase: "css-rules", start: 1.8, end: 3.9 },
+    { phase: "html-response", start: 0.1, end: 4.4 },
+    { phase: "html-download", start: 4.4, end: 5.6 },
+    { phase: "rendering", start: 5.6, end: 14.2 },
+    { phase: "stylesheets", start: 4.1, end: 15.4 },
+    { phase: "dom", start: 15.9, end: 18.6 },
+    { phase: "react", start: 18.6, end: 19.5 },
+    { phase: "detectors", start: 19.5, end: 26.7 },
+  ],
 };
 
 globalThis.chrome = {

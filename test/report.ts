@@ -34,6 +34,7 @@ export function report(overrides: Partial<Report> = {}): Report {
       signals: [{ type: "content", matched: 1150, visible: 1200 }],
     },
     durationMs: 42,
+    timings: [],
     ...overrides,
   };
 }

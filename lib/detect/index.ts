@@ -6,6 +6,7 @@ import { runDefinitions } from "./engine";
 import { meta, snapshotPage } from "./page";
 import { walkReact } from "./react";
 import { fetchInitialDocument } from "./rendering";
+import { Stopwatch } from "./stopwatch";
 import { readStyleSources } from "./styles";
 
 function detectGenerator(collector: Collector) {
@@ -23,22 +24,27 @@ function detectGenerator(collector: Collector) {
 }
 
 export async function detect(): Promise<Report> {
-  const started = performance.now();
+  const stopwatch = new Stopwatch();
   const pageLoading = document.readyState !== "complete";
-  const [initial, styles] = await Promise.all([fetchInitialDocument(), readStyleSources()]);
+  const [initial, styles] = await Promise.all([
+    fetchInitialDocument(stopwatch),
+    readStyleSources(stopwatch),
+  ]);
 
-  const snapshot = snapshotPage();
+  const snapshot = stopwatch.run("dom", snapshotPage);
   const collector = new Collector();
   const ctx: DetectContext = {
     snapshot,
-    tree: walkReact(snapshot),
+    tree: stopwatch.run("react", () => walkReact(snapshot)),
     styles,
     headers: initial.headers,
     has: (id) => collector.has(id),
   };
 
-  runDefinitions(definitions, ctx, collector);
-  detectGenerator(collector);
+  stopwatch.run("detectors", () => {
+    runDefinitions(definitions, ctx, collector);
+    detectGenerator(collector);
+  });
 
   return {
     url: location.href,
@@ -47,7 +53,8 @@ export async function detect(): Promise<Report> {
     frameworks: [...collector.frameworks.values()],
     libraries: [...collector.libraries.values()],
     rendering: initial.rendering,
-    durationMs: Math.round(performance.now() - started),
+    durationMs: Math.round(stopwatch.elapsed()),
+    timings: stopwatch.timings,
     ...(pageLoading && { pageLoading }),
   };
 }

@@ -26,6 +26,15 @@ describe("detect", () => {
     });
     expect(new Date(report.scannedAt).toISOString()).toBe(report.scannedAt);
     expect(report.durationMs).toBeGreaterThanOrEqual(0);
+    expect(report.timings.map(({ phase }) => phase).sort()).toEqual([
+      "css-rules",
+      "detectors",
+      "dom",
+      "html-download",
+      "html-response",
+      "react",
+      "rendering",
+    ]);
     expect(report.frameworks).toEqual(
       expect.arrayContaining([
         {

@@ -6,6 +6,7 @@ import type {
   RenderingVerdict,
 } from "../types";
 import { meta, win } from "./page";
+import { Stopwatch } from "./stopwatch";
 
 type FrameworkSignal = Extract<RenderingSignal, { type: "framework" }>;
 
@@ -298,22 +299,25 @@ export function judgeRendering(html: string, headers: Headers): Rendering {
   return { verdict, ...(timing && { timing }), signals };
 }
 
-export async function fetchInitialDocument(): Promise<InitialDocument> {
+export async function fetchInitialDocument(stopwatch = new Stopwatch()): Promise<InitialDocument> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   let headers: Headers | null = null;
   try {
-    const response = await fetch(location.href, {
-      credentials: "include",
-      cache: "force-cache",
-      signal: controller.signal,
-    });
+    const response = await stopwatch.wait("html-response", () =>
+      fetch(location.href, {
+        credentials: "include",
+        cache: "force-cache",
+        signal: controller.signal,
+      }),
+    );
     headers = response.headers;
     if (!response.ok || !response.headers.get("content-type")?.includes("html")) {
       return { headers, rendering: UNKNOWN };
     }
-    const html = await response.text();
-    return { headers, rendering: judgeRendering(html, response.headers) };
+    const html = await stopwatch.wait("html-download", () => response.text());
+    const rendering = stopwatch.run("rendering", () => judgeRendering(html, response.headers));
+    return { headers, rendering };
   } catch {
     return { headers, rendering: UNKNOWN };
   } finally {
