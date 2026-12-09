@@ -38,6 +38,16 @@ describe("Vue", () => {
     expect(detectVue().frameworks.get("vue")?.version).toBe("2.7.16");
   });
 
+  it("names the global as the evidence when no app is mounted", () => {
+    vi.stubGlobal("Vue", { version: "2.7.16" });
+
+    expect(detectVue().frameworks.get("vue")).toMatchObject({
+      version: "2.7.16",
+      confidence: "certain",
+      evidence: [{ kind: "global", path: "Vue.version", version: "2.7.16" }],
+    });
+  });
+
   it("is likely from scoped style attributes alone", () => {
     document.body.innerHTML = "<div data-v-1a2b3c4d></div>";
 

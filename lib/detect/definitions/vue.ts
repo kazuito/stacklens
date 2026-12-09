@@ -39,8 +39,8 @@ const vueRuntimes = derive(({ snapshot }) => {
   return [...detected.values()].sort((a, b) => Number(a.widget) - Number(b.widget));
 });
 
-const globalVersion = () => readProp(win, "Vue.version") as string | undefined;
-const hasVueRuntime = (ctx: DetectContext) => vueRuntimes(ctx).length > 0 || !!globalVersion();
+const hasVueRuntime = (ctx: DetectContext) =>
+  vueRuntimes(ctx).length > 0 || !!readProp(win, "Vue.version");
 const pluginRuntime = (ctx: DetectContext, path: string) =>
   vueRuntimes(ctx).find(({ globals }) => readProp(globals, path));
 const widgetMode = (runtime?: VueRuntime) => runtime?.widget && WIDGET_MODE;
@@ -72,11 +72,16 @@ export const vueDefinitions: Definition[] = [
     name: "Vue",
     role: "runtime",
     signals: [
-      { when: hasVueRuntime, label: "Vue app instance on a DOM element" },
+      {
+        when: (ctx) => vueRuntimes(ctx).length > 0,
+        label: "Vue app instance on a DOM element",
+      },
+      { global: "Vue.version" },
       { attribute: /^data-v-[0-9a-f]{8}$/, likely: true },
     ],
     version: [
-      { label: "Vue app instance", read: (ctx) => vueRuntimes(ctx)[0]?.version ?? globalVersion() },
+      { label: "Vue app instance", read: (ctx) => vueRuntimes(ctx)[0]?.version },
+      { global: "Vue.version" },
     ],
     modes: (ctx) => [
       widgetMode(vueRuntimes(ctx)[0]),
