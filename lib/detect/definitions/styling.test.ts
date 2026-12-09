@@ -92,6 +92,12 @@ describe("CSS Modules", () => {
     expect(runAll(stylingDefinitions).has("css-modules")).toBe(false);
   });
 
+  it("ignores numbered SVG export classes", () => {
+    renderClasses(["hashtag_landing_page_empty__cls-1", "hashtag_landing_page_error__cls-2"]);
+
+    expect(runAll(stylingDefinitions).libraries.has("css-modules")).toBe(false);
+  });
+
   it("ignores BEM names whose last element has five letters", () => {
     document.body.innerHTML =
       '<button class="splide__toggle__pause"></button><ul class="footer__sitemap__links"></ul>';
