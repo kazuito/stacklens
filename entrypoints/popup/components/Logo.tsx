@@ -3,6 +3,7 @@ import { cn } from "../lib/cn";
 
 const SIZE = {
   chip: { box: "size-3.5", fallback: "rounded-[3px] bg-bg-muted text-[9px]" },
+  machine: { box: "size-6", fallback: "text-title" },
   stage: { box: "size-9", fallback: "text-title" },
 } as const;
 
@@ -24,6 +25,7 @@ export function Logo({ id, name, size, className }: LogoProps) {
           "grid flex-none place-items-center font-semibold text-fg-muted",
           box,
           fallback,
+          className,
         )}
         aria-hidden="true"
       >

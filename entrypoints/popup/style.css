@@ -28,7 +28,17 @@
   --text-body: 13px;
   --text-title: 18px;
 
+  --animate-packet: packet linear infinite;
   --animate-shimmer: shimmer 1.2s linear infinite;
+
+  @keyframes packet {
+    from {
+      offset-distance: 0%;
+    }
+    to {
+      offset-distance: 100%;
+    }
+  }
 
   @keyframes shimmer {
     from {

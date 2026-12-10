@@ -10,6 +10,7 @@ Available on the **[Chrome Web Store](https://chromewebstore.google.com/detail/s
 
 - **Frameworks, layer by layer.** Meta-frameworks, routers and runtimes with their version and mode, like Next.js App Router, React Router Framework mode or Nuxt.
 - **Libraries at a glance.** Styling, components, state, animation, graphics, build tools and analytics.
+- **Servers.** The CDN, hosting platform and web server named in the page's response headers, like Cloudflare, Vercel or nginx, drawn as a route to your browser.
 - **Rendering.** Tells server-rendered pages from client-rendered ones using the initial HTML.
 - **Private by design.** Runs only when you open the popup, with nothing but `activeTab` and `scripting`. Nothing leaves your browser.
 - **Share it.** Copy the report as Markdown or the popup as an image.

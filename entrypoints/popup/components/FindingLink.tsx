@@ -1,12 +1,10 @@
 import { PreviewCard } from "@base-ui/react/preview-card";
 import { type ReactNode, useState } from "react";
 import { homepageFor } from "@/lib/links";
-import type { FrameworkFinding, LibraryFinding } from "@/lib/types";
+import type { Finding } from "@/lib/types";
 import { cn } from "../lib/cn";
 import { type EvidencePart, evidenceParts, splitTail, visibleEvidence } from "../lib/evidence";
 import { LikelyBadge } from "./Badge";
-
-type Finding = FrameworkFinding | LibraryFinding;
 
 const evidenceCard = PreviewCard.createHandle<Finding>();
 
@@ -20,7 +18,8 @@ interface FindingLinkProps {
 /** Links to the finding's homepage and shows what the detection was based on while hovered */
 export function FindingLink({ finding, className, linkClassName, children }: FindingLinkProps) {
   const url = homepageFor(finding.id);
-  const focusable = "outline-none focus-visible:outline-2 focus-visible:outline-fg";
+  const focusable =
+    "outline-none focus-visible:outline-2 focus-visible:outline-fg focus-visible:outline-solid";
 
   if (!finding.evidence.length) {
     return url ? (
@@ -58,7 +57,11 @@ export function EvidenceCard() {
     <PreviewCard.Root handle={evidenceCard}>
       {({ payload: finding }) => (
         <PreviewCard.Portal>
-          <PreviewCard.Positioner side="bottom" sideOffset={6} collisionPadding={8}>
+          <PreviewCard.Positioner
+            side={finding && "tier" in finding ? "top" : "bottom"}
+            sideOffset={6}
+            collisionPadding={8}
+          >
             <PreviewCard.Popup className="w-max max-w-[min(--spacing(72),var(--available-width))] origin-(--transform-origin) rounded-lg border border-line bg-bg px-3 py-2.5 text-left shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50">
               {finding && <Evidence key={finding.id} finding={finding} />}
             </PreviewCard.Popup>

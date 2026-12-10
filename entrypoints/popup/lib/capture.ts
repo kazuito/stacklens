@@ -1,5 +1,14 @@
 import { toBlob } from "html-to-image";
 
+/** html-to-image copies computed styles onto an <svg> but not onto the shapes inside it */
+function inlineSvgPaint(node: HTMLElement) {
+  for (const shape of node.querySelectorAll<SVGElement>("svg *")) {
+    const { fill, stroke } = getComputedStyle(shape);
+    shape.style.fill = fill;
+    shape.style.stroke = stroke;
+  }
+}
+
 function expandedCopy(node: HTMLElement) {
   const copy = node.cloneNode(true) as HTMLElement;
   for (const panel of copy.querySelectorAll<HTMLElement>("[data-capture-expand]")) {
@@ -9,10 +18,12 @@ function expandedCopy(node: HTMLElement) {
   for (const element of copy.querySelectorAll<HTMLElement>("[data-capture-plain]")) {
     element.style.textDecoration = "none";
   }
+  for (const element of copy.querySelectorAll("[data-capture-exclude]")) element.remove();
   const frame = document.createElement("div");
   frame.style.cssText = `position: fixed; top: 0; left: -10000px; width: ${node.offsetWidth}px;`;
   frame.append(copy);
   document.body.append(frame);
+  inlineSvgPaint(copy);
   return { copy, dispose: () => frame.remove() };
 }
 
@@ -21,7 +32,6 @@ async function renderPng(node: HTMLElement) {
   try {
     const blob = await toBlob(copy, {
       backgroundColor: getComputedStyle(document.body).backgroundColor,
-      filter: (child) => !(child instanceof Element && child.hasAttribute("data-capture-exclude")),
     });
     if (!blob) throw new Error("Couldn't render the image.");
     return blob;
