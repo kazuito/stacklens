@@ -51,6 +51,10 @@ cd .output/popup-shots && gridity render before/default-dark.png after/default-d
 
 ## Check detection on real sites
 
+`/stacklens 20 sites field-study shopify related sites` starts a field study of 20 distinct Shopify-related public sites. Accept the count and topic in natural language, including Japanese. Use the provided URLs as the sample or as starting points according to the request. When count is omitted, use the size of an explicit URL list or default to 20 for a topic survey.
+
+Follow [the field-study workflow](references/field-study.md) from candidate selection to final reporting. For a topic like Shopify, select candidates for their relevance and include plausible controls, such as related services, headless storefronts and sites using another platform. A site can qualify even when StackLens finds no Shopify signal. Research the public pages, collect independent evidence, implement confirmed corrections and `certain` additions within scope, and run the before/after verification. Honor explicit report-only or other narrower instructions.
+
 ```sh
 node .claude/skills/stacklens-dev/scripts/detect-sites.mjs ui.shadcn.com nuxt.com https://linear.app/login   # one compact summary per site
 node .claude/skills/stacklens-dev/scripts/detect-sites.mjs --evidence svelte.dev                             # why each finding matched
@@ -60,7 +64,7 @@ Reports are saved as JSON in `.output/reports/` (or `--out`). Check the printed 
 
 For a detector change, capture `--out .output/reports/before` first, then rerun with `--baseline .output/reports/before` to print only what changed. Include sites that should _not_ match, since a loose pattern shows up there.
 
-For a survey of many sites, or to investigate a wrong or missing detection, read [references/field-study.md](references/field-study.md). It covers collecting independent page facts with `--probe` and the false-positive patterns found so far.
+For a survey of many sites, or to investigate a wrong or missing detection, read [references/field-study.md](references/field-study.md). It covers sampling, independent evidence with `--probe`, back-to-back checks on the same loaded page, and deciding which signatures to ship.
 
 This evaluates the detector through DevTools, so it doesn't exercise extension permissions or injection. If you changed `lib/inspect.ts`, the manifest or `entrypoints/detector.ts`, say that the toolbar click still needs a manual check in Chrome: automation can't click the toolbar button, so `activeTab` is never granted.
 
@@ -83,7 +87,7 @@ These come from past feedback. Use them to judge your own screenshots before sho
 - Other threads may work in the same checkout. Check `git status` before staging and leave out changes you didn't make, unless it's `cia`.
 - Code should explain itself. Skip comments that restate it.
 - When a question is only a question ("ISRでもSSGとでる？確認だけ"), answer it without editing.
-- A detector the user didn't ask for is a suggestion: list candidates with the site and signal you saw, and let them choose.
+- When the user asks to implement survey findings, add candidates that meet the study’s evidence threshold. For a report-only study, list candidates with their evidence.
 - Update `AGENTS.md` in the same change when behavior, layout or a known gap it describes changes.
 
 ## Release and Chrome Web Store

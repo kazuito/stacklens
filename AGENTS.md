@@ -2,6 +2,10 @@
 
 Chrome extension (MV3) that inspects the current tab's frontend stack (frameworks with mode/version, key libraries) the moment the popup opens.
 
+## Field-study shorthand
+
+A message such as `/stacklens 20 sites field-study shopify related sites` requests an end-to-end field study. Read the [StackLens development skill](.claude/skills/stacklens-dev/SKILL.md) and follow its field-study workflow. Use the supplied count and topic to select the sites, then investigate, implement substantiated fixes and high-confidence additions, and verify them. An explicit report-only instruction limits the work to investigation and reporting.
+
 ## Stack
 
 WXT, TypeScript, React 19 + Tailwind CSS 4 (popup only), `@thesvg/icons` (logos), Biome. Package manager: pnpm.
