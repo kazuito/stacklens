@@ -61,6 +61,19 @@ function metaEvidence(name: string, content: string): Evidence {
   return { kind: "meta", name, content: content.slice(0, META_LENGTH) };
 }
 
+function headerMatch(ctx: DetectContext, name: string, pattern?: RegExp) {
+  const value = ctx.headers?.get(name);
+  if (value == null) return null;
+  if (!pattern) return { evidence: { kind: "header", name } satisfies Evidence };
+  const match = value.match(pattern);
+  return (
+    match && {
+      evidence: { kind: "header", name, value: match[0] } satisfies Evidence,
+      version: match[1],
+    }
+  );
+}
+
 function test(signal: Signal, ctx: DetectContext): Found {
   if ("global" in signal) {
     return readProp(win, signal.global) ? { kind: "global", path: signal.global } : null;
@@ -99,6 +112,9 @@ function test(signal: Signal, ctx: DetectContext): Found {
     const match = scriptMatch(ctx.snapshot, signal.script);
     return match ? { kind: "script", url: scriptUrl(match.input ?? match[0]) } : null;
   }
+  if ("header" in signal) {
+    return headerMatch(ctx, signal.header, signal.pattern)?.evidence ?? null;
+  }
   if ("context" in signal) {
     return someContext(ctx, signal.context) ? { kind: "check", label: signal.label } : null;
   }
@@ -128,6 +144,10 @@ function resolveVersion(source: VersionSource, ctx: DetectContext): Found {
     const match = scriptMatch(ctx.snapshot, source.script);
     const version = match?.[1];
     return version ? { kind: "script", url: scriptUrl(match.input ?? match[0]), version } : null;
+  }
+  if ("header" in source) {
+    const match = headerMatch(ctx, source.header, source.pattern);
+    return match?.version ? { ...match.evidence, version: match.version } : null;
   }
   const content = meta(source.meta);
   const version = content?.match(source.pattern)?.[1];
@@ -192,6 +212,8 @@ export function runDefinitions(
       if ("role" in definition) {
         const role = typeof definition.role === "function" ? definition.role(ctx) : definition.role;
         collector.framework(definition.id, definition.name, role, match);
+      } else if ("tier" in definition) {
+        collector.server(definition.id, definition.name, definition.tier, match);
       } else {
         collector.library(definition.id, definition.name, definition.category, match);
       }

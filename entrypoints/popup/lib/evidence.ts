@@ -59,6 +59,14 @@ export function evidenceParts(evidence: Evidence): EvidencePart[] {
       return [{ text: "Meta tag " }, { text: `${evidence.name}: ${evidence.content}`, code: true }];
     case "script":
       return [{ text: "Script " }, { text: shortUrl(evidence.url), code: true, middle: true }];
+    case "header":
+      return [
+        { text: "Response header " },
+        {
+          text: evidence.value ? `${evidence.name}: ${evidence.value}` : evidence.name,
+          code: true,
+        },
+      ];
     case "check":
       return [{ text: evidence.label }];
   }

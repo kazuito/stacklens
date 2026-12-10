@@ -101,6 +101,19 @@ const report = {
       ],
     },
   ],
+  servers: [
+    {
+      id: "vercel",
+      name: "Vercel",
+      tier: "platform",
+      modes: [],
+      confidence: "certain",
+      evidence: [
+        { kind: "header", name: "x-vercel-id" },
+        { kind: "header", name: "server", value: "Vercel" },
+      ],
+    },
+  ],
   rendering: {
     verdict: "server",
     timing: "build",

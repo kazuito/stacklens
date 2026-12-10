@@ -37,6 +37,7 @@ Git hooks (`lefthook.yml`, installed by `pnpm install`): pre-commit runs `biome 
 - `lib/detect/definition.ts`: the declarative `Definition` / `Signal` / `VersionSource` types, `DetectContext` and `derive()`.
 - `lib/detect/engine.ts`: evaluates definitions in order and feeds matches into the `Collector`. Each definition runs in its own try/catch. Every matching signal and the version source that resolved become the finding's `evidence` (structured `Evidence` from `lib/types.ts`: the matched global, selector, attribute name, sampled class names, script URL without query or fragment, or a check's `label`).
 - `lib/detect/definitions/`: one file per area (`react`, `vue`, `frameworks`, `styling`, `components`, `animation`, `graphics`, `state`, `build`, `analytics`, `other`); `index.ts` fixes the evaluation order. `browser-libraries`, `browser-ui` and `browser-runtimes` hold legacy and long-tail browser-global libraries of every role and category (RequireJS, Knockout, Riot, Moon, ...); put new detectors in the matching area file, and `page.ts` provides the shared `hasMethods` / `globalVersion` / `versionString` helpers.
+- `lib/detect/definitions/servers.ts`: CDNs, hosting platforms and web servers, read from the headers of the page request `rendering.ts` already makes (no extra request or permission). They go to `Report.servers`, never to the libraries. Copy as Markdown lists them under "Served by".
 - `lib/detect/collector.ts`: `Collector` merges findings by id.
 - `lib/detect/page.ts`: DOM snapshot (capped at 6000 elements) and helpers (`readProp`, `cssVar`, `meta`, ...).
 - `lib/detect/react.ts`: React fiber walk (roots, context provider values, component names, prop names).
@@ -51,7 +52,7 @@ Git hooks (`lefthook.yml`, installed by `pnpm install`): pre-commit runs `biome 
 
 ## Adding a detector
 
-Add an object to the matching file in `lib/detect/definitions/` (and a logo entry in `lib/logos.ts` and a homepage in `lib/links.ts`). Frameworks take a `role`, libraries a `category`.
+Add an object to the matching file in `lib/detect/definitions/` (and a logo entry in `lib/logos.ts` and a homepage in `lib/links.ts`). Frameworks take a `role`, libraries a `category`, servers a `tier` (`cdn`, `platform` or `server`; keep the file in that order, it is the display order).
 
 ```ts
 {
@@ -75,7 +76,8 @@ Rules:
 - A resolved `version` source counts as proof (`"certain"`). The first one that resolves wins.
 - `likely: true` marks a heuristic signal. A match backed only by heuristic signals is `"likely"`.
 - A signal can carry `mode` (added when it hits) and `version` (a fallback such as `"5.x"`, used only when no version source resolves).
-- Signal types: `global`, `selector`, `attribute`, `className` (+`min`), `idPrefix`, `cssVar` (+`on: "body"`), `meta` + `pattern`, `windowKey`, `script` (a `<script src>` or fetched script URL; as a version source its first capture group), `context` (React context value predicate). The escape hatch is `when: (ctx) => ...`. `context` and `when` signals need a `label` saying what was found ("React context holding a QueryClient"); the hover card shows it as the evidence.
+- Signal types: `global`, `selector`, `attribute`, `className` (+`min`), `idPrefix`, `cssVar` (+`on: "body"`), `meta` + `pattern`, `windowKey`, `script` (a `<script src>` or fetched script URL; as a version source its first capture group), `header` (+`pattern`; a response header of the page, as a version source its first capture group), `context` (React context value predicate). The escape hatch is `when: (ctx) => ...`. `context` and `when` signals need a `label` saying what was found ("React context holding a QueryClient"); the hover card shows it as the evidence.
+- Evidence from a `header` keeps exactly the text its `pattern` matched, or only the name without a pattern. End patterns before request ids, node names and edge locations (use a lookahead), because the report can be copied and shared. Use the same pattern for the signal and the version so they merge into one line.
 - A version source that is a function is written `{ label, read: (ctx) => ... }`, with the label naming where the version comes from. `globalVersion(path)` is a `global` source that accepts only full version strings.
 - `when` on the definition is a precondition, e.g. `when: (ctx) => ctx.has("preact")`. `ctx.has()` only sees definitions listed earlier in `definitions/index.ts`.
 - Wrap work shared by several definitions in `derive((ctx) => ...)` so it runs once per scan (see `vueRuntime`, `routerContexts`).
@@ -122,7 +124,7 @@ After touching `lib/logos.ts`, run `pnpm logos` and look at the result:
 
 - React version is exact only when React DevTools is installed; otherwise it's inferred from the FiberRoot shape (`18` / `19+`).
 - tanstack.com reports TanStack Start but no React: its client chunks contain no react-dom and no DOM node carries a fiber, so there is nothing to detect.
-- Some detectors have no theSVG logo and fall back to a monogram; `pnpm logos` lists them. Starlight uses the Astro logo, SvelteKit the Svelte logo (theSVG's SvelteKit icon is a wordmark).
+- Some detectors have no theSVG logo and fall back to a monogram; `pnpm logos` lists them. Starlight uses the Astro logo, GitHub Pages the GitHub logo and Kinsta a monogram (theSVG only has their wordmarks), SvelteKit the Svelte logo (theSVG's SvelteKit icon is a wordmark).
 - Fresh and Stimulus have low contrast on the light background (yellow / mint brand colors).
 - Chart and map libraries are found only in the top document; demos rendered inside iframes (e.g. highcharts.com/demo, echarts.apache.org/examples) show nothing.
 - Marko 6 is detected from its default runtime id (`window.M` + `<!--M_` comments); a custom `runtimeId` or Marko 5 without `data-marko` attributes is missed.
@@ -130,4 +132,5 @@ After touching `lib/logos.ts`, run `pnpm logos` and look at the result:
 - Analytics bundled from npm leave no script URL; they are found only by a global they expose (Amplitude's browser SDK exposes none unless loaded from its CDN snippet). `gtag.js` also fills `google_tag_manager`, so Google Tag Manager needs a `GTM-` container id or `gtm.js`, and `clarity` alone (Microsoft Advertising sets it up for UET) only counts as likely. Script URLs come partly from the resource timing buffer (250 entries by default), so on heavy pages a late script can be missed and only its global finds it.
 - Shopify is detected on Liquid storefronts (`Shopify.shop`) and Hydrogen (`powered-by` header, Oxygen assets). Custom headless storefronts that only call the Storefront API (e.g. gymshark.com on Next.js) show no Shopify trace.
 - OpenUI5 is recognized only from its own CDN hosts; a self-hosted `sap-ui-core.js` cannot be told apart from SAPUI5. Polymer 3 ES modules and Riot bundled into an app leave no global; Riot is then found only through the `riot-component` symbol on mounted elements. RedwoodSDK (the non-React-Router successor) is not detected as RedwoodJS.
+- Servers are only what the response headers name. An origin behind a CDN stays hidden unless its platform adds a header of its own, and many sites (apple.com, wikipedia.org) name nothing, so an empty list means unknown. Headers prove a vendor is somewhere in the response chain, not the order: a host can pass an upstream's `cf-ray` through (resend.com/docs on Vercel), so `cf-ray` alone is `likely`. Cloudflare Workers/Pages can't be told from its proxy. Responses from a service worker or the HTTP cache can carry missing or old headers.
 - Detectors that rely on a script URL alone (Enyo, Sencha Touch, Socket.IO's `/socket.io/socket.io.js`, Strapdown, Ajax.NET Professional) are `likely`. A version source that resolves makes a match `certain`, so never give a loose `script` pattern a version capture.

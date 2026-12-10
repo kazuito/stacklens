@@ -1,10 +1,13 @@
 import type {
   Confidence,
   Evidence,
+  Finding,
   FrameworkFinding,
   FrameworkRole,
   LibraryCategory,
   LibraryFinding,
+  ServerFinding,
+  ServerTier,
 } from "../types";
 
 interface Signal {
@@ -18,7 +21,7 @@ function sameEvidence(a: Evidence, b: Evidence): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-function merge<T extends FrameworkFinding | LibraryFinding>(finding: T, signal: Signal): T {
+function merge<T extends Finding>(finding: T, signal: Signal): T {
   for (const mode of signal.modes ?? []) {
     if (mode && !finding.modes.includes(mode)) finding.modes.push(mode);
   }
@@ -34,6 +37,7 @@ function merge<T extends FrameworkFinding | LibraryFinding>(finding: T, signal: 
 export class Collector {
   readonly frameworks = new Map<string, FrameworkFinding>();
   readonly libraries = new Map<string, LibraryFinding>();
+  readonly servers = new Map<string, ServerFinding>();
 
   framework(id: string, name: string, role: FrameworkRole, signal: Signal = {}): FrameworkFinding {
     let finding = this.frameworks.get(id);
@@ -58,7 +62,16 @@ export class Collector {
     return merge(finding, signal);
   }
 
+  server(id: string, name: string, tier: ServerTier, signal: Signal = {}): ServerFinding {
+    let finding = this.servers.get(id);
+    if (!finding) {
+      finding = { id, name, tier, modes: [], confidence: "likely", evidence: [] };
+      this.servers.set(id, finding);
+    }
+    return merge(finding, signal);
+  }
+
   has(id: string): boolean {
-    return this.frameworks.has(id) || this.libraries.has(id);
+    return this.frameworks.has(id) || this.libraries.has(id) || this.servers.has(id);
   }
 }

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, type MockInstance, vi } from "vitest";
 import type { Browser } from "wxt/browser";
 import { fakeBrowser } from "wxt/testing/fake-browser";
-import { report as buildReport, framework } from "@/test/report";
+import { report as buildReport, framework, server } from "@/test/report";
 import { inspectActiveTab } from "./inspect";
 
 type Tab = Browser.tabs.Tab;
@@ -176,5 +176,19 @@ describe("initial inspection retry", () => {
 
     await vi.runAllTimersAsync();
     await expect(pending).resolves.toEqual({ status: "ok", report: withFinding });
+  });
+
+  it("retries a report that only has servers and keeps them when the retry finds none", async () => {
+    vi.useFakeTimers();
+    activeTab({ status: "complete" });
+    const servers = [server({ id: "vercel" })];
+    const execute = spyExecuteScript()
+      .mockResolvedValueOnce([{ frameId: 0, result: buildReport({ servers }) }] as Injection[])
+      .mockResolvedValueOnce([{ frameId: 0, result: withFinding }] as Injection[]);
+    const pending = inspectActiveTab(vi.fn());
+
+    await vi.runAllTimersAsync();
+    await expect(pending).resolves.toEqual({ status: "ok", report: { ...withFinding, servers } });
+    expect(execute).toHaveBeenCalledTimes(2);
   });
 });

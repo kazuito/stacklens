@@ -80,7 +80,15 @@ async function inspect(browser, url) {
 }
 
 function findings(report) {
-  return [...report.frameworks, ...report.libraries];
+  return [...report.frameworks, ...report.libraries, ...servers(report)];
+}
+
+/** Baselines saved before servers were detected lack the field */
+function servers(report) {
+  return (report.servers ?? []).map((server) => ({
+    ...server,
+    name: `${server.tier}: ${server.name}`,
+  }));
 }
 
 function describe({ name, version, modes, confidence }) {
@@ -90,7 +98,7 @@ function describe({ name, version, modes, confidence }) {
 function summary(report) {
   if (!findings(report).length) return ["nothing found"];
   if (!options.evidence) {
-    return [report.frameworks, report.libraries]
+    return [report.frameworks, report.libraries, servers(report)]
       .filter((group) => group.length)
       .map((group) => group.map(describe).join(", "));
   }
@@ -123,7 +131,11 @@ function fileName(url) {
 }
 
 /** Collected without any StackLens code, so it can contradict the detector */
-function probe() {
+async function probe() {
+  const headers = await fetch(location.href, { credentials: "include", cache: "force-cache" })
+    .then((response) => Object.fromEntries(response.headers))
+    .catch(() => null);
+
   const frame = document.createElement("iframe");
   frame.style.display = "none";
   document.documentElement.append(frame);
@@ -159,6 +171,7 @@ function probe() {
   return {
     url: location.href,
     title: document.title,
+    headers,
     generator: [...document.querySelectorAll("meta[name=generator]")].map((meta) => meta.content),
     globals: Object.getOwnPropertyNames(window)
       .filter((key) => !native.has(key) && !/^\d+$/.test(key))

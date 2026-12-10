@@ -39,7 +39,8 @@ export function browserSession(name) {
         ["eval", "--stdin"],
         `Promise.resolve(${expression}).then((value) => JSON.stringify(value ?? null))`,
       );
-      return JSON.parse(JSON.parse(output.trim()));
+      // agent-browser can append notes about the page after the result line
+      return JSON.parse(JSON.parse(output.trim().split("\n", 1)[0]));
     },
     close: () => run(["close"]).catch(() => {}),
   };

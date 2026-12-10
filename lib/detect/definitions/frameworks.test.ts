@@ -228,3 +228,9 @@ it("retains the WordPress prerelease identifier", () => {
   document.head.innerHTML = '<meta name="generator" content="WordPress 7.3-alpha-65979">';
   expect(detectFrameworks().frameworks.get("wordpress")?.version).toBe("7.3-alpha-65979");
 });
+
+it("detects Wix from its request id header without keeping the id", () => {
+  const { frameworks } = detectFrameworks(new Headers({ "x-wix-request-id": "1796915266.83" }));
+
+  expect(frameworks.get("wix")?.evidence).toEqual([{ kind: "header", name: "x-wix-request-id" }]);
+});

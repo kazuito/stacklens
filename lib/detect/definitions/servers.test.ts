@@ -1,0 +1,163 @@
+import { describe, expect, it } from "vitest";
+import { evidenceText } from "@/entrypoints/popup/lib/evidence";
+import { runAll } from "@/test/context";
+import { serverDefinitions } from "./servers";
+
+function detect(headers: Record<string, string>) {
+  return [...runAll(serverDefinitions, { headers: new Headers(headers) }).servers.values()];
+}
+
+const summary = (headers: Record<string, string>) =>
+  detect(headers).map(({ id, version, confidence }) =>
+    [id, version, confidence === "likely" && "likely"].filter(Boolean).join(" "),
+  );
+
+describe("server definitions", () => {
+  it.each<[string, Record<string, string>, string[]]>([
+    [
+      "Render behind Cloudflare",
+      {
+        server: "cloudflare",
+        "cf-ray": "a67d2966a88fd002-KIX",
+        "x-render-origin-server": "Render",
+      },
+      ["cloudflare", "render"],
+    ],
+    [
+      "Fly.io behind Fastly",
+      {
+        server: "Fly/713e6159e (2026-12-10)",
+        via: "1.1 fly.io, 1.1 fly.io, 1.1 varnish",
+        "fly-request-id": "01M9G7GC2M94P99B53JGE5Z7QE-nrt",
+        "x-served-by": "cache-itm1220076-ITM",
+      },
+      ["fastly", "fly"],
+    ],
+    [
+      "Envoy behind Fastly and Google Cloud",
+      {
+        server: "envoy",
+        via: "HTTP/1.1 fringe, HTTP/2 edgeproxy, 1.1 google, 1.1 varnish",
+        "x-served-by": "cache-itm1220027-ITM",
+      },
+      ["fastly", "google-cloud", "envoy"],
+    ],
+    [
+      "nginx behind CloudFront",
+      {
+        server: "nginx",
+        via: "1.1 46c6c5740bb268f5af647f69c59ddfec.cloudfront.net (CloudFront)",
+        "x-amz-cf-id": "GL_lIIMqpaps71KXhLlUBz0isXI2eBbZ8m9-kCz77ht9A_fI80gfMQ==",
+      },
+      ["cloudfront", "nginx"],
+    ],
+    [
+      "Heroku Private Spaces behind CloudFront",
+      { via: "1.1 spaces-router (616cf2ff3f21), 1.1 cbbef4e20967.cloudfront.net (CloudFront)" },
+      ["cloudfront", "heroku"],
+    ],
+    ["Heroku", { server: "Heroku", via: "2.0 heroku-router" }, ["heroku"]],
+    [
+      "Vercel passing a Cloudflare origin's cf-ray through",
+      {
+        server: "Vercel",
+        "x-vercel-id": "kix1:kix1:iad1::iad1::kxcjl-1796915971515-3b3514b2e642",
+        "cf-ray": "a67d3a764922d3ea-KIX",
+      },
+      ["cloudflare likely", "vercel"],
+    ],
+    [
+      "GitHub Pages",
+      { server: "GitHub.com", via: "1.1 varnish", "x-served-by": "cache-itm1220021-ITM" },
+      ["fastly", "github-pages"],
+    ],
+    ["Azure Front Door", { "x-azure-ref": "20261210T151919Z-17596f4c9f98" }, ["azure-front-door"]],
+    ["bunny.net", { server: "BunnyCDN-JP1-1148" }, ["bunny"]],
+    [
+      "Firebase Hosting",
+      { vary: "x-fh-requested-host, accept-encoding" },
+      ["firebase-hosting likely"],
+    ],
+    ["Google's own frontend", { server: "Google Frontend" }, ["google-cloud likely"]],
+    ["nginx with a version", { server: "nginx/1.31.8" }, ["nginx 1.31.8"]],
+    ["nginx with a distribution", { server: "nginx/1.18.0 (Ubuntu)" }, ["nginx 1.18.0"]],
+    ["Apache with modules", { server: "Apache/2.4.62 (Unix) PHP/8.2.1" }, ["apache 2.4.62"]],
+    ["IIS", { server: "Microsoft-IIS/10.0" }, ["iis 10.0"]],
+    ["Envoy with a region", { server: "envoy-iad" }, ["envoy"]],
+  ])("recognizes %s", (_, headers, expected) => {
+    expect(summary(headers)).toEqual(expected);
+  });
+
+  it.each<[string, Record<string, string>]>([
+    ["github.com itself", { server: "github.com", "x-github-request-id": "A22B:15B9B5" }],
+    ["Wix's own x-served-by", { "x-served-by": "KIX" }],
+    ["a plain Varnish", { via: "1.1 varnish", "x-cache": "HIT" }],
+    ["Tomcat", { server: "Apache-Coyote/1.1" }],
+    ["OpenResty Edge", { server: "OpenResty Edge" }],
+    ["custom server names", { server: "Artisanal bits" }],
+    ["S3-style headers elsewhere", { server: "Server", "x-amz-id-1": "82A07BA949884740BE54" }],
+  ])("ignores %s", (_, headers) => {
+    expect(summary(headers)).toEqual([]);
+  });
+
+  it("finds nothing when the response could not be read", () => {
+    expect(runAll(serverDefinitions, { headers: null }).servers.size).toBe(0);
+  });
+
+  it("lists definitions from CDN to web server", () => {
+    const order = ["cdn", "platform", "server"];
+    const tiers = serverDefinitions.map((item) => ("tier" in item ? order.indexOf(item.tier) : -1));
+
+    expect(tiers).toEqual(tiers.toSorted((a, b) => a - b));
+    expect(tiers).not.toContain(-1);
+  });
+
+  it("merges the signal and the version into one piece of evidence", () => {
+    expect(detect({ server: "nginx/1.31.8" })[0]?.evidence).toEqual([
+      { kind: "header", name: "server", value: "nginx/1.31.8", version: "1.31.8" },
+    ]);
+  });
+
+  it("keeps request ids, node names and edge locations out of the evidence", () => {
+    const responses: Record<string, string>[] = [
+      { server: "Fly/713e6159e (2026-12-10)", "fly-request-id": "01M9G7GC2M-nrt" },
+      { server: "BunnyCDN-JP1-1148", "cdn-pullzone": "1148532" },
+      { server: "railway-hikari", "x-railway-edge": "hnd1" },
+      { server: "cloudflare", "cf-ray": "a67d2966a88fd002-KIX" },
+      { server: "envoy-iad", "x-served-by": "cache-lga-kjfk8660069-LGA, cache-itm1220067-ITM" },
+      { "x-vercel-id": "kix1::iad1::glsdf-1796915266830", "x-nf-request-id": "01M9G7Y46F4AGA5Z" },
+      { "akamai-grn": "0.2e4bcc17.1796915274.24f8952", "x-azure-ref": "20261210T151919Z-17596f" },
+      { "x-pantheon-styx-hostname": "styx-us-a-766cdc7884", "x-iinfo": "13-112233-0 NNNN" },
+      {
+        via: "1.1 spaces-router (616cf2ff3f21), 1.1 google, 1.1 cbbef4e20967.cloudfront.net (CloudFront)",
+        "x-amz-cf-id": "cZmgxnaNjILrfdK6T9hBsYvFlmZ1kUl1d2GBJA==",
+      },
+    ];
+    const evidence = responses
+      .flatMap(detect)
+      .flatMap((finding) => finding.evidence.map(evidenceText));
+
+    expect(evidence).toEqual([
+      "Response header `fly-request-id`",
+      "Response header `server: Fly`",
+      "Response header `server: BunnyCDN`",
+      "Response header `cdn-pullzone`",
+      "Response header `x-railway-edge`",
+      "Response header `server: railway`",
+      "Response header `server: cloudflare`",
+      "Response header `cf-ray` (heuristic)",
+      "Response header `x-served-by: cache-`",
+      "Response header `server: envoy`",
+      "Response header `x-vercel-id`",
+      "Response header `x-nf-request-id`",
+      "Response header `akamai-grn`",
+      "Response header `x-azure-ref`",
+      "Response header `x-iinfo`",
+      "Response header `x-pantheon-styx-hostname`",
+      "Response header `x-amz-cf-id`",
+      "Response header `via: CloudFront`",
+      "Response header `via: spaces-router`",
+      "Response header `via: 1.1 google`",
+    ]);
+  });
+});

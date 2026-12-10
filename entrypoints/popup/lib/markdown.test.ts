@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { framework, library, report } from "@/test/report";
+import { framework, library, report, server } from "@/test/report";
 import { reportToMarkdown } from "./markdown";
 
 describe("reportToMarkdown", () => {
@@ -107,5 +107,30 @@ describe("reportToMarkdown", () => {
     expect(markdown).toContain(
       "- Rendering: Prerendered (SSG)\n  - Next.js prerendered this page (getStaticProps). It may be ISR.\n",
     );
+  });
+
+  it("lists servers apart from libraries and leaves the section out when there are none", () => {
+    const markdown = reportToMarkdown(
+      report({
+        servers: [
+          server({ id: "cloudflare", name: "Cloudflare", tier: "cdn", confidence: "likely" }),
+          server({
+            id: "nginx",
+            name: "nginx",
+            tier: "server",
+            version: "1.31.8",
+            evidence: [
+              { kind: "header", name: "server", value: "nginx/1.31.8", version: "1.31.8" },
+            ],
+          }),
+        ],
+      }),
+    );
+
+    expect(markdown).toContain(
+      "## Served by\n\n- **Cloudflare** (CDN, likely)\n- **nginx** 1.31.8 (web server)\n  - Response header `server: nginx/1.31.8` (version 1.31.8)\n",
+    );
+    expect(markdown).not.toContain("## Libraries");
+    expect(reportToMarkdown(report())).not.toContain("## Served by");
   });
 });

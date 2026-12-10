@@ -138,4 +138,40 @@ describe("detect", () => {
     );
     expect(report.libraries.find((finding) => finding.id === "generator")).toBeUndefined();
   });
+
+  it("names the servers even when the page is an error response", async () => {
+    stubFetch({
+      [location.href]: () =>
+        new Response("", { status: 404, headers: { server: "Vercel", "x-vercel-id": "kix1::a" } }),
+    });
+
+    const report = await detect();
+
+    expect(report.servers).toEqual([
+      {
+        id: "vercel",
+        name: "Vercel",
+        tier: "platform",
+        version: undefined,
+        modes: [],
+        confidence: "certain",
+        evidence: [
+          { kind: "header", name: "x-vercel-id" },
+          { kind: "header", name: "server", value: "Vercel" },
+        ],
+      },
+    ]);
+    expect(report.libraries).toEqual([]);
+  });
+
+  it("still detects the stack when the page's fetch returns a lookalike response", async () => {
+    vi.stubGlobal("fetch", async () => ({ ok: true, headers: { server: "nginx" } }));
+    vi.stubGlobal("__next_f", []);
+    vi.stubGlobal("next", { version: "15.3.0", appDir: true });
+
+    const report = await detect();
+
+    expect(report.frameworks.map(({ id }) => id)).toContain("next");
+    expect(report.servers.map(({ id }) => id)).toEqual(["nginx"]);
+  });
 });

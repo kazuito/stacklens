@@ -53,6 +53,7 @@ export async function detect(): Promise<Report> {
     scannedAt: new Date().toISOString(),
     frameworks: [...collector.frameworks.values()],
     libraries: [...collector.libraries.values()],
+    servers: [...collector.servers.values()],
     rendering: initial.rendering,
     durationMs: Math.round(stopwatch.elapsed()),
     timings: stopwatch.timings,

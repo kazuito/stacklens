@@ -316,12 +316,14 @@ export async function fetchInitialDocument(stopwatch = new Stopwatch()): Promise
         signal: controller.signal,
       }),
     );
-    headers = response.headers;
-    if (!response.ok || !response.headers.get("content-type")?.includes("html")) {
+    // Pages can patch fetch to return something that only resembles a Response
+    headers = new Headers(response.headers);
+    if (!response.ok || !headers.get("content-type")?.includes("html")) {
       return { headers, rendering: UNKNOWN };
     }
     const html = await stopwatch.wait("html-download", () => response.text());
-    const rendering = stopwatch.run("rendering", () => judgeRendering(html, response.headers));
+    const documentHeaders = headers;
+    const rendering = stopwatch.run("rendering", () => judgeRendering(html, documentHeaders));
     return { headers, rendering };
   } catch {
     return { headers, rendering: UNKNOWN };

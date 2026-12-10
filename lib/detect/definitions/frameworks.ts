@@ -267,10 +267,7 @@ export const frameworkDefinitions: Definition[] = [
     name: "Hydrogen",
     role: "meta",
     signals: [
-      {
-        when: (ctx) => /\bHydrogen\b/.test(ctx.headers?.get("powered-by") ?? ""),
-        label: "powered-by: Hydrogen response header",
-      },
+      { header: "powered-by", pattern: /\bHydrogen\b/ },
       {
         when: (ctx) => isOxygen(ctx) && (ctx.has("remix") || ctx.has("react-router")),
         label: "Served by Shopify Oxygen with React Router",
@@ -404,10 +401,7 @@ export const frameworkDefinitions: Definition[] = [
     role: "meta",
     signals: [
       { meta: "generator", pattern: /^Wix\.com/ },
-      {
-        when: (ctx) => ctx.headers?.has("x-wix-request-id"),
-        label: "x-wix-request-id response header",
-      },
+      { header: "x-wix-request-id" },
       { windowKey: "webpackJsonp__wix_thunderbolt" },
     ],
   },

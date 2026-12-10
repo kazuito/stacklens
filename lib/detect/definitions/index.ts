@@ -10,6 +10,7 @@ import { frameworkDefinitions } from "./frameworks";
 import { graphicsDefinitions } from "./graphics";
 import { otherDefinitions } from "./other";
 import { reactDefinitions } from "./react";
+import { serverDefinitions } from "./servers";
 import { stateDefinitions } from "./state";
 import { stylingDefinitions } from "./styling";
 import { vueDefinitions } from "./vue";
@@ -30,4 +31,5 @@ export const definitions: Definition[] = [
   ...browserLibraryDefinitions,
   ...browserUiDefinitions,
   ...browserRuntimeDefinitions,
+  ...serverDefinitions,
 ];

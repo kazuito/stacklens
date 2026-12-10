@@ -1,10 +1,4 @@
-import type {
-  FrameworkFinding,
-  FrameworkRole,
-  LibraryCategory,
-  LibraryFinding,
-  Report,
-} from "@/lib/types";
+import type { Finding, FrameworkRole, LibraryCategory, Report, ServerTier } from "@/lib/types";
 import { evidenceText } from "./evidence";
 import { renderingBadge, renderingTitle, signalText } from "./rendering";
 import { sortFrameworks, sortLibraries } from "./sort";
@@ -26,10 +20,13 @@ const CATEGORY_LABEL: Record<LibraryCategory, string> = {
   other: "Other",
 };
 
-function findingLines(
-  { name, version, modes, confidence, evidence }: FrameworkFinding | LibraryFinding,
-  kind?: string,
-) {
+const TIER_LABEL: Record<ServerTier, string> = {
+  cdn: "CDN",
+  platform: "hosting",
+  server: "web server",
+};
+
+function findingLines({ name, version, modes, confidence, evidence }: Finding, kind?: string) {
   const facts = [kind, ...modes, confidence === "likely" && "likely"].filter(Boolean);
   return [
     `- **${name}**${version ? ` ${version}` : ""}${facts.length ? ` (${facts.join(", ")})` : ""}`,
@@ -68,6 +65,10 @@ export function reportToMarkdown(report: Report) {
     }
     lines.push(...findingLines(finding));
   }
+
+  if (report.servers.length > 0) lines.push("", "## Served by", "");
+  for (const finding of report.servers)
+    lines.push(...findingLines(finding, TIER_LABEL[finding.tier]));
 
   lines.push(
     "",

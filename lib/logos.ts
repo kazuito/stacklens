@@ -6,15 +6,21 @@ import amplitude from "@thesvg/icons/amplitude";
 import angular from "@thesvg/icons/angular";
 import angularjs from "@thesvg/icons/angularjs";
 import antDesign from "@thesvg/icons/ant-design";
+import apache from "@thesvg/icons/apache";
 import apacheEcharts from "@thesvg/icons/apache-echarts";
 import apolloGraphql from "@thesvg/icons/apollo-graphql";
 import arkUi from "@thesvg/icons/ark-ui";
 import astro from "@thesvg/icons/astro";
 import aurelia from "@thesvg/icons/aurelia";
+import awsAmazonCloudfront from "@thesvg/icons/aws-amazon-cloudfront";
+import awsAmazonSimpleStorageService from "@thesvg/icons/aws-amazon-simple-storage-service";
+import azureFrontDoor from "@thesvg/icons/azure-front-door-and-cdn-profiles";
 import backbonedotjs from "@thesvg/icons/backbonedotjs";
 import baseUi from "@thesvg/icons/base-ui";
 import bootstrap from "@thesvg/icons/bootstrap";
 import bulma from "@thesvg/icons/bulma";
+import bunnyNet from "@thesvg/icons/bunny-net";
+import caddy from "@thesvg/icons/caddy";
 import chakraUi from "@thesvg/icons/chakra-ui";
 import chartjs from "@thesvg/icons/chartjs";
 import clarity from "@thesvg/icons/clarity";
@@ -22,26 +28,35 @@ import cloudflare from "@thesvg/icons/cloudflare";
 import cssModules from "@thesvg/icons/css-modules";
 import d3 from "@thesvg/icons/d3";
 import datadog from "@thesvg/icons/datadog";
+import deno from "@thesvg/icons/deno";
 import docusaurus from "@thesvg/icons/docusaurus";
 import drupal from "@thesvg/icons/drupal";
 import dynatrace from "@thesvg/icons/dynatrace";
 import elm from "@thesvg/icons/elm";
 import ember from "@thesvg/icons/ember";
+import envoy from "@thesvg/icons/envoy";
+import fastly from "@thesvg/icons/fastly";
 import fathom from "@thesvg/icons/fathom";
+import firebase from "@thesvg/icons/firebase";
+import flyIo from "@thesvg/icons/fly-io";
 import fontAwesome from "@thesvg/icons/font-awesome";
 import foundation from "@thesvg/icons/foundation";
 import framer from "@thesvg/icons/framer";
 import fresh from "@thesvg/icons/fresh";
 import fullstory from "@thesvg/icons/fullstory";
 import gatsby from "@thesvg/icons/gatsby";
+import github from "@thesvg/icons/github";
 import google from "@thesvg/icons/google";
 import googleAnalytics from "@thesvg/icons/google-analytics";
+import googleCloud from "@thesvg/icons/google-cloud";
 import googleMaps from "@thesvg/icons/google-maps";
 import googleTagManager from "@thesvg/icons/google-tag-manager";
 import gsap from "@thesvg/icons/gsap";
+import gunicorn from "@thesvg/icons/gunicorn";
 import handlebarsdotjs from "@thesvg/icons/handlebarsdotjs";
 import headlessUi from "@thesvg/icons/headless-ui";
 import heap from "@thesvg/icons/heap";
+import heroku from "@thesvg/icons/heroku";
 import highcharts from "@thesvg/icons/highcharts";
 import honeybadger from "@thesvg/icons/honeybadger";
 import hotjar from "@thesvg/icons/hotjar";
@@ -73,12 +88,15 @@ import mobx from "@thesvg/icons/mobx";
 import moon from "@thesvg/icons/moon";
 import motion from "@thesvg/icons/motion";
 import mui from "@thesvg/icons/mui";
+import netlify from "@thesvg/icons/netlify";
 import newRelic from "@thesvg/icons/new-relic";
 import nextjs from "@thesvg/icons/nextjs";
 import nextra from "@thesvg/icons/nextra";
+import nginx from "@thesvg/icons/nginx";
 import nuxt from "@thesvg/icons/nuxt";
 import osano from "@thesvg/icons/osano";
 import pandacss from "@thesvg/icons/pandacss";
+import pantheon from "@thesvg/icons/pantheon";
 import parcel from "@thesvg/icons/parcel";
 import phaser from "@thesvg/icons/phaser";
 import phoenixFramework from "@thesvg/icons/phoenix-framework";
@@ -93,6 +111,7 @@ import qualtrics from "@thesvg/icons/qualtrics";
 import quasar from "@thesvg/icons/quasar";
 import qwik from "@thesvg/icons/qwik";
 import radixUi from "@thesvg/icons/radix-ui";
+import railway from "@thesvg/icons/railway";
 import react from "@thesvg/icons/react";
 import reactAria from "@thesvg/icons/react-aria";
 import reactRouter from "@thesvg/icons/react-router";
@@ -102,6 +121,7 @@ import redwoodjs from "@thesvg/icons/redwoodjs";
 import rekaUi from "@thesvg/icons/reka-ui";
 import relay from "@thesvg/icons/relay";
 import remix from "@thesvg/icons/remix";
+import render from "@thesvg/icons/render";
 import revealdotjs from "@thesvg/icons/revealdotjs";
 import riot from "@thesvg/icons/riot";
 import rspack from "@thesvg/icons/rspack";
@@ -141,6 +161,7 @@ import webflow from "@thesvg/icons/webflow";
 import webpack from "@thesvg/icons/webpack";
 import wix from "@thesvg/icons/wix";
 import wordpress from "@thesvg/icons/wordpress";
+import wpEngine from "@thesvg/icons/wp-engine";
 import x from "@thesvg/icons/x";
 import yandex from "@thesvg/icons/yandex";
 
@@ -315,12 +336,42 @@ const ICONS: Record<string, IconModule> = {
   "vue-router": vue,
   vuetify,
   webpack,
+  akamai,
+  "amazon-s3": awsAmazonSimpleStorageService,
+  apache,
+  "azure-front-door": azureFrontDoor,
+  bunny: bunnyNet,
+  caddy,
+  cloudflare,
+  cloudfront: awsAmazonCloudfront,
+  "deno-deploy": deno,
+  envoy,
+  fastly,
+  "firebase-hosting": firebase,
+  fly: flyIo,
+  "github-pages": github,
+  "google-cloud": googleCloud,
+  gunicorn,
+  heroku,
+  netlify,
+  nginx,
+  pantheon: {
+    ...pantheon,
+    variants: { ...pantheon.variants, light: pantheon.svg.replace("#FFDC28", "#7A6500") },
+  },
+  railway,
+  render,
+  vercel,
+  "wp-engine": wpEngine,
 };
 
 export const logoIds = Object.keys(ICONS);
 
 /** Logos with dark fills and no dark variant; the popup inverts them on dark backgrounds */
 const INVERT_ON_DARK = new Set([
+  "fly",
+  "heroku",
+  "render",
   "apollo",
   "mapbox",
   "nextra",

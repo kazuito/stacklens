@@ -77,7 +77,8 @@ export async function inspectActiveTab(
       const updated = retry?.result as Report | undefined;
       if (!updated || updated.url !== report.url || (empty(updated) && !empty(report)))
         return initial;
-      return { status: "ok", report: updated };
+      const servers = updated.servers.length ? updated.servers : report.servers;
+      return { status: "ok", report: { ...updated, servers } };
     } catch {
       return initial;
     }

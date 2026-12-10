@@ -13,6 +13,9 @@ export type LibraryCategory =
   | "analytics"
   | "other";
 
+/** What the server does for the page. Headers don't prove the order a response passed through them. */
+export type ServerTier = "cdn" | "platform" | "server";
+
 /** What on the page matched a detector, shown when hovering a finding */
 export type Evidence = (
   | { kind: "global"; path: string }
@@ -24,6 +27,8 @@ export type Evidence = (
   | { kind: "meta"; name: string; content: string }
   | { kind: "windowKey"; key: string }
   | { kind: "script"; url: string }
+  /** `value` is only the part that matched; the rest can hold request ids and edge locations */
+  | { kind: "header"; name: string; value?: string }
   | { kind: "check"; label: string }
 ) & {
   likely?: true;
@@ -48,6 +53,12 @@ export interface FrameworkFinding extends BaseFinding {
 export interface LibraryFinding extends BaseFinding {
   category: LibraryCategory;
 }
+
+export interface ServerFinding extends BaseFinding {
+  tier: ServerTier;
+}
+
+export type Finding = FrameworkFinding | LibraryFinding | ServerFinding;
 
 export type RenderingVerdict = "server" | "client" | "unknown";
 
@@ -103,6 +114,8 @@ export interface Report {
   scannedAt: string;
   frameworks: FrameworkFinding[];
   libraries: LibraryFinding[];
+  /** CDNs, hosting platforms and web servers named by the response headers; empty when unknown */
+  servers: ServerFinding[];
   rendering: Rendering;
   durationMs: number;
   /** Only the phases that ran; the page and its stylesheets are fetched in parallel */

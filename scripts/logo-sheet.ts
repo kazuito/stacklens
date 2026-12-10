@@ -241,7 +241,12 @@ const { logoFor, logoIds } = await import("../lib/logos");
 const entries: Entry[] = definitions.map((definition) => ({
   id: definition.id,
   name: definition.name,
-  group: "role" in definition ? "framework" : definition.category,
+  group:
+    "role" in definition
+      ? "framework"
+      : "tier" in definition
+        ? definition.tier
+        : definition.category,
   logo: logoFor(definition.id),
 }));
 const definitionIds = new Set(definitions.map((definition) => definition.id));

@@ -1,6 +1,6 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: page globals and React context values are untyped by nature
 
-import type { FrameworkRole, LibraryCategory } from "../types";
+import type { FrameworkRole, LibraryCategory, ServerTier } from "../types";
 import type { PageSnapshot } from "./page";
 import type { ReactTree } from "./react";
 import type { StyleSources } from "./styles";
@@ -31,6 +31,8 @@ export type SignalTest =
   | { windowKey: string }
   /** A loaded script URL matches */
   | { script: RegExp }
+  /** The page's response has the header, or its value matches. Evidence shows the matched text only. */
+  | { header: string; pattern?: RegExp }
   /** Some React context provider value satisfies the predicate; `label` says what was found */
   | { context: (value: any) => unknown; label: string }
   /** `label` says what was found, e.g. "Preact VNodes on DOM elements" */
@@ -54,6 +56,8 @@ export type VersionSource =
   | { meta: string; pattern: RegExp }
   /** First capture group of a loaded script URL */
   | { script: RegExp }
+  /** First capture group of the response header */
+  | { header: string; pattern: RegExp }
   /** `label` says where the version comes from, e.g. "Rspack runtime" */
   | { read: (ctx: DetectContext) => string | null | undefined; label: string };
 
@@ -80,7 +84,11 @@ export interface LibraryDefinition extends BaseDefinition {
   category: LibraryCategory;
 }
 
-export type Definition = FrameworkDefinition | LibraryDefinition;
+export interface ServerDefinition extends BaseDefinition {
+  tier: ServerTier;
+}
+
+export type Definition = FrameworkDefinition | LibraryDefinition | ServerDefinition;
 
 /** Computes a value once per detection run and shares it between definitions */
 export function derive<T>(compute: (ctx: DetectContext) => T): (ctx: DetectContext) => T {
