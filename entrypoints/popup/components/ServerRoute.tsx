@@ -29,6 +29,8 @@ const ROLE: Record<HopKind, string> = {
 const SECONDS_PER_HOP = 1.4;
 /** Half a hop out of step, so one packet is on a cable while the other passes a machine */
 const PACKET_OFFSETS = [0, 1.5];
+/** Packets on a shorter route wait at the browser, which leaves a gap between pairs */
+const MIN_CYCLE_HOPS = 2;
 
 interface ServerRouteProps {
   servers: ServerFinding[];
@@ -43,7 +45,7 @@ export function ServerRoute({ servers, scanTime, className }: ServerRouteProps) 
       aria-labelledby="servers-title"
       style={{ "--route-height": `${height}px` } as CSSProperties}
       className={cn(
-        "group/route relative h-(--route-height) flex-none overflow-hidden border-t border-line bg-bg-subtle",
+        "relative h-(--route-height) flex-none overflow-hidden border-t border-line bg-bg-subtle",
         className,
       )}
     >
@@ -71,6 +73,7 @@ export function ServerRoute({ servers, scanTime, className }: ServerRouteProps) 
 function Cables({ nodes, height }: { nodes: PlacedHop[]; height: number }) {
   const path = `M${nodes.map(({ x, y }) => `${x} ${y}`).join("L")}`;
   const hops = nodes.length - 1;
+  const cycleHops = Math.max(hops, MIN_CYCLE_HOPS);
   return (
     <svg
       viewBox={`0 0 ${ROUTE_WIDTH} ${height}`}
@@ -96,12 +99,15 @@ function Cables({ nodes, height }: { nodes: PlacedHop[]; height: number }) {
           <circle
             key={offset}
             r="2.5"
-            style={{
-              offsetPath: `path("${path}")`,
-              animationDuration: `${hops * SECONDS_PER_HOP}s`,
-              animationDelay: `${-offset * SECONDS_PER_HOP}s`,
-            }}
-            className="animate-packet fill-info group-focus-within/route:[animation-play-state:paused] group-hover/route:[animation-play-state:paused]"
+            style={
+              {
+                offsetPath: `path("${path}")`,
+                animationDuration: `${cycleHops * SECONDS_PER_HOP}s`,
+                animationDelay: `${-offset * SECONDS_PER_HOP}s`,
+                "--packet-distance": `${(cycleHops / hops) * 100}%`,
+              } as CSSProperties
+            }
+            className="animate-packet fill-info"
           />
         ))}
       </g>

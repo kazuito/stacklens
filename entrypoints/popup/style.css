@@ -36,7 +36,7 @@
       offset-distance: 0%;
     }
     to {
-      offset-distance: 100%;
+      offset-distance: var(--packet-distance);
     }
   }
 
