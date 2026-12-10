@@ -124,6 +124,7 @@ const HOMEPAGES: Record<string, string> = {
   mixpanel: "https://mixpanel.com",
   mobx: "https://mobx.js.org",
   "module-federation": "https://module-federation.io",
+  monaco: "https://microsoft.github.io/monaco-editor/",
   moon: "https://github.com/kbrsh/moon",
   mootools: "https://mootools.net",
   motion: "https://motion.dev",

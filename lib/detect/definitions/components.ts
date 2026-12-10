@@ -1,4 +1,5 @@
 import type { Definition } from "../definition";
+import { hasMethods, win } from "../page";
 
 export const componentDefinitions: Definition[] = [
   {
@@ -106,5 +107,19 @@ export const componentDefinitions: Definition[] = [
     name: "jQuery UI",
     category: "components",
     version: [{ global: "jQuery.ui.version" }, { global: "$.ui.version" }],
+  },
+  {
+    id: "monaco",
+    name: "Monaco Editor",
+    category: "components",
+    signals: [
+      {
+        when: () => hasMethods(win, "monaco.editor.create", "monaco.editor.createModel"),
+        label: "window.monaco editor API",
+      },
+      { selector: ".monaco-editor .view-lines" },
+      { global: "MonacoEnvironment", likely: true },
+    ],
+    version: [{ script: /\/monaco-editor[@/](\d+\.\d+\.\d+(?:-[\w.-]+)?)\/(?:dev|esm|min)\/vs\// }],
   },
 ];
