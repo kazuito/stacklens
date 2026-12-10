@@ -5,6 +5,14 @@ import { otherDefinitions } from "./other";
 it.each([
   ["ketch", "https://cdn.ketchjs.com/ketchtag/stable/v2.12/ketch-sdk.js"],
   ["gladly-chat", "https://cdn.gladly.com/assets/chat-sdk/apiBootstrap~dd8ca19bb0e15a79.js"],
+  ["intercom", "https://widget.intercom.io/widget/?app_id=a1b2c3"],
+  ["qualified", "https://js.qualified.com/qualified.js"],
+  ["cookiehub", "https://cdn.cookiehub.eu/c2/9f681576.js"],
+  ["cookiebot", "https://consent.cookiebot.com/uc.js"],
+  ["cookieyes", "https://cdn-cookieyes.com/client_data/96980f76df67ad5235fc3f0d/banner.js"],
+  ["osano", "https://cmp.osano.com/account/738deb1e-f024-459e-ae0a-2e6a0d461ea8/osano.js"],
+  ["termly", "https://app.termly.io/resource-blocker/3ca8dfce-d291-4de9-b87d-166df7cf5b5a"],
+  ["trustarc", "https://consent.trustarc.com/asset/notice.js/v/625134d"],
   ["datadog-rum", "https://www.datadoghq-browser-agent.com/us1/v5/datadog-rum.js"],
   ["new-relic-browser", "https://js-agent.newrelic.com/nr-rum-1.324.1.min.js"],
   [
@@ -43,4 +51,17 @@ it("finds New Relic from its loader runtime", () => {
 
   vi.stubGlobal("NREUM", { init: {} });
   expect(runAll(otherDefinitions).libraries.get("new-relic-browser")?.confidence).toBe("certain");
+});
+
+it("requires the Honeybadger browser API", () => {
+  vi.stubGlobal("Honeybadger", { notify: () => {} });
+  expect(runAll(otherDefinitions).has("honeybadger")).toBe(false);
+
+  vi.stubGlobal("Honeybadger", {
+    configure: () => {},
+    notify: () => {},
+    addBreadcrumb: () => {},
+    setContext: () => {},
+  });
+  expect(runAll(otherDefinitions).libraries.get("honeybadger")?.confidence).toBe("certain");
 });

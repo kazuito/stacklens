@@ -375,8 +375,12 @@ describe("judgeRendering", () => {
     });
   });
 
-  it("calls a server-rendered page built by a static site generator prerendered", () => {
-    document.head.innerHTML = '<meta name="generator" content="VitePress v2.0.0-alpha.21">';
+  it.each([
+    ["VitePress v2.0.0-alpha.21", "VitePress"],
+    ["zensical-0.0.67", "zensical"],
+    ["Zola v.TODO", "Zola"],
+  ])("recognizes static output from %s", (generator, name) => {
+    document.head.innerHTML = `<meta name="generator" content="${generator}">`;
     document.body.innerHTML = `<main>${article}</main>`;
 
     expect(judge(`<body><main>${article}</main></body>`)).toEqual({
@@ -384,7 +388,7 @@ describe("judgeRendering", () => {
       timing: "build",
       signals: [
         { type: "content", matched: 420, visible: 420 },
-        { type: "generator", name: "VitePress" },
+        { type: "generator", name },
       ],
     });
   });

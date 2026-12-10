@@ -58,7 +58,7 @@ function angularModes(): string[] {
 
 function astroIslands(): string {
   const count = document.querySelectorAll("astro-island").length;
-  return count ? `${count} islands` : "No islands (static HTML)";
+  return count ? `${count} ${count === 1 ? "island" : "islands"}` : "No islands";
 }
 
 export const frameworkDefinitions: Definition[] = [
@@ -136,6 +136,12 @@ export const frameworkDefinitions: Definition[] = [
         version: "10+",
       },
       { global: "__PREACT_DEVTOOLS__", likely: true },
+      {
+        when: () =>
+          typeof readProp(win, "__foremPreact.preact.h") === "function" &&
+          typeof readProp(win, "__foremPreact.preact.render") === "function",
+        label: "Preact runtime exposed by Forem",
+      },
     ],
     version: [{ global: "preact.version" }],
     modes: (ctx) => [
@@ -316,8 +322,19 @@ export const frameworkDefinitions: Definition[] = [
           'link[href*="/wp-content/"], script[src*="/wp-content/"], link[href*="/wp-includes/"], script[src*="/wp-includes/"]',
       },
     ],
-    version: [{ meta: "generator", pattern: /^WordPress ([\d.]+)/ }],
+    version: [{ meta: "generator", pattern: /^WordPress (\d+(?:\.\d+)+(?:-[\w.-]+)?)(?:\s|$)/ }],
     modes: wordpressModes,
+  },
+  {
+    id: "forem",
+    name: "Forem",
+    role: "meta",
+    signals: [
+      {
+        selector:
+          'head:has(meta[property="forem:name"][content]) meta[property="forem:domain"][content]',
+      },
+    ],
   },
   {
     id: "adobe-experience-manager",

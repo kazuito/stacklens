@@ -117,6 +117,15 @@ describe("detect", () => {
     });
   });
 
+  it("normalizes generator names that use a hyphen before their version", async () => {
+    stubFetch();
+    document.head.innerHTML = '<meta name="generator" content="zensical-0.0.67">';
+
+    expect((await detect()).libraries).toContainEqual(
+      expect.objectContaining({ id: "generator", name: "zensical", version: "0.0.67" }),
+    );
+  });
+
   it("skips the generator when a detected framework already names it", async () => {
     stubFetch();
     document.head.innerHTML = '<meta name="generator" content="Gatsby 5.13.7">';

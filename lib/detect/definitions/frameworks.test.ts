@@ -45,7 +45,7 @@ describe("Astro", () => {
   it("calls out a page without islands", () => {
     document.body.innerHTML = "<main data-astro-cid-abc123></main>";
 
-    expect(detectFrameworks().frameworks.get("astro")?.modes).toEqual(["No islands (static HTML)"]);
+    expect(detectFrameworks().frameworks.get("astro")?.modes).toEqual(["No islands"]);
   });
 });
 
@@ -209,4 +209,22 @@ describe("Shopify Hydrogen", () => {
 
     expect(detectFrameworks().has("hydrogen")).toBe(false);
   });
+});
+
+it("recognizes a Forem page from both of its metadata properties", () => {
+  document.head.innerHTML = '<meta property="forem:name" content="DEV Community">';
+  expect(detectFrameworks().has("forem")).toBe(false);
+
+  document.head.innerHTML += '<meta property="forem:domain" content="dev.to">';
+  expect(detectFrameworks().frameworks.get("forem")?.confidence).toBe("certain");
+});
+
+it("detects the Preact API that Forem exposes even before it mounts", () => {
+  vi.stubGlobal("__foremPreact", { preact: { h: () => {}, render: () => {} } });
+  expect(detectFrameworks().frameworks.get("preact")?.confidence).toBe("certain");
+});
+
+it("retains the WordPress prerelease identifier", () => {
+  document.head.innerHTML = '<meta name="generator" content="WordPress 7.3-alpha-65979">';
+  expect(detectFrameworks().frameworks.get("wordpress")?.version).toBe("7.3-alpha-65979");
 });

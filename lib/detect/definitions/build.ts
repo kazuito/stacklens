@@ -38,12 +38,13 @@ function isSameSite(host: string): boolean {
 type RuntimeScope = "page" | "widget" | "unknown";
 
 const WIDGET_CHUNKS =
-  /^(?:webpackChunk(?:StripeJSouter|_klaviyo_onsite_modules|_rebuy|ConcertAds|_marfeel_marfeel_sdk)|webpackChunk:NRBA-\d+\.\d+\.\d+\.PROD|rspackChunkjwplayer)$/;
+  /^(?:webpackChunk(?:StripeJSouter|_klaviyo_onsite_modules|_rebuy|ConcertAds|_marfeel_marfeel_sdk|_osano_cmp_consent_manager|_termly_web_resource_blocker|_segment_analytics_next)|webpackChunk:NRBA-\d+\.\d+\.\d+\.PROD|webpackJsonpPFJukebox|rspackChunk(?:jwplayer|fireball))$/;
 
 function runtimeScope(key: string, publicPath: unknown): RuntimeScope {
   if (WIDGET_CHUNKS.test(key)) return "widget";
   if (typeof publicPath !== "string") return "unknown";
   const host = hostOf(publicPath);
+  if (key === "webpackChunkDestination" && host === "cdn.segment.com") return "widget";
   return host && isSameSite(host) ? "page" : "unknown";
 }
 
@@ -63,7 +64,7 @@ const chunkRuntimes = derive((ctx): ChunkRuntime[] => {
   const runtimes: ChunkRuntime[] = [];
   for (const key of ctx.snapshot.windowKeys) {
     if (key.startsWith("webpackJsonp")) {
-      runtimes.push({ rspack: false, scope: "page" });
+      runtimes.push({ rspack: false, scope: WIDGET_CHUNKS.test(key) ? "widget" : "page" });
       continue;
     }
     if (!/^(webpack|rspack)Chunk/.test(key)) continue;
@@ -117,6 +118,7 @@ export const buildDefinitions: Definition[] = [
       { selector: 'script[src*="/@vite/client"]', mode: "Dev server" },
       { selector: "script#vite-legacy-entry, script#vite-legacy-polyfill", mode: "Legacy build" },
       { global: "__vite_is_modern_browser" },
+      { when: (ctx) => ctx.has("vitepress"), label: "VitePress build pipeline" },
       {
         when: () => moduleScriptUrls().some((url) => /rolldown-runtime/.test(url)),
         label: "Rolldown runtime module script",
@@ -133,7 +135,12 @@ export const buildDefinitions: Definition[] = [
       },
     ],
   },
-  { id: "turbopack", name: "Turbopack", category: "build", signals: [{ global: "TURBOPACK" }] },
+  {
+    id: "turbopack",
+    name: "Turbopack",
+    category: "build",
+    signals: [{ global: "TURBOPACK" }, { windowKey: "TURBOPACK_remote_chunk_loading_global_" }],
+  },
   {
     id: "rspack",
     name: "Rspack",

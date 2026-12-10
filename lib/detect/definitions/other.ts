@@ -1,5 +1,5 @@
 import type { Definition } from "../definition";
-import { readProp, win } from "../page";
+import { hasMethods, readProp, win } from "../page";
 
 export const otherDefinitions: Definition[] = [
   {
@@ -23,6 +23,18 @@ export const otherDefinitions: Definition[] = [
           /^https?:\/\/cdn\.gladly\.com\/assets\/chat-sdk\/apiBootstrap~[a-f\d]+\.js(?:[?#]|$)/,
       },
     ],
+  },
+  {
+    id: "intercom",
+    name: "Intercom",
+    category: "other",
+    signals: [{ script: /^https?:\/\/widget\.intercom\.io\/widget\/[a-z0-9]*(?:[?#]|$)/ }],
+  },
+  {
+    id: "qualified",
+    name: "Qualified",
+    category: "other",
+    signals: [{ script: /^https?:\/\/js\.qualified\.com\/qualified\.js(?:[?#]|$)/ }],
   },
   {
     id: "dynatrace-rum",
@@ -103,6 +115,59 @@ export const otherDefinitions: Definition[] = [
     signals: [{ script: /^https?:\/\/cdn\.cookie-script\.com\/s\/[a-f0-9]{32}\.js(?:[?#]|$)/i }],
   },
   {
+    id: "cookiebot",
+    name: "Cookiebot",
+    category: "other",
+    signals: [{ script: /^https?:\/\/consent\.cookiebot\.com\/uc\.js(?:[?#]|$)/ }],
+  },
+  {
+    id: "cookiehub",
+    name: "CookieHub",
+    category: "other",
+    signals: [{ script: /^https?:\/\/cdn\.cookiehub\.eu\/c2\/[a-f\d]{8}\.js(?:[?#]|$)/ }],
+  },
+  {
+    id: "cookieyes",
+    name: "CookieYes",
+    category: "other",
+    signals: [
+      {
+        script:
+          /^https?:\/\/cdn-cookieyes\.com\/client_data\/[a-f\d]+\/(?:banner|script)\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "osano",
+    name: "Osano",
+    category: "other",
+    signals: [
+      { script: /^https?:\/\/cmp\.osano\.com\/[\w-]+\/[\da-f-]{36}\/osano(?:-ui)?\.js(?:[?#]|$)/i },
+    ],
+  },
+  {
+    id: "termly",
+    name: "Termly",
+    category: "other",
+    signals: [
+      {
+        script:
+          /^https?:\/\/app\.termly\.io\/(?:embed\.min\.js|resource-blocker\/[\da-f-]{36})(?:[?#]|$)/i,
+      },
+    ],
+  },
+  {
+    id: "trustarc",
+    name: "TrustArc",
+    category: "other",
+    signals: [
+      {
+        script:
+          /^https?:\/\/consent\.trustarc\.com\/(?:notice|asset\/notice\.js(?:\/v\/[a-f\d]+)?)(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
     id: "civic-cookie-control",
     name: "Civic Cookie Control",
     category: "other",
@@ -163,6 +228,24 @@ export const otherDefinitions: Definition[] = [
     category: "other",
     signals: [{ global: "__SENTRY__" }],
     version: [{ global: "__SENTRY__.version" }, { global: "Sentry.SDK_VERSION" }],
+  },
+  {
+    id: "honeybadger",
+    name: "Honeybadger",
+    category: "other",
+    signals: [
+      {
+        when: () =>
+          hasMethods(
+            readProp(win, "Honeybadger"),
+            "configure",
+            "notify",
+            "addBreadcrumb",
+            "setContext",
+          ),
+        label: "window.Honeybadger API",
+      },
+    ],
   },
   {
     id: "statsig",

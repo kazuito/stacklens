@@ -43,11 +43,13 @@ import handlebarsdotjs from "@thesvg/icons/handlebarsdotjs";
 import headlessUi from "@thesvg/icons/headless-ui";
 import heap from "@thesvg/icons/heap";
 import highcharts from "@thesvg/icons/highcharts";
+import honeybadger from "@thesvg/icons/honeybadger";
 import hotjar from "@thesvg/icons/hotjar";
 import htmx from "@thesvg/icons/htmx";
 import hubspot from "@thesvg/icons/hubspot";
 import inertia from "@thesvg/icons/inertia";
 import inferno from "@thesvg/icons/inferno";
+import intercom from "@thesvg/icons/intercom";
 import ionic from "@thesvg/icons/ionic";
 import jquery from "@thesvg/icons/jquery";
 import jss from "@thesvg/icons/jss";
@@ -75,6 +77,7 @@ import newRelic from "@thesvg/icons/new-relic";
 import nextjs from "@thesvg/icons/nextjs";
 import nextra from "@thesvg/icons/nextra";
 import nuxt from "@thesvg/icons/nuxt";
+import osano from "@thesvg/icons/osano";
 import pandacss from "@thesvg/icons/pandacss";
 import parcel from "@thesvg/icons/parcel";
 import phaser from "@thesvg/icons/phaser";
@@ -233,6 +236,12 @@ const ICONS: Record<string, IconModule> = {
   "phoenix-liveview": phoenixFramework,
   pixi: pixijs,
   "reka-ui": rekaUi,
+  honeybadger,
+  intercom: {
+    ...intercom,
+    variants: { ...intercom.variants, light: intercom.variants.mono ?? intercom.svg },
+  },
+  osano,
   sentry,
   squarespace,
   starlight: astro,

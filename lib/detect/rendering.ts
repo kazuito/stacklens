@@ -19,7 +19,7 @@ const MIN_SUBSTRING_MATCH = 8;
 const SEGMENT_LIMIT = 10000;
 const NON_TEXT = "script, style, noscript, template, svg";
 const STATIC_GENERATOR =
-  /^(Hugo|Jekyll|Eleventy|VitePress|VuePress|Docusaurus|Hexo|Gatsby|MkDocs|Zola|Pelican)\b/i;
+  /^(Hugo|Jekyll|Eleventy|VitePress|VuePress|Docusaurus|Hexo|Gatsby|MkDocs|Zola|Pelican|Zensical)\b/i;
 
 const UNKNOWN: Rendering = { verdict: "unknown", signals: [] };
 
@@ -269,7 +269,7 @@ function markerSignals(html: string): RenderingSignal[] {
 function staticGenerator(): string | undefined {
   const generator = meta("generator")?.trim();
   return generator && STATIC_GENERATOR.test(generator)
-    ? generator.replace(/\s+v?\d[\w.-]*$/, "")
+    ? generator.replace(/(?:\s+v?|-)(?:\d[\w.-]*|v\.TODO)$/, "")
     : undefined;
 }
 

@@ -15,7 +15,8 @@ function detectGenerator(collector: Collector) {
   const detected = [...collector.frameworks.values()].map((finding) => finding.name.toLowerCase());
   if (detected.some((name) => generator.toLowerCase().startsWith(name))) return;
   const version = generator.match(/v?(\d+(\.\d+)+)/)?.[1];
-  collector.library("generator", generator.replace(/\s+v?[\d.]+.*$/, ""), "other", {
+  const name = generator.replace(/(?:\s+v?|-)(?:\d+(?:\.\d+)+[\w.+-]*|v\.TODO)$/, "");
+  collector.library("generator", name, "other", {
     version,
     evidence: [
       { kind: "meta", name: "generator", content: generator, ...(version && { version }) },

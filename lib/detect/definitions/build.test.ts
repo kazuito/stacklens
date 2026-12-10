@@ -35,6 +35,10 @@ describe("webpack and Rspack", () => {
     "webpackChunkConcertAds",
     "webpackChunk_marfeel_marfeel_sdk",
     "webpackChunk:NRBA-1.314.0.PROD",
+    "webpackChunk_osano_cmp_consent_manager",
+    "webpackChunk_termly_web_resource_blocker",
+    "webpackChunk_segment_analytics_next",
+    "webpackJsonpPFJukebox",
   ])("marks the known third-party runtime %s as a widget", (key) => {
     vi.stubGlobal(key, chunkGlobal({ p: "" }));
 
@@ -66,6 +70,17 @@ describe("webpack and Rspack", () => {
 
     detectBuild();
     expect(detectBuild().get("rspack")?.confidence).toBe("likely");
+  });
+
+  it("attributes a generically named destination runtime to Segment only on its CDN", () => {
+    vi.stubGlobal(
+      "webpackChunkDestination",
+      chunkGlobal({ p: "https://cdn.segment.com/next-integrations/actions/" }),
+    );
+    expect(detectBuild().get("webpack")).toMatchObject({ confidence: "likely", modes: ["Widget"] });
+
+    vi.stubGlobal("webpackChunkDestination", chunkGlobal({ p: "/assets/" }));
+    expect(detectBuild().get("webpack")).toMatchObject({ confidence: "certain", modes: [] });
   });
 
   it("labels JW Player and Stripe runtimes as widgets even with a relative public path", () => {
@@ -133,6 +148,11 @@ describe("webpack and Rspack", () => {
 });
 
 describe("Vite", () => {
+  it("identifies the Vite build behind a verified VitePress site", () => {
+    document.head.innerHTML = '<meta name="generator" content="VitePress v1.6.4">';
+    expect(runAll().libraries.get("vite")?.confidence).toBe("certain");
+  });
+
   it("does not mistake a hyphenated file name for a content hash", () => {
     document.head.innerHTML =
       '<script type="module" src="/cdn/shop/assets/standard-product-carousel.js"></script>';
@@ -155,4 +175,14 @@ describe("Vite", () => {
 
     expect(detectBuild().get("vite")?.confidence).toBe("likely");
   });
+});
+
+it("labels the Qualified Rspack runtime as a widget", () => {
+  vi.stubGlobal("rspackChunkfireball", chunkGlobal({ p: "" }));
+  expect(detectBuild().get("rspack")).toMatchObject({ confidence: "likely", modes: ["Widget"] });
+});
+
+it("detects a Next.js deployment's named Turbopack runtime", () => {
+  vi.stubGlobal("TURBOPACK_remote_chunk_loading_global_vercel-marketing", []);
+  expect(detectBuild().get("turbopack")).toMatchObject({ confidence: "certain" });
 });

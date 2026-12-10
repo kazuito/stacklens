@@ -174,6 +174,21 @@ export const analyticsDefinitions: Definition[] = [
         },
         label: "Snowplow tracker in GlobalSnowplowNamespace",
       },
+      {
+        when: () =>
+          performance.getEntriesByType("resource").some(({ name }) => {
+            try {
+              const url = new URL(name);
+              return (
+                /^https?:$/.test(url.protocol) &&
+                url.pathname === "/com.snowplowanalytics.snowplow/tp2"
+              );
+            } catch {
+              return false;
+            }
+          }),
+        label: "Snowplow collector request (/com.snowplowanalytics.snowplow/tp2)",
+      },
     ],
     version: [
       {
@@ -182,6 +197,30 @@ export const analyticsDefinitions: Definition[] = [
       },
       { script: /^https?:\/\/assets\.wogaa\.sg\/snowplow\/(\d+\.\d+\.\d+)\/sp\.js(?:[?#]|$)/ },
     ],
+  },
+  {
+    id: "demandbase",
+    name: "Demandbase",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/tag\.demandbase\.com\/[a-z\d]+\.min\.js(?:[?#]|$)/i }],
+  },
+  {
+    id: "6sense",
+    name: "6sense",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/j\.6sc\.co\/6si\.min\.js(?:[?#]|$)/ }],
+  },
+  {
+    id: "the-trade-desk",
+    name: "The Trade Desk",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/js\.adsrvr\.org\/up_loader\.\d+\.\d+\.\d+\.js(?:[?#]|$)/ }],
+  },
+  {
+    id: "zoominfo-tag",
+    name: "ZoomInfo Tag",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/js\.zi-scripts\.com\/zi-tag\.js(?:[?#]|$)/ }],
   },
   {
     id: "adobe-tags",

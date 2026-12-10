@@ -33,6 +33,10 @@ const observedScriptSignatures = [
     "segment",
     "https://cdn.segment.com/next-integrations/integrations/google-tag-manager/2.5.3/google-tag-manager.dynamic.js.gz",
   ],
+  ["6sense", "https://j.6sc.co/6si.min.js"],
+  ["the-trade-desk", "https://js.adsrvr.org/up_loader.1.1.0.js"],
+  ["zoominfo-tag", "https://js.zi-scripts.com/zi-tag.js"],
+  ["demandbase", "https://tag.demandbase.com/960ab0a0f20fb102.min.js"],
   ["snowplow", "https://cdnjs.cloudflare.com/ajax/libs/snowplow/2.16.3/sp.min.js"],
 ] as const;
 
@@ -98,4 +102,19 @@ describe("Microsoft Clarity", () => {
       confidence: "certain",
     });
   });
+});
+
+it("recognizes a self-hosted Snowplow collector independently of the tracker global", () => {
+  const resources = vi.spyOn(performance, "getEntriesByType");
+  resources.mockReturnValue([
+    { name: "https://example.test/help/com.snowplowanalytics.snowplow/tp2" } as PerformanceEntry,
+  ]);
+  expect(runAll(analyticsDefinitions).has("snowplow")).toBe(false);
+
+  resources.mockReturnValue([
+    {
+      name: "https://collector.example.test/com.snowplowanalytics.snowplow/tp2",
+    } as PerformanceEntry,
+  ]);
+  expect(runAll(analyticsDefinitions).libraries.get("snowplow")?.confidence).toBe("certain");
 });
