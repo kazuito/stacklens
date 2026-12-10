@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Rendering } from "@/lib/types";
 import { cn } from "../lib/cn";
 import {
-  renderingBadge,
+  renderingLabels,
   renderingTitle,
   type SignalPart,
   signalParts,
@@ -60,16 +60,24 @@ export function Stage({
 
 function RenderingPill({ rendering }: { rendering: Rendering }) {
   const title = renderingTitle(rendering);
+  const [label, alternative] = renderingLabels(rendering);
   return (
     <Popover.Root>
       <Popover.Trigger
         openOnHover
         delay={150}
         aria-label={title}
-        className="flex h-6 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-bg px-2 text-meta font-medium outline-none focus-visible:outline-2 focus-visible:outline-fg"
+        className="flex flex-none cursor-pointer rounded-full text-meta font-medium outline-none focus-visible:outline-2 focus-visible:outline-fg"
       >
-        <span className={cn("size-1.5 rounded-full", VERDICT_DOT[rendering.verdict])} />
-        {renderingBadge(rendering)}
+        <span className="relative z-1 flex h-6 items-center gap-1.5 rounded-full border border-line bg-bg px-2 not-last:ring-2 not-last:ring-bg-subtle">
+          <span className={cn("size-1.5 rounded-full", VERDICT_DOT[rendering.verdict])} />
+          {label}
+        </span>
+        {alternative && (
+          <span className="-ml-[7px] flex h-6 items-center rounded-r-full border border-line bg-bg-muted pr-2 pl-[11px]">
+            {alternative}
+          </span>
+        )}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={8}>

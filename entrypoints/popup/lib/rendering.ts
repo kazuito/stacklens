@@ -1,11 +1,13 @@
 import { logoFor } from "@/lib/logos";
 import type { Rendering, RenderingSignal } from "@/lib/types";
 
-export function renderingBadge({ verdict, timing }: Rendering): string {
-  if (verdict === "unknown") return "Unknown";
-  if (verdict === "client") return "CSR";
-  return timing === "request" ? "SSR" : timing === "build" ? "SSG" : "SSR / SSG";
+export function renderingLabels({ verdict, timing }: Rendering): string[] {
+  if (verdict === "unknown") return ["Unknown"];
+  if (verdict === "client") return ["CSR"];
+  return timing === "request" ? ["SSR"] : timing === "build" ? ["SSG"] : ["SSR", "SSG"];
 }
+
+export const renderingBadge = (rendering: Rendering) => renderingLabels(rendering).join(" / ");
 
 const mayRevalidate = (signals: RenderingSignal[]) =>
   signals.some((signal) => signal.type === "framework" && signal.mayRevalidate);
