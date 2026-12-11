@@ -2,6 +2,7 @@
 
 import type { Definition } from "../definition";
 import { readProp, win } from "../page";
+import { isRechartsStore } from "./state";
 
 export const graphicsDefinitions: Definition[] = [
   {
@@ -63,6 +64,19 @@ export const graphicsDefinitions: Definition[] = [
         label: "window.echarts.version",
         read: () =>
           typeof win.echarts?.getInstanceByDom === "function" ? win.echarts.version : undefined,
+      },
+    ],
+  },
+  {
+    id: "recharts",
+    name: "Recharts",
+    category: "graphics",
+    signals: [
+      { selector: ".recharts-wrapper" },
+      {
+        context: (value) =>
+          typeof value.store?.getState === "function" && isRechartsStore(value.store),
+        label: "React context holding a Recharts chart store",
       },
     ],
   },

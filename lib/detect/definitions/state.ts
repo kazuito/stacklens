@@ -1,6 +1,20 @@
 import type { Definition } from "../definition";
 import { win } from "../page";
 
+export function isRechartsStore(store: { getState: () => unknown }): boolean {
+  try {
+    const state = store.getState();
+    return (
+      typeof state === "object" &&
+      state !== null &&
+      "chartData" in state &&
+      "cartesianAxis" in state
+    );
+  } catch {
+    return false;
+  }
+}
+
 export const stateDefinitions: Definition[] = [
   {
     id: "tanstack-query",
@@ -24,7 +38,8 @@ export const stateDefinitions: Definition[] = [
         context: (value) =>
           typeof value.store?.getState === "function" &&
           typeof value.store.dispatch === "function" &&
-          "subscription" in value,
+          "subscription" in value &&
+          !isRechartsStore(value.store),
         label: "React context holding a Redux store",
       },
     ],

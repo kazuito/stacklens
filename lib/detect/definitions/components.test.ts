@@ -48,3 +48,58 @@ describe("Monaco Editor", () => {
     expect(detectMonaco()).toBeUndefined();
   });
 });
+
+describe("Sonner and Vaul", () => {
+  it.each([
+    ["sonner", "[data-sonner-toaster][dir=ltr],html[dir=ltr]{--toast-icon-margin-start:-3px}"],
+    ["vaul", "[data-vaul-drawer]{touch-action:none;will-change:transform}"],
+  ])("finds %s from the stylesheet it injects before anything opens", (id, css) => {
+    document.head.innerHTML = `<style>${css}</style>`;
+
+    expect(runAll(componentDefinitions).libraries.get(id)).toMatchObject({
+      confidence: "certain",
+    });
+  });
+
+  it("ignores the selectors inside a bundled stylesheet", () => {
+    document.head.innerHTML =
+      "<style>.btn{color:red}[data-sonner-toaster]{}[data-vaul-drawer]{}</style>";
+
+    const collector = runAll(componentDefinitions);
+
+    expect(collector.has("sonner")).toBe(false);
+    expect(collector.has("vaul")).toBe(false);
+  });
+
+  it("finds an open toaster and drawer", () => {
+    document.body.innerHTML =
+      '<section><ol data-sonner-toaster="true"></ol></section><div data-vaul-drawer=""></div>';
+
+    const collector = runAll(componentDefinitions);
+
+    expect(collector.has("sonner")).toBe(true);
+    expect(collector.has("vaul")).toBe(true);
+  });
+});
+
+describe("React Aria", () => {
+  const sonnerSection = (toaster = "") =>
+    `<section aria-label="Notifications alt+T" tabindex="-1" aria-live="polite" aria-relevant="additions text" aria-atomic="false" data-react-aria-top-layer="">${toaster}</section>`;
+
+  it.each([
+    ["empty", ""],
+    ["with toasts", '<ol data-sonner-toaster="true"></ol>'],
+  ])("ignores the top-layer marker on Sonner's toast region (%s)", (_, toaster) => {
+    document.body.innerHTML = sonnerSection(toaster);
+
+    expect(runAll(componentDefinitions).has("react-aria")).toBe(false);
+  });
+
+  it("still finds its own top layer and attributes", () => {
+    document.body.innerHTML = `${sonnerSection()}<div data-react-aria-top-layer="true" role="dialog"></div>`;
+    expect(runAll(componentDefinitions).has("react-aria")).toBe(true);
+
+    document.body.innerHTML = `${sonnerSection()}<button data-rac="">Save</button>`;
+    expect(runAll(componentDefinitions).has("react-aria")).toBe(true);
+  });
+});

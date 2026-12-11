@@ -1,6 +1,16 @@
 import type { Definition } from "../definition";
 import { hasMethods, win } from "../page";
 
+const injectedStyle = (selector: string) => () =>
+  [...document.querySelectorAll("style")].some((style) =>
+    style.textContent?.trimStart().startsWith(selector),
+  );
+
+/** Sonner marks its toast region with data-react-aria-top-layer so React Aria modals leave it interactive */
+const isSonnerSection = (element: Element) =>
+  element.matches("section[aria-live]") &&
+  [...element.children].every((child) => child.matches("[data-sonner-toaster]"));
+
 export const componentDefinitions: Definition[] = [
   {
     id: "radix",
@@ -31,7 +41,17 @@ export const componentDefinitions: Definition[] = [
     id: "react-aria",
     name: "React Aria",
     category: "components",
-    signals: [{ attribute: /^data-rac$|^data-react-aria-/ }, { idPrefix: "react-aria" }],
+    signals: [
+      { attribute: /^data-rac$|^data-react-aria-(?!top-layer$)/ },
+      { idPrefix: "react-aria" },
+      {
+        when: () =>
+          [...document.querySelectorAll("[data-react-aria-top-layer]")].some(
+            (element) => !isSonnerSection(element),
+          ),
+        label: "Attribute data-react-aria-top-layer",
+      },
+    ],
   },
   {
     id: "ark",
@@ -99,6 +119,31 @@ export const componentDefinitions: Definition[] = [
           document.querySelector("[data-slot]"),
         label: "data-slot attributes with Radix or Base UI and Tailwind",
         likely: true,
+      },
+    ],
+  },
+  {
+    id: "sonner",
+    name: "Sonner",
+    category: "components",
+    signals: [
+      { selector: "[data-sonner-toaster]" },
+      {
+        when: injectedStyle("[data-sonner-toaster]"),
+        label: "Sonner's injected toaster stylesheet",
+      },
+    ],
+  },
+  {
+    id: "vaul",
+    name: "Vaul",
+    category: "components",
+    signals: [
+      { selector: "[data-vaul-drawer]" },
+      { selector: "[data-vaul-drawer-wrapper]" },
+      {
+        when: injectedStyle("[data-vaul-drawer]"),
+        label: "Vaul's injected drawer stylesheet",
       },
     ],
   },

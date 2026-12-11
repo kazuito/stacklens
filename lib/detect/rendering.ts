@@ -167,7 +167,10 @@ function nextSignal(html: string, headers: Headers): FrameworkSignal | undefined
     return prerendered ? signal("build", prerendered, true) : signal("server", "__NEXT_DATA__");
   }
   if (html.includes("self.__next_f")) {
-    return prerendered ? signal("build", prerendered, true) : signal("server", "RSC payload", true);
+    if (prerendered) return signal("build", prerendered, true);
+    if (/\bno-store\b/.test(headers.get("cache-control") ?? ""))
+      return signal("request", "Cache-Control: no-store");
+    return signal("server", "RSC payload", true);
   }
   return undefined;
 }

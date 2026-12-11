@@ -218,6 +218,20 @@ describe("judgeRendering", () => {
       });
     });
 
+    it("reads a dynamic App Router page from its no-store cache header", () => {
+      expect(
+        judge("<body><script>self.__next_f.push([1])</script></body>", {
+          "cache-control": "private, no-store, max-age=0",
+        }),
+      ).toMatchObject({
+        timing: "request",
+        signals: [
+          { type: "framework", mode: "request", source: "Cache-Control: no-store" },
+          expect.anything(),
+        ],
+      });
+    });
+
     it("trusts a Nuxt SPA payload over the page text", () => {
       document.body.innerHTML = `<main>${article}</main>`;
 
