@@ -114,10 +114,10 @@ export const componentDefinitions: Definition[] = [
     signals: [
       {
         when: (ctx) =>
-          (ctx.has("radix") || ctx.has("base-ui")) &&
+          (ctx.has("radix") || ctx.has("base-ui") || ctx.has("react-aria")) &&
           ctx.has("tailwind") &&
           document.querySelector("[data-slot]"),
-        label: "data-slot attributes with Radix or Base UI and Tailwind",
+        label: "data-slot attributes with Radix, Base UI or React Aria and Tailwind",
         likely: true,
       },
     ],

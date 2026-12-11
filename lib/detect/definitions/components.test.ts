@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { runAll } from "@/test/context";
+import { definitions } from ".";
 import { componentDefinitions } from "./components";
 
 function detectMonaco() {
@@ -101,5 +102,26 @@ describe("React Aria", () => {
 
     document.body.innerHTML = `${sonnerSection()}<button data-rac="">Save</button>`;
     expect(runAll(componentDefinitions).has("react-aria")).toBe(true);
+  });
+});
+
+describe("shadcn/ui", () => {
+  const detectShadcn = () =>
+    runAll(definitions, {
+      styles: { tailwindHeader: "4.1.11", tailwindV4Rules: true },
+    }).libraries.get("shadcn");
+
+  it.each([
+    ["Radix", '<button data-slot="button" id="radix-:r1:">Open</button>'],
+    ["Base UI", '<button data-slot="button" data-base-ui-click-trigger="">Open</button>'],
+    ["React Aria", '<button data-slot="button" data-rac="">Open</button>'],
+  ])("is likely from data-slot elements built on %s with Tailwind", (_, html) => {
+    document.body.innerHTML = html;
+    expect(detectShadcn()).toMatchObject({ confidence: "likely" });
+  });
+
+  it("is not reported for data-slot elements without a known primitive library", () => {
+    document.body.innerHTML = '<button data-slot="button">Open</button>';
+    expect(detectShadcn()).toBeUndefined();
   });
 });
