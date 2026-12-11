@@ -81,6 +81,14 @@ const report = {
       ],
     },
     {
+      id: "sonner",
+      name: "Sonner",
+      category: "components",
+      modes: [],
+      confidence: "certain",
+      evidence: [{ kind: "check", label: "Sonner's injected toaster stylesheet" }],
+    },
+    {
       id: "turbopack",
       name: "Turbopack",
       category: "build",
@@ -149,17 +157,9 @@ globalThis.chrome = {
   storage: { local: { get: async () => ({}), set: async () => {} } },
 };
 
-const expandAnalytics = () => {
-  const toggle = [...document.querySelectorAll("button")].find((button) =>
-    /Show/.test(button.textContent),
-  );
-  if (!toggle) return setTimeout(expandAnalytics, 50);
-  toggle.click();
-};
 addEventListener("DOMContentLoaded", () => {
   const still = document.createElement("style");
   still.textContent =
     "*, ::before, ::after { transition: none !important; animation: none !important; }";
   document.head.append(still);
-  expandAnalytics();
 });

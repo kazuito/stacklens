@@ -20,6 +20,10 @@
         color: #ededed;
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
       }
+      .frame,
+      .glow {
+        translate: 0 -28px;
+      }
       .frame {
         position: absolute;
         inset: 0;
@@ -60,10 +64,11 @@
       }
       .popup {
         position: absolute;
-        left: 690px;
-        top: 142px;
+        right: 150px;
+        top: 114px;
         width: 360px;
         height: 600px;
+        transform-origin: top right;
         border: 0;
         background: #131212;
         box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22), 0 24px 64px rgb(0 0 0 / 0.9);
@@ -108,10 +113,13 @@
     <script>
       const popup = document.querySelector(".popup");
       popup.addEventListener("load", () => {
-        const body = popup.contentDocument.body;
+        const report = popup.contentDocument.querySelector("#root");
         new ResizeObserver(() => {
-          popup.style.height = `${body.scrollHeight}px`;
-        }).observe(body);
+          const height = Math.ceil(report.getBoundingClientRect().height);
+          const availableHeight = document.body.clientHeight - popup.offsetTop - 28;
+          popup.style.height = `${height}px`;
+          popup.style.scale = Math.min(1, availableHeight / height);
+        }).observe(report);
       });
     </script>
   </body>

@@ -1,4 +1,4 @@
-![StackLens: see the frontend stack of any page the moment you open the popup. The popup, opened from the StackLens button in a sketched Chrome toolbar, shows Next.js 16 App Router, React 19, Tailwind CSS 4, Radix UI and Vercel Analytics on ui.shadcn.com](.github/assets/hero.webp)
+![The StackLens popup for ui.shadcn.com shows the Next.js App Router, React, detected libraries, and a route from Vercel to Chrome](.github/assets/hero.webp)
 
 # StackLens
 
@@ -15,7 +15,7 @@ Available on the **[Chrome Web Store](https://chromewebstore.google.com/detail/s
 - **Private by design.** Runs only when you open the popup, with nothing but `activeTab` and `scripting`. Nothing leaves your browser.
 - **Share it.** Copy the report as Markdown or the popup as an image.
 
-![StackLens on nuxt.com showing Nuxt 4, Vue Router and Vue 3.5 in light mode, and on linear.app showing React Router 8 in Data mode with React 19, TanStack Query and MobX in dark mode](.github/assets/frameworks.webp)
+![StackLens shows Nuxt, Vue and Vercel on nuxt.com in light mode, alongside React Router, React and Cloudflare on linear.app in dark mode](.github/assets/frameworks.webp)
 
 ## Install
 
