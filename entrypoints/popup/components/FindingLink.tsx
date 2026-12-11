@@ -122,7 +122,7 @@ function Evidence({ finding }: { finding: Finding }) {
       )}
       {likely && (
         <p className="mt-2 border-t border-line pt-2 text-meta text-fg-faint">
-          Only heuristic signals matched, so this is a best guess.
+          Best guess, from heuristics only.
         </p>
       )}
     </>
