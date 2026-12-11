@@ -1,6 +1,7 @@
 import adobe from "@thesvg/icons/adobe";
 import akamai from "@thesvg/icons/akamai";
 import alpinejs from "@thesvg/icons/alpinejs";
+import amazonBadge from "@thesvg/icons/amazon-badge";
 import amp from "@thesvg/icons/amp";
 import amplitude from "@thesvg/icons/amplitude";
 import angular from "@thesvg/icons/angular";
@@ -198,6 +199,7 @@ const ICONS: Record<string, IconModule> = {
   "adobe-experience-manager": adobe,
   "adobe-tags": adobe,
   "akamai-mpulse": akamai,
+  "amazon-publisher-services": amazonBadge,
   "datadog-rum": datadog,
   drupal,
   "dynatrace-rum": dynatrace,
