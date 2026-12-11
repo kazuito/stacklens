@@ -1,7 +1,21 @@
+import css from "@thesvg/icons/css3";
+import html from "@thesvg/icons/html5";
+import javascript from "@thesvg/icons/javascript";
 import type { FrameworkFinding } from "@/lib/types";
+import { cn } from "../lib/cn";
 import { Badge, LikelyBadge } from "./Badge";
 import { FindingLink } from "./FindingLink";
+import { errorTile } from "./InspectError";
 import { Logo } from "./Logo";
+
+const WEB_PLATFORM_LOGOS = [
+  { name: "CSS", svg: css.svg, className: "z-10 translate-y-1.5 -rotate-10" },
+  { name: "HTML", svg: html.svg, className: "z-20" },
+  { name: "JavaScript", svg: javascript.svg, className: "z-10 translate-y-1.5 rotate-10" },
+].map(({ svg, ...logo }) => ({
+  ...logo,
+  src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+}));
 
 export function TopLayer({ finding }: { finding: FrameworkFinding }) {
   const hasBadges = finding.modes.length > 0 || finding.confidence === "likely";
@@ -42,8 +56,15 @@ export function TopLayer({ finding }: { finding: FrameworkFinding }) {
 
 export function NoFramework() {
   return (
-    <div className="py-4 text-center">
-      <h1 className="font-medium">No framework found</h1>
+    <div className="flex flex-col items-center py-4 text-center">
+      <div className="isolate flex h-15" aria-hidden="true">
+        {WEB_PLATFORM_LOGOS.map(({ name, src, className }) => (
+          <span key={name} className={cn(errorTile, "not-first:-ml-3", className)}>
+            <img src={src} alt="" className="size-9 object-contain opacity-80 saturate-50" />
+          </span>
+        ))}
+      </div>
+      <h1 className="mt-5 font-medium">No framework found</h1>
       <p className="mt-1 text-label text-fg-muted">
         The page is static HTML or uses a stack that isn't supported yet.
       </p>
