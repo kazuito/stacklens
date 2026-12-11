@@ -17,7 +17,7 @@ type Tile = (typeof ERROR_LOGOS)[number];
 type Positions = Record<Tile["id"], Point>;
 type Canvas = { main: HTMLElement; width: number; height: number; center: Point };
 
-const INITIAL_POSITIONS: Positions = { react: HOME, vue: HOME, svelte: HOME, angular: HOME };
+const INITIAL_POSITIONS: Positions = { vue: HOME, react: HOME, svelte: HOME, angular: HOME };
 
 export default function DraggableErrorLogos({ row }: { row: HTMLDivElement }) {
   const [canvas, setCanvas] = useState<Canvas | null>(null);
@@ -114,8 +114,8 @@ function LogoCanvas({ canvas }: { canvas: Canvas }) {
   );
 }
 
-function isReviewRevealed({ vue, svelte }: Positions) {
-  return !isDocked(vue) || !isDocked(svelte);
+function isReviewRevealed({ react, svelte }: Positions) {
+  return !isDocked(react) || !isDocked(svelte);
 }
 
 function isDocked({ x, y }: Point) {

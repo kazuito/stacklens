@@ -5,8 +5,8 @@ import { Logo } from "./Logo";
 const DraggableErrorLogos = lazy(() => import("./DraggableErrorLogos"));
 
 export const ERROR_LOGOS = [
-  { id: "react", name: "React", x: -72, y: 6, layer: 1, rotation: "-rotate-12" },
-  { id: "vue", name: "Vue", x: -24, y: 0, layer: 2, rotation: "-rotate-4" },
+  { id: "vue", name: "Vue", x: -72, y: 6, layer: 1, rotation: "-rotate-12" },
+  { id: "react", name: "React", x: -24, y: 0, layer: 2, rotation: "-rotate-4" },
   { id: "svelte", name: "Svelte", x: 24, y: 0, layer: 2, rotation: "rotate-4" },
   { id: "angular", name: "Angular", x: 72, y: 6, layer: 1, rotation: "rotate-12" },
 ] as const;
