@@ -8,6 +8,7 @@
   --color-bg-subtle: #fafafa;
   --color-bg-muted: #f2f2f2;
   --color-fg: #171717;
+  --color-fg-soft: #3e3e3e;
   --color-fg-muted: #666666;
   --color-fg-faint: #8f8f8f;
   --color-line: #ebebeb;
@@ -58,6 +59,7 @@
   --color-bg-subtle: #1b1a19;
   --color-bg-muted: #252422;
   --color-fg: #ededed;
+  --color-fg-soft: #c7c7c7;
   --color-fg-muted: #a1a1a1;
   --color-fg-faint: #707070;
   --color-line: #302e2c;
