@@ -23,7 +23,7 @@ export function LibraryChip({ finding }: { finding: LibraryFinding }) {
         </span>
         <Version value={finding.version} />
         {finding.modes.length > 0 && (
-          <span className="min-w-0 shrink-[100] truncate text-meta text-fg-faint">
+          <span className="min-w-0 shrink-100 truncate text-meta text-fg-faint">
             {finding.modes.join(", ")}
           </span>
         )}

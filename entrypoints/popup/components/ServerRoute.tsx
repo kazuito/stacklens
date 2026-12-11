@@ -258,7 +258,7 @@ function Machine({ node }: { node: PlacedHop }) {
 /** Lies on the top face along its edges, upright when seen from the lower right */
 function TopFace({ node: { kind, servers } }: { node: PlacedHop }) {
   return (
-    <span className="flex items-center gap-1 [transform:matrix(1,-0.5,1,0.5,0,0)]">
+    <span className="flex items-center gap-1 transform-[matrix(1,-0.5,1,0.5,0,0)]">
       {kind === "unknown" && <span className="text-title text-fg-faint">?</span>}
       {kind === "browser" && (
         <img src={currentBrowser().logo} alt="" className="size-6 object-contain" />

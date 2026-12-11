@@ -25,7 +25,7 @@ export function TopLayer({ finding }: { finding: FrameworkFinding }) {
       <span className="mx-auto grid size-15 place-items-center rounded-2xl border border-line bg-bg shadow-[0_2px_8px_-2px_rgb(0_0_0/0.1)]">
         <Logo id={finding.id} name={finding.name} size="stage" />
       </span>
-      <h1 className="mt-3 text-balance break-words text-[22px]/[1.2] font-semibold tracking-[-0.04em]">
+      <h1 className="mt-3 text-balance wrap-break-word text-[22px]/[1.2] font-semibold tracking-[-0.04em]">
         <FindingLink
           finding={finding}
           className="rounded-md"
