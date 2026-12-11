@@ -171,11 +171,14 @@ function evaluate(definition: Definition, ctx: DetectContext): Match | null {
   for (const signal of definition.signals ?? []) {
     const found = test(signal, ctx);
     if (!found) continue;
+    const key = JSON.stringify(found);
     if (signal.likely) found.likely = true;
     else certain = true;
     if (signal.mode) modes.push(signal.mode);
     fallbackVersion ??= signal.version;
-    evidence.push(found);
+    if (!evidence.some((item) => JSON.stringify({ ...item, likely: undefined }) === key)) {
+      evidence.push(found);
+    }
   }
 
   let version: string | undefined;

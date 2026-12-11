@@ -9,6 +9,44 @@ function hasGoogleTag(prefix: string): boolean {
   );
 }
 
+/** `gtag("config", id)` calls stay in `dataLayer` as `arguments` objects, even when gtag.js never loads */
+function hasGtagConfig(prefix: string): boolean {
+  const layer = readProp(win, "dataLayer");
+  return (
+    Array.isArray(layer) &&
+    layer.some(
+      (entry) =>
+        !!entry &&
+        typeof entry === "object" &&
+        entry[0] === "config" &&
+        typeof entry[1] === "string" &&
+        entry[1].startsWith(prefix),
+    )
+  );
+}
+
+function hasRequest(matches: (url: URL) => boolean): boolean {
+  return performance.getEntriesByType("resource").some(({ name }) => {
+    try {
+      return matches(new URL(name));
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** Sandboxed documents throw on `document.cookie` */
+function readCookies(): string {
+  try {
+    return document.cookie;
+  } catch {
+    return "";
+  }
+}
+
+const googleAnalyticsHost =
+  /^(?:www\.|region\d+\.)?google-analytics\.com$|^analytics\.google\.com$/;
+
 export const analyticsDefinitions: Definition[] = [
   {
     id: "marfeel",
@@ -176,17 +214,11 @@ export const analyticsDefinitions: Definition[] = [
       },
       {
         when: () =>
-          performance.getEntriesByType("resource").some(({ name }) => {
-            try {
-              const url = new URL(name);
-              return (
-                /^https?:$/.test(url.protocol) &&
-                url.pathname === "/com.snowplowanalytics.snowplow/tp2"
-              );
-            } catch {
-              return false;
-            }
-          }),
+          hasRequest(
+            (url) =>
+              /^https?:$/.test(url.protocol) &&
+              url.pathname === "/com.snowplowanalytics.snowplow/tp2",
+          ),
         label: "Snowplow collector request (/com.snowplowanalytics.snowplow/tp2)",
       },
     ],
@@ -341,9 +373,34 @@ export const analyticsDefinitions: Definition[] = [
         label: "G- measurement ID in google_tag_manager",
         mode: "GA4",
       },
-      { script: /googletagmanager\.com\/gtag\/js\?id=G-/, mode: "GA4" },
+      {
+        when: () => hasGtagConfig("G-"),
+        label: "gtag config for a G- measurement ID",
+        mode: "GA4",
+      },
+      {
+        when: () => hasGtagConfig("UA-"),
+        label: "gtag config for a UA- property",
+        mode: "Universal Analytics",
+      },
+      { script: /\/gtag\/js\?(?:[^#]*&)?id=G-/, mode: "GA4" },
       { script: /google-analytics\.com\/(?:analytics|ga|urchin)\.js/, mode: "Universal Analytics" },
+      {
+        when: () =>
+          hasRequest(
+            (url) => googleAnalyticsHost.test(url.hostname) && url.pathname === "/g/collect",
+          ),
+        label: "GA4 hit (google-analytics.com/g/collect)",
+        mode: "GA4",
+      },
       { global: "gaGlobal" },
+      {
+        when: () => /(?:^|;\s*)_ga_[A-Z0-9]{6,}=/.test(readCookies()),
+        label: "_ga_ cookie of a GA4 property",
+        likely: true,
+        mode: "GA4",
+      },
+      { script: /googletagmanager\.com\/gtag\/js(?:$|[?#](?![^#]*\bid=))/, likely: true },
     ],
   },
   {

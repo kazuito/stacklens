@@ -85,6 +85,85 @@ describe("Google tags", () => {
 
     expect(runAll(analyticsDefinitions).has("google-tag-manager")).toBe(true);
   });
+
+  it("reads a GA4 config queued in dataLayer before gtag.js loads", () => {
+    const dataLayer: unknown[] = [];
+    vi.stubGlobal("dataLayer", dataLayer);
+    function gtag(..._args: unknown[]) {
+      // biome-ignore lint/complexity/noArguments: gtag.js only reads `arguments` objects
+      dataLayer.push(arguments);
+    }
+    gtag("js", new Date());
+    gtag("config", "G-ABC123");
+
+    expect(runAll(analyticsDefinitions).libraries.get("google-analytics")).toMatchObject({
+      confidence: "certain",
+      modes: ["GA4"],
+    });
+  });
+
+  it("ignores dataLayer events that are not gtag config calls", () => {
+    vi.stubGlobal("dataLayer", [{ event: "gtm.js" }, ["config", "AW-123"]]);
+
+    expect(runAll(analyticsDefinitions).has("google-analytics")).toBe(false);
+  });
+
+  it("reports GA4 from a hit sent to the collect endpoint", () => {
+    vi.spyOn(performance, "getEntriesByType").mockReturnValue([
+      {
+        name: "https://region1.google-analytics.com/g/collect?v=2&tid=G-ABC123",
+        initiatorType: "fetch",
+      },
+    ] as PerformanceResourceTiming[]);
+
+    expect(runAll(analyticsDefinitions).libraries.get("google-analytics")).toMatchObject({
+      confidence: "certain",
+      modes: ["GA4"],
+    });
+  });
+
+  it("finds a G- tag served through a first-party gateway", () => {
+    document.head.innerHTML =
+      '<script src="https://example.com/metrics/gtag/js?id=G-ABC123"></script>';
+
+    expect(runAll(analyticsDefinitions).libraries.get("google-analytics")?.confidence).toBe(
+      "certain",
+    );
+  });
+
+  it("is only likely from a bare gtag.js or a _ga_ cookie", () => {
+    document.head.innerHTML = '<script src="https://www.googletagmanager.com/gtag/js"></script>';
+    expect(runAll(analyticsDefinitions).libraries.get("google-analytics")?.confidence).toBe(
+      "likely",
+    );
+
+    document.head.innerHTML = "";
+    vi.spyOn(document, "cookie", "get").mockReturnValue(
+      "_gid=GA1.2.1; _ga_ABC123=GS1.1.1700000000.1.0.1700000000.0.0.0",
+    );
+    expect(runAll(analyticsDefinitions).libraries.get("google-analytics")).toMatchObject({
+      confidence: "likely",
+      modes: ["GA4"],
+    });
+  });
+
+  it("lists gtag.js once when the bare loader and a G- tag share its URL", () => {
+    document.head.innerHTML = [
+      '<script src="https://www.googletagmanager.com/gtag/js"></script>',
+      '<script src="https://www.googletagmanager.com/gtag/js?id=G-ABC123"></script>',
+    ].join("");
+
+    expect(runAll(analyticsDefinitions).libraries.get("google-analytics")?.evidence).toEqual([
+      { kind: "script", url: "https://www.googletagmanager.com/gtag/js" },
+    ]);
+  });
+
+  it("does not take a Google Ads gtag.js for Analytics", () => {
+    document.head.innerHTML =
+      '<script src="https://www.googletagmanager.com/gtag/js?id=AW-123"></script>';
+
+    expect(runAll(analyticsDefinitions).has("google-analytics")).toBe(false);
+  });
 });
 
 describe("Microsoft Clarity", () => {
