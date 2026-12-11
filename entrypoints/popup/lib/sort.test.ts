@@ -18,6 +18,32 @@ describe("sortFrameworks", () => {
     expect(input.map((finding) => finding.id)).toEqual(["react", "react-router", "next"]);
   });
 
+  it("puts the runtime a framework ships with directly under it", () => {
+    const input = [
+      framework({ id: "drupal", role: "meta" }),
+      framework({ id: "react" }),
+      framework({ id: "lit" }),
+      framework({ id: "jquery" }),
+    ];
+
+    expect(sortFrameworks(input).map((finding) => finding.id)).toEqual([
+      "drupal",
+      "jquery",
+      "react",
+      "lit",
+    ]);
+  });
+
+  it("ignores the runtime of a widget framework", () => {
+    const input = [
+      framework({ id: "lit" }),
+      framework({ id: "react" }),
+      framework({ id: "next", role: "meta", modes: ["Widget"] }),
+    ];
+
+    expect(sortFrameworks(input).map((finding) => finding.id)).toEqual(["lit", "react", "next"]);
+  });
+
   it("places widget frameworks after the page's frameworks", () => {
     const input = [
       framework({ id: "vue", role: "router", modes: ["Widget"] }),
