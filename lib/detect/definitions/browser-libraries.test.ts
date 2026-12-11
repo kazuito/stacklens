@@ -103,6 +103,38 @@ it.each(["Rx", "rxjs"])("recognizes the RxJS browser build under %s", (namespace
   expect(finding("rxjs")?.version).toBeUndefined();
 });
 
+it("tells Lodash apart from Underscore and other functions named _", () => {
+  const gettext = Object.assign(() => "", { VERSION: "1.0.0" });
+  vi.stubGlobal("_", gettext);
+  expect(finding("lodash")).toBeUndefined();
+
+  const underscore = Object.assign(() => {}, {
+    VERSION: "1.13.7",
+    noConflict: method,
+    clone: method,
+  });
+  vi.stubGlobal("_", underscore);
+  expect(finding("lodash")).toBeUndefined();
+
+  const lodashApi = { runInContext: method, cloneDeep: method, noConflict: method };
+  vi.stubGlobal(
+    "_",
+    Object.assign(() => {}, lodashApi, { VERSION: "4.18.1" }),
+  );
+  expect(finding("lodash")).toMatchObject({
+    category: "other",
+    version: "4.18.1",
+    confidence: "certain",
+  });
+
+  vi.stubGlobal("_", underscore);
+  vi.stubGlobal(
+    "lodash",
+    Object.assign(() => {}, lodashApi, { VERSION: "4.17.21" }),
+  );
+  expect(finding("lodash")).toMatchObject({ version: "4.17.21" });
+});
+
 it("reads the RxJS release from its exact package URL", () => {
   document.head.innerHTML =
     '<script src="https://example.test/proxy?src=https://unpkg.com/rxjs@7.8.2/dist/bundles/rxjs.umd.min.js"></script>';

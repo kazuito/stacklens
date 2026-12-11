@@ -126,6 +126,7 @@ const HOMEPAGES: Record<string, string> = {
   litespeed: "https://www.litespeedtech.com",
   livewire: "https://livewire.laravel.com",
   "locomotive-scroll": "https://scroll.locomotive.ca",
+  lodash: "https://lodash.com",
   logrocket: "https://logrocket.com",
   lottie: "https://lottie.airbnb.tech",
   mantine: "https://mantine.dev",

@@ -74,6 +74,7 @@ import line from "@thesvg/icons/line";
 import linkedin from "@thesvg/icons/linkedin";
 import lit from "@thesvg/icons/lit";
 import livewire from "@thesvg/icons/livewire";
+import lodash from "@thesvg/icons/lodash";
 import lottiefiles from "@thesvg/icons/lottiefiles";
 import mantine from "@thesvg/icons/mantine";
 import mapbox from "@thesvg/icons/mapbox";
@@ -298,6 +299,7 @@ const ICONS: Record<string, IconModule> = {
   jquery,
   lit,
   livewire,
+  lodash,
   lottie: lottiefiles,
   mantine,
   mobx,

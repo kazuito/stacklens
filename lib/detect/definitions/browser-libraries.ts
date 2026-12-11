@@ -7,6 +7,17 @@ const marionette = derive(() =>
   ),
 );
 
+const lodash = derive(() =>
+  ["_", "lodash"].find((path) => {
+    const candidate = readProp(win, path);
+    return (
+      typeof candidate === "function" &&
+      hasMethods(candidate, "runInContext", "cloneDeep", "noConflict") &&
+      versionString(readProp(candidate, "VERSION")) !== undefined
+    );
+  }),
+);
+
 const canLegacy = () => hasMethods(readProp(win, "can"), "Component", "Map");
 
 const hasReveal = () => {
@@ -71,6 +82,23 @@ export const browserLibraryDefinitions: Definition[] = [
     when: () => hasMethods(readProp(win, "Handlebars"), "template", "registerHelper"),
     signals: [{ global: "Handlebars" }],
     version: [globalVersion("Handlebars.VERSION")],
+  },
+  {
+    id: "lodash",
+    name: "Lodash",
+    category: "other",
+    signals: [
+      { when: lodash, label: "Lodash runInContext and cloneDeep (window._ or window.lodash)" },
+    ],
+    version: [
+      {
+        label: "Lodash VERSION",
+        read: (ctx) => {
+          const path = lodash(ctx);
+          return path ? versionString(readProp(win, `${path}.VERSION`)) : undefined;
+        },
+      },
+    ],
   },
   {
     id: "prototype",
