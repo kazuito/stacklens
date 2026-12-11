@@ -21,6 +21,7 @@ A shot is a list of steps joined with " > ". Without shots, only the initial pop
 --theme <name>    light, dark or both (default: both)
 --out <dir>       where the PNGs go (default: .output/popup-shots)
 --no-build        reuse the current .output/chrome-mv3
+--query <params>  extra query string for popup.html, e.g. variant=b to switch a temporary design variant
 --serve           keep serving the popup and print its URL instead of taking shots`;
 
 const WIDTH = 360;
@@ -45,6 +46,7 @@ const { values: options, positionals } = parseArgs({
     out: { type: "string", default: join(ROOT, ".output/popup-shots") },
     build: { type: "boolean", default: true },
     serve: { type: "boolean", default: false },
+    query: { type: "string", default: "" },
     help: { type: "boolean", short: "h", default: false },
   },
 });
@@ -110,7 +112,8 @@ const server = createServer((request, response) => {
   );
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
-const popupUrl = (theme) => `http://127.0.0.1:${server.address().port}/popup.html?theme=${theme}`;
+const popupUrl = (theme) =>
+  `http://127.0.0.1:${server.address().port}/popup.html?theme=${theme}${options.query ? `&${options.query}` : ""}`;
 
 if (options.serve) {
   console.log(popupUrl(options.theme === "both" ? "dark" : options.theme));
