@@ -2,6 +2,25 @@
 
 Notable changes to StackLens. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.2] - 2026-12-12
+
+### Added
+
+- **Served by.** See which CDN, hosting platform and web server the page's response headers identify. Hover a provider to see the matching header. The same findings appear in Markdown exports.
+- New detectors for Forem, Lodash, Monaco Editor, Recharts, Sonner and Vaul, plus more consent, analytics, advertising and support tools.
+
+### Changed
+
+- Framework stacks prioritize the framework's own runtime among runtime layers. The popup shows HTML, CSS and JavaScript when it finds no framework.
+- The rendering badge stacks SSR and SSG when the page's HTML confirms server rendering but leaves the timing uncertain.
+- StackLens recognizes more shadcn/ui setups built with React Aria and can find Google Analytics from queued configuration or collection requests.
+
+### Fixed
+
+- Next.js App Router pages with an RSC payload and `Cache-Control: no-store` are classified as SSR when there is no prerendering signal.
+- Sonner and Recharts no longer trigger React Aria and Redux detections through their own compatibility markers and internal stores.
+- More third-party widget bundles are distinguished from the page's own bundler.
+
 ## [0.1.1] - 2026-12-10
 
 ### Added
@@ -40,5 +59,6 @@ First release.
 - **Light and dark themes**, following the system or set by hand.
 - **Private by design.** Runs only when you open the popup, with nothing but the `activeTab` and `scripting` permissions. Nothing leaves your browser.
 
+[0.1.2]: https://github.com/kazuito/stacklens/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/kazuito/stacklens/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/kazuito/stacklens/releases/tag/v0.1.0
