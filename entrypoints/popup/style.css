@@ -12,6 +12,8 @@
   --color-fg-faint: #8f8f8f;
   --color-line: #ebebeb;
   --color-line-strong: #d4d4d4;
+  --color-badge-top: #fafafa;
+  --color-badge-bottom: #e8e8e8;
   --color-link: #0068d6;
   --color-ok: #45a557;
   --color-info: #5b8def;
@@ -60,6 +62,8 @@
   --color-fg-faint: #707070;
   --color-line: #302e2c;
   --color-line-strong: #484542;
+  --color-badge-top: #3e3c39;
+  --color-badge-bottom: #252422;
   --color-link: #52a8ff;
   --share-lightness: 0.72;
 }
