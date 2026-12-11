@@ -17,7 +17,7 @@ export function LayerPlate({ finding, depth }: LayerPlateProps) {
   return (
     <li
       className={cn(
-        "flex h-8 items-center gap-2 rounded-b-lg border border-t-0 border-line bg-bg-subtle px-3",
+        "flex h-8 items-center gap-2 border border-t-0 border-line bg-bg-subtle px-3",
         INSET[Math.min(depth, INSET.length - 1)],
       )}
     >

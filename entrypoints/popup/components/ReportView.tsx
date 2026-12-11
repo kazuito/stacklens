@@ -32,7 +32,7 @@ export function ReportView({ report, onRescan }: ReportViewProps) {
         {top ? <TopLayer finding={top} /> : <NoFramework />}
       </Stage>
       {rest.length > 0 && (
-        <ol>
+        <ol className="relative isolate before:absolute before:inset-y-0 before:left-0 before:w-1/2 before:-scale-x-100 after:absolute after:inset-y-0 after:right-0 after:w-1/2 before:-z-1 after:-z-1 before:bg-[repeating-linear-gradient(-45deg,var(--color-hatch)_0_1px,transparent_1px_5px)] after:bg-[repeating-linear-gradient(-45deg,var(--color-hatch)_0_1px,transparent_1px_5px)] before:mask-[linear-gradient(to_bottom,black,transparent)] after:mask-[linear-gradient(to_bottom,black,transparent)]">
           {rest.map((finding, index) => (
             <LayerPlate key={finding.id} finding={finding} depth={index} />
           ))}
