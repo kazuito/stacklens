@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { runnerImport } from "vite";
 
 const PER_PAGE = 24;
 const COLUMNS = 3;
@@ -236,7 +237,11 @@ render();
 const globals = globalThis as Record<string, unknown>;
 globals.window ??= globalThis;
 const { definitions } = await import("../lib/detect/definitions/index");
-const { logoFor, logoIds } = await import("../lib/logos");
+const { module: logos } = await runnerImport<typeof import("../lib/logos")>("./lib/logos.ts", {
+  configFile: false,
+  logLevel: "error",
+});
+const { logoFor, logoIds } = logos;
 
 const entries: Entry[] = definitions.map((definition) => ({
   id: definition.id,

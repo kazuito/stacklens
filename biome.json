@@ -2,7 +2,14 @@
   "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "vcs": { "enabled": false },
   "files": {
-    "includes": ["**", "!**/.output", "!**/coverage", "!**/.wxt", "!**/node_modules"]
+    "includes": [
+      "**",
+      "!**/.output",
+      "!**/coverage",
+      "!**/.wxt",
+      "!**/node_modules",
+      "!assets/logos"
+    ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 100 },
   "linter": { "enabled": true, "rules": { "preset": "recommended" } },

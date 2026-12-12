@@ -1,6 +1,7 @@
 import adobe from "@thesvg/icons/adobe";
 import adroll from "@thesvg/icons/adroll";
 import akamai from "@thesvg/icons/akamai";
+import alibaba from "@thesvg/icons/alibaba";
 import alpinejs from "@thesvg/icons/alpinejs";
 import amazonBadge from "@thesvg/icons/amazon-badge";
 import amp from "@thesvg/icons/amp";
@@ -32,6 +33,7 @@ import d3 from "@thesvg/icons/d3";
 import datadog from "@thesvg/icons/datadog";
 import deno from "@thesvg/icons/deno";
 import docusaurus from "@thesvg/icons/docusaurus";
+import dotnet from "@thesvg/icons/dotnet";
 import drupal from "@thesvg/icons/drupal";
 import dynatrace from "@thesvg/icons/dynatrace";
 import elm from "@thesvg/icons/elm";
@@ -80,10 +82,12 @@ import lottiefiles from "@thesvg/icons/lottiefiles";
 import mantine from "@thesvg/icons/mantine";
 import mapbox from "@thesvg/icons/mapbox";
 import maplibre from "@thesvg/icons/maplibre";
+import markdown from "@thesvg/icons/markdown";
 import marko from "@thesvg/icons/marko";
 import matomo from "@thesvg/icons/matomo";
 import meta from "@thesvg/icons/meta";
 import meteor from "@thesvg/icons/meteor";
+import microsoft from "@thesvg/icons/microsoft";
 import microsoftBing from "@thesvg/icons/microsoft-bing";
 import mithril from "@thesvg/icons/mithril";
 import mixpanel from "@thesvg/icons/mixpanel";
@@ -102,6 +106,7 @@ import osano from "@thesvg/icons/osano";
 import pandacss from "@thesvg/icons/pandacss";
 import pantheon from "@thesvg/icons/pantheon";
 import parcel from "@thesvg/icons/parcel";
+import parsedotly from "@thesvg/icons/parsedotly";
 import phaser from "@thesvg/icons/phaser";
 import phoenixFramework from "@thesvg/icons/phoenix-framework";
 import pinia from "@thesvg/icons/pinia";
@@ -111,6 +116,7 @@ import plausibleAnalytics from "@thesvg/icons/plausible-analytics";
 import polymerProject from "@thesvg/icons/polymer-project";
 import posthog from "@thesvg/icons/posthog";
 import preact from "@thesvg/icons/preact";
+import primefaces from "@thesvg/icons/primefaces";
 import qualtrics from "@thesvg/icons/qualtrics";
 import quasar from "@thesvg/icons/quasar";
 import qwik from "@thesvg/icons/qwik";
@@ -131,6 +137,7 @@ import riot from "@thesvg/icons/riot";
 import rspack from "@thesvg/icons/rspack";
 import rxjs from "@thesvg/icons/rxjs";
 import salesforce from "@thesvg/icons/salesforce";
+import segmentBadge from "@thesvg/icons/segment-badge";
 import sencha from "@thesvg/icons/sencha";
 import sentry from "@thesvg/icons/sentry";
 import shadcnUi from "@thesvg/icons/shadcn-ui";
@@ -152,6 +159,7 @@ import tiktok from "@thesvg/icons/tiktok";
 import transifex from "@thesvg/icons/transifex";
 import turbo from "@thesvg/icons/turbo";
 import turbopack from "@thesvg/icons/turbopack";
+import twitter from "@thesvg/icons/twitter";
 import type { IconModule } from "@thesvg/icons/types";
 import umami from "@thesvg/icons/umami";
 import unocss from "@thesvg/icons/unocss";
@@ -161,6 +169,7 @@ import vite from "@thesvg/icons/vite";
 import vitepress from "@thesvg/icons/vitepress";
 import vue from "@thesvg/icons/vue";
 import vuetify from "@thesvg/icons/vuetify";
+import vwo from "@thesvg/icons/vwo";
 import webflow from "@thesvg/icons/webflow";
 import webpack from "@thesvg/icons/webpack";
 import wix from "@thesvg/icons/wix";
@@ -247,6 +256,11 @@ const ICONS: Record<string, IconModule> = {
   "vercel-speed-insights": vercel,
   "x-pixel": x,
   "yandex-metrica": yandex,
+  vwo: { ...vwo, variants: { ...vwo.variants, dark: vwo.svg.replace("#26134d", "#ffffff") } },
+  parsely: parsedotly,
+  segment: segmentBadge,
+  prime: primefaces,
+  vuex: vue,
   amp,
   antd: antDesign,
   backbone: backbonedotjs,
@@ -375,8 +389,6 @@ const ICONS: Record<string, IconModule> = {
   "wp-engine": wpEngine,
 };
 
-export const logoIds = Object.keys(ICONS);
-
 /** Logos with dark fills and no dark variant; the popup inverts them on dark backgrounds */
 const INVERT_ON_DARK = new Set([
   "fly",
@@ -404,6 +416,15 @@ const INVERT_ON_DARK = new Set([
   "handlebars",
   "mithril",
   "phaser",
+  "canjs",
+  "mustache",
+  "rudderstack",
+  "onetrust",
+  "piano",
+  "prime",
+  "medallia-digital",
+  "tealium-iq",
+  "hls-js",
 ]);
 
 /** Logos that lose detail at 14px use the mono mark in the brand color */
@@ -419,16 +440,68 @@ function dataUri(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+/** Logos theSVG lacks, as `assets/logos/<id>.(svg|png)`, with an optional `<id>.dark.(svg|png)` */
+const CUSTOM_FILES = import.meta.glob<string>("../assets/logos/*.{svg,png}", {
+  eager: true,
+  query: "?inline",
+  import: "default",
+});
+
+const CUSTOM = new Map<string, { light?: string; dark?: string }>();
+for (const [path, uri] of Object.entries(CUSTOM_FILES)) {
+  const match = path.match(/([^/]+?)(\.dark)?\.(svg|png)$/);
+  if (!match?.[1]) continue;
+  const entry = CUSTOM.get(match[1]) ?? {};
+  entry[match[2] ? "dark" : "light"] = uri;
+  CUSTOM.set(match[1], entry);
+}
+
+/** Ids that show the logo of another id of the same brand */
+const SAME_LOGO: Record<string, string> = {
+  "marketo-munchkin": "marketo-measure",
+};
+
+/**
+ * Stand-ins until the project's own logo turns up: the logo of its maker or of what it builds on,
+ * as a theSVG icon or another id whose logo it borrows
+ */
+const STAND_INS: Record<string, IconModule | string> = {
+  ajaxpro: dotnet,
+  alloyui: "liferay",
+  fluent: microsoft,
+  "hogan-js": twitter,
+  iis: microsoft,
+  sonner: "vaul",
+  strapdown: markdown,
+  tengine: alibaba,
+};
+
+export const logoIds = [
+  ...new Set([
+    ...Object.keys(ICONS),
+    ...CUSTOM.keys(),
+    ...Object.keys(SAME_LOGO),
+    ...Object.keys(STAND_INS),
+  ]),
+];
+
 export function logoFor(id: string): Logo | null {
-  const icon = ICONS[id];
+  const standIn = STAND_INS[id];
+  const source = typeof standIn === "string" ? standIn : (SAME_LOGO[id] ?? id);
+  const invertOnDark = INVERT_ON_DARK.has(source);
+  const custom = CUSTOM.get(source);
+  if (custom?.light) {
+    return { light: custom.light, dark: custom.dark ?? custom.light, invertOnDark };
+  }
+  const icon = typeof standIn === "object" ? standIn : ICONS[source];
   if (!icon) return null;
   const { variants } = icon;
-  const mark = BRAND_MARK.has(id)
+  const mark = BRAND_MARK.has(source)
     ? variants.mono?.replace("<svg ", `<svg fill="#${icon.hex}" color="#${icon.hex}" `)
     : undefined;
   return {
     light: dataUri(mark ?? variants.light ?? variants.icon ?? variants.default ?? icon.svg),
     dark: dataUri(mark ?? variants.dark ?? variants.icon ?? variants.default ?? icon.svg),
-    invertOnDark: INVERT_ON_DARK.has(id),
+    invertOnDark,
   };
 }
