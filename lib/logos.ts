@@ -37,7 +37,6 @@ import dotnet from "@thesvg/icons/dotnet";
 import drupal from "@thesvg/icons/drupal";
 import dynatrace from "@thesvg/icons/dynatrace";
 import elm from "@thesvg/icons/elm";
-import ember from "@thesvg/icons/ember";
 import envoy from "@thesvg/icons/envoy";
 import fastly from "@thesvg/icons/fastly";
 import fathom from "@thesvg/icons/fathom";
@@ -306,7 +305,6 @@ const ICONS: Record<string, IconModule> = {
   bulma,
   "css-modules": cssModules,
   docusaurus,
-  ember,
   fresh,
   gatsby,
   gsap,
@@ -342,7 +340,10 @@ const ICONS: Record<string, IconModule> = {
   rspack,
   shadcn: shadcnUi,
   shopify,
-  solid,
+  solid: {
+    ...solid,
+    variants: { ...solid.variants, dark: solid.svg.replace("#2C4F7C", "#76B3E1") },
+  },
   stimulus,
   "styled-components": styledComponents,
   svelte,
@@ -358,7 +359,13 @@ const ICONS: Record<string, IconModule> = {
   vitepress,
   vue,
   "vue-router": vue,
-  vuetify,
+  vuetify: {
+    ...vuetify,
+    variants: {
+      ...vuetify.variants,
+      default: vuetify.svg.replace(/<circle[^>]*fill="white"\/>/, ""),
+    },
+  },
   webpack,
   akamai,
   "amazon-s3": awsAmazonSimpleStorageService,
@@ -425,6 +432,11 @@ const INVERT_ON_DARK = new Set([
   "medallia-digital",
   "tealium-iq",
   "hls-js",
+  "common-room",
+  "locomotive-scroll",
+  "forem",
+  "klaviyo",
+  "mootools",
 ]);
 
 /** Logos that lose detail at 14px use the mono mark in the brand color */
