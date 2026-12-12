@@ -1,5 +1,5 @@
 import type { Definition } from "../definition";
-import { hasMethods, win } from "../page";
+import { hasMethods, readProp, win } from "../page";
 
 const injectedStyle = (selector: string) => () =>
   [...document.querySelectorAll("style")].some((style) =>
@@ -166,5 +166,37 @@ export const componentDefinitions: Definition[] = [
       { global: "MonacoEnvironment", likely: true },
     ],
     version: [{ script: /\/monaco-editor[@/](\d+\.\d+\.\d+(?:-[\w.-]+)?)\/(?:dev|esm|min)\/vs\// }],
+  },
+  {
+    id: "popper",
+    name: "Popper",
+    category: "components",
+    signals: [
+      {
+        when: () => hasMethods(win, "Popper.createPopper", "Popper.popperGenerator"),
+        label: "window.Popper with createPopper",
+        version: "2.x",
+      },
+      {
+        when: () =>
+          typeof readProp(win, "Popper") === "function" &&
+          Array.isArray(readProp(win, "Popper.placements")) &&
+          typeof readProp(win, "Popper.Defaults") === "object",
+        label: "window.Popper constructor with placements",
+        version: "1.x",
+      },
+      { attribute: /^data-popper-(?:placement|reference-hidden|escaped)$/, version: "2.x" },
+      { attribute: /^x-placement$/, likely: true },
+    ],
+    version: [
+      {
+        script:
+          /^https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/(?:popper\.js|@popperjs\/core)@(\d+\.\d+\.\d+(?:-[\w.-]+)?)\/dist\/(?:esm\/index|(?:(?:umd|esm|cjs)\/)?popper(?:-lite|-base)?(?:\.min)?)\.js(?:[?#]|$)/,
+      },
+      {
+        script:
+          /^https?:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/popper\.js\/(\d+\.\d+\.\d+(?:-[\w.-]+)?)\/(?:(?:umd|esm|cjs)\/)?popper(?:-lite|-base)?(?:\.min)?\.js(?:[?#]|$)/,
+      },
+    ],
   },
 ];

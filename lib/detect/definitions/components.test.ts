@@ -125,3 +125,60 @@ describe("shadcn/ui", () => {
     expect(detectShadcn()).toBeUndefined();
   });
 });
+
+describe("Popper", () => {
+  const detectPopper = () => runAll(componentDefinitions).libraries.get("popper");
+
+  it("finds Popper 2 from its UMD global", () => {
+    vi.stubGlobal("Popper", { createPopper: vi.fn(), popperGenerator: vi.fn() });
+    expect(detectPopper()).toMatchObject({ confidence: "certain", version: "2.x" });
+  });
+
+  it("finds Popper 1 from its constructor", () => {
+    const Popper = Object.assign(vi.fn(), { placements: ["top"], Defaults: {} });
+    vi.stubGlobal("Popper", Popper);
+    expect(detectPopper()).toMatchObject({ confidence: "certain", version: "1.x" });
+  });
+
+  it("finds a bundled Popper 2 from the attributes it writes on a positioned element", () => {
+    document.body.innerHTML = '<div class="tooltip" data-popper-placement="top"></div>';
+    expect(detectPopper()).toMatchObject({ confidence: "certain", version: "2.x" });
+  });
+
+  it("is only likely, without a version, from the x-placement attribute", () => {
+    document.body.innerHTML = '<div role="tooltip" x-placement="bottom"></div>';
+    const popper = detectPopper();
+    expect(popper).toMatchObject({ confidence: "likely" });
+    expect(popper?.version).toBeUndefined();
+  });
+
+  it("keeps the first matching generation's fallback version", () => {
+    vi.stubGlobal("Popper", Object.assign(vi.fn(), { placements: ["top"], Defaults: {} }));
+    document.body.innerHTML = '<div data-popper-placement="top"></div>';
+    expect(detectPopper()?.version).toBe("1.x");
+  });
+
+  it("prefers the exact version from the script URL over the global's fallback", () => {
+    vi.stubGlobal("Popper", { createPopper: vi.fn(), popperGenerator: vi.fn() });
+    document.head.innerHTML =
+      '<script src="https://unpkg.com/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>';
+    expect(detectPopper()?.version).toBe("2.11.8");
+  });
+
+  it.each([
+    ["https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js", "1.16.1"],
+    ["https://unpkg.com/@popperjs/core@2.11.8/dist/umd/popper.min.js", "2.11.8"],
+    ["https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.8/umd/popper-lite.min.js", "2.11.8"],
+    ["https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper-base.min.js", "2.11.8"],
+    ["https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/esm/index.js", "2.11.8"],
+  ])("reads the version from %s", (src, version) => {
+    document.head.innerHTML = `<script src="${src}"></script>`;
+    expect(detectPopper()).toMatchObject({ confidence: "certain", version });
+  });
+
+  it("ignores an unrelated Popper global and Bootstrap's own data-bs-popper", () => {
+    vi.stubGlobal("Popper", { name: "popper" });
+    document.body.innerHTML = '<ul class="dropdown-menu" data-bs-popper="static"></ul>';
+    expect(detectPopper()).toBeUndefined();
+  });
+});

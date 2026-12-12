@@ -188,6 +188,7 @@ const HOMEPAGES: Record<string, string> = {
   plausible: "https://plausible.io",
   plyr: "https://plyr.io",
   polymer: "https://polymer-library.polymer-project.org",
+  popper: "https://www.npmjs.com/package/@popperjs/core",
   posthog: "https://posthog.com",
   preact: "https://preactjs.com",
   prime: "https://primefaces.org",
