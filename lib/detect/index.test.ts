@@ -139,6 +139,16 @@ describe("detect", () => {
     expect(report.libraries.find((finding) => finding.id === "generator")).toBeUndefined();
   });
 
+  it("skips the generator when a framework was found from it", async () => {
+    stubFetch();
+    document.head.innerHTML = '<meta name="generator" content="HubSpot">';
+
+    const report = await detect();
+
+    expect(report.frameworks.map(({ id }) => id)).toContain("hubspot-cms");
+    expect(report.libraries.find((finding) => finding.id === "generator")).toBeUndefined();
+  });
+
   it("names the servers even when the page is an error response", async () => {
     stubFetch({
       [location.href]: () =>

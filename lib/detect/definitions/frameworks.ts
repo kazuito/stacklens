@@ -2,7 +2,7 @@
 
 import { WIDGET_MODE } from "../../types";
 import { type Definition, type DetectContext, derive } from "../definition";
-import { hasAttributeMatching, readProp, sameOriginScriptPath, win } from "../page";
+import { hasAttributeMatching, hasComment, readProp, sameOriginScriptPath, win } from "../page";
 import { isWidgetRoot } from "../widgets";
 
 const preactRoots = derive(({ snapshot }) =>
@@ -19,14 +19,6 @@ function isOxygen(ctx: DetectContext): boolean {
       'link[href*="cdn.shopify.com/oxygen"], script[src*="cdn.shopify.com/oxygen"]',
     )
   );
-}
-
-function hasComment(pattern: RegExp): boolean {
-  const walker = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (pattern.test((node as Comment).data)) return true;
-  }
-  return false;
 }
 
 function highestVersion(versions: unknown): string | undefined {
@@ -373,6 +365,12 @@ export const frameworkDefinitions: Definition[] = [
       },
     ],
     version: [{ meta: "generator", pattern: /^Liferay (?:Portal |DXP )?(\d+(?:\.\d+)*)(?:\s|$)/i }],
+  },
+  {
+    id: "hubspot-cms",
+    name: "HubSpot CMS",
+    role: "meta",
+    signals: [{ meta: "generator", pattern: /^HubSpot$/ }],
   },
   {
     id: "webflow",

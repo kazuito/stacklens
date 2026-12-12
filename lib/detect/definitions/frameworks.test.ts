@@ -98,6 +98,27 @@ describe("Preact and Fresh", () => {
 
     expect(detectFrameworks().frameworks.get("preact")?.modes).toEqual(["Widget"]);
   });
+
+  it.each(["hs-banner-parent", "transcend-consent-manager", "fides-overlay"])(
+    "labels Preact detected only inside #%s",
+    (id) => {
+      document.body.innerHTML = `<div id="${id}"><div></div></div>`;
+      const element = document.querySelector(`#${id} > div`);
+      (element as any).__k = { __e: element, __k: [] };
+
+      expect(detectFrameworks().frameworks.get("preact")?.modes).toEqual(["Widget"]);
+    },
+  );
+});
+
+describe("HubSpot CMS", () => {
+  it("needs the exact generator meta", () => {
+    document.head.innerHTML = '<meta name="generator" content="HubSpot">';
+    expect(detectFrameworks().frameworks.get("hubspot-cms")?.confidence).toBe("certain");
+
+    document.head.innerHTML = '<meta name="generator" content="HubSpot Theme Builder">';
+    expect(detectFrameworks().has("hubspot-cms")).toBe(false);
+  });
 });
 
 describe("Lit", () => {

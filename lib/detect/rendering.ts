@@ -260,6 +260,7 @@ const HYDRATION_MARKERS: [string | (() => string), (html: string) => boolean][] 
   ["Astro", (html) => /<astro-island\b[^>]*\sssr[\s=>]/.test(html)],
   ["Lit", (html) => html.includes("<!--lit-part")],
   ["Marko", (html) => html.includes("<!--M_")],
+  ["Remix", (html) => /<!--\s*rmx:[hf]:/.test(html)],
 ];
 
 function markerSignals(html: string): RenderingSignal[] {

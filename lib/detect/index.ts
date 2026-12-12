@@ -12,8 +12,12 @@ import { readStyleSources } from "./styles";
 function detectGenerator(collector: Collector) {
   const generator = meta("generator");
   if (!generator) return;
-  const detected = [...collector.frameworks.values()].map((finding) => finding.name.toLowerCase());
-  if (detected.some((name) => generator.toLowerCase().startsWith(name))) return;
+  const covered = [...collector.frameworks.values()].some(
+    (finding) =>
+      generator.toLowerCase().startsWith(finding.name.toLowerCase()) ||
+      finding.evidence.some((item) => item.kind === "meta" && item.name === "generator"),
+  );
+  if (covered) return;
   const version = generator.match(/v?(\d+(\.\d+)+)/)?.[1];
   const name = generator.replace(/(?:\s+v?|-)(?:\d+(?:\.\d+)+[\w.+-]*|v\.TODO)$/, "");
   collector.library("generator", name, "other", {

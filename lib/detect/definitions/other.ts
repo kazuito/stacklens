@@ -157,6 +157,19 @@ export const otherDefinitions: Definition[] = [
     ],
   },
   {
+    id: "transcend",
+    name: "Transcend Consent",
+    category: "other",
+    signals: [
+      { script: /^https?:\/\/transcend-cdn\.com\/cm\/[\da-f-]{36}\/airgap\.js(?:[?#]|$)/i },
+      {
+        when: () =>
+          hasMethods(win.airgap, "getPurposes", "getRequestPurposes", "getCookiePurposes"),
+        label: "window.airgap API",
+      },
+    ],
+  },
+  {
     id: "trustarc",
     name: "TrustArc",
     category: "other",

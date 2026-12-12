@@ -2,7 +2,7 @@
 
 import { WIDGET_MODE } from "../../types";
 import { type Definition, derive } from "../definition";
-import { win } from "../page";
+import { type PageSnapshot, scriptMatch, win } from "../page";
 
 const PUBLIC_SECOND_LEVELS = new Set([
   "co",
@@ -38,13 +38,15 @@ function isSameSite(host: string): boolean {
 type RuntimeScope = "page" | "widget" | "unknown";
 
 const WIDGET_CHUNKS =
-  /^(?:webpackChunk(?:StripeJSouter|_klaviyo_onsite_modules|_rebuy|ConcertAds|_marfeel_marfeel_sdk|_osano_cmp_consent_manager|_termly_web_resource_blocker|_segment_analytics_next)|webpackChunk:NRBA-\d+\.\d+\.\d+\.PROD|webpackJsonpPFJukebox|rspackChunk(?:jwplayer|fireball))$/;
+  /^(?:webpackChunk(?:StripeJSouter|_klaviyo_onsite_modules|_rebuy|ConcertAds|_marfeel_marfeel_sdk|_osano_cmp_consent_manager|_termly_web_resource_blocker|_segment_analytics_next|_segment_analytics_signals|om_api_js|vector_pixel)|webpackChunk:NRBA-\d+\.\d+\.\d+\.PROD|webpackJsonpPFJukebox|webpackJsonp_name_Integration|rspackChunk(?:jwplayer|fireball|_clerk_clerk_js|_clerk_ui))$/;
 
 function runtimeScope(key: string, publicPath: unknown): RuntimeScope {
   if (WIDGET_CHUNKS.test(key)) return "widget";
   if (typeof publicPath !== "string") return "unknown";
   const host = hostOf(publicPath);
-  if (key === "webpackChunkDestination" && host === "cdn.segment.com") return "widget";
+  const segmentDestination =
+    host === "cdn.segment.com" || publicPath.includes("/next-integrations/actions/");
+  if (key === "webpackChunkDestination" && segmentDestination) return "widget";
   return host && isSameSite(host) ? "page" : "unknown";
 }
 
@@ -93,6 +95,22 @@ const preferredRuntimes = derive((ctx) => {
   const firstParty = runtimes.filter(({ scope }) => scope === "page");
   return firstParty.length ? firstParty : runtimes;
 });
+
+/** Parcel names its global after the package, so third-party embeds keep the same one everywhere */
+const CLEARBIT_FORMS =
+  /^https?:\/\/(?:marketo\.clearbit\.com\/assets\/v\d+\/marketo|x\.clearbitjs\.com\/v\d+\/pk_[\da-f]+)\/forms\.js(?:[?#]|$)/;
+
+const WIDGET_PARCEL_RUNTIMES: Record<string, (snapshot: PageSnapshot) => unknown> = {
+  parcelRequire: (snapshot) => scriptMatch(snapshot, CLEARBIT_FORMS),
+  parcelRequirecb08: () => win.UC_UI || win.__ucCmp,
+  parcelRequireb775: () => win.AdobeDX,
+};
+
+const hasOwnParcelRuntime = derive(({ snapshot }) =>
+  snapshot.windowKeys.some(
+    (key) => key.startsWith("parcelRequire") && !WIDGET_PARCEL_RUNTIMES[key]?.(snapshot),
+  ),
+);
 
 function moduleScriptUrls(): string[] {
   const urls = [
@@ -188,7 +206,19 @@ export const buildDefinitions: Definition[] = [
         .every(({ scope }) => scope === "widget") && WIDGET_MODE,
     ],
   },
-  { id: "parcel", name: "Parcel", category: "build", signals: [{ windowKey: "parcelRequire" }] },
+  {
+    id: "parcel",
+    name: "Parcel",
+    category: "build",
+    signals: [
+      {
+        when: hasOwnParcelRuntime,
+        label: "Parcel runtime (window.parcelRequire)",
+      },
+      { windowKey: "parcelRequire", likely: true },
+    ],
+    modes: (ctx) => [!hasOwnParcelRuntime(ctx) && WIDGET_MODE],
+  },
   {
     id: "module-federation",
     name: "Module Federation",

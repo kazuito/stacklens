@@ -38,6 +38,35 @@ const observedScriptSignatures = [
   ["zoominfo-tag", "https://js.zi-scripts.com/zi-tag.js"],
   ["demandbase", "https://tag.demandbase.com/960ab0a0f20fb102.min.js"],
   ["snowplow", "https://cdnjs.cloudflare.com/ajax/libs/snowplow/2.16.3/sp.min.js"],
+  ["openai-ads-pixel", "https://bzrcdn.openai.com/sdk/oaiq.min.js"],
+  ["stackadapt", "https://tags.srv.stackadapt.com/events.js"],
+  ["adroll", "https://s.adroll.com/j/PVWB4UDVGRDVJF4H5MGDJ5/roundtrip.js"],
+  ["mntn", "https://dx.mountain.com/spx?dxver=4.0.0"],
+  ["marketo-measure", "https://cdn.bizible.com/scripts/bizible.js"],
+  ["clearbit", "https://x.clearbitjs.com/v2/pk_a66b9ed76e62c713c06aab39/tracking.min.js"],
+  ["clearbit", "https://tag.clearbitscripts.com/v1/pk_a66b9ed76e62c713c06aab39/tags.js"],
+  ["clearbit", "https://marketo.clearbit.com/assets/v1/marketo/forms.js"],
+  ["clay", "https://static.claydar.com/init.v1.js"],
+  ["clay", "https://cdn.claydar.com/releases/latest/radar.min.js"],
+  ["vector", "https://cdn.vector.co/pixel.js"],
+  [
+    "common-room",
+    "https://cdn.cr-relay.com/v1/site/1f0cf102-c592-4eb4-834f-e07f2fe68ef1/signals.js",
+  ],
+  [
+    "common-room",
+    "https://cdn.cr-proxy.com/v1/site/1f0cf102-c592-4eb4-834f-e07f2fe68ef1/signals.js",
+  ],
+  ["vwo", "https://dev.visualwebsiteoptimizer.com/tag/1198045.js"],
+  ["vwo", "https://dev.visualwebsiteoptimizer.com/j.php?a=1"],
+  ["intellimize", "https://cdn.intellimize.co/snippet/117964275.js"],
+  [
+    "segment",
+    "https://cdn.segment.com/analytics-next/bundles/tsub-middleware.bundle.89bf07058b3d3b126984.js",
+  ],
+  ["logrocket", "https://cdn.lr-in-prod.com/logger-1.min.js"],
+  ["logrocket", "https://cdn.logrocket.com/LogRocket.min.js"],
+  ["logrocket", "https://cdn.lr-ingest.io/LogRocket.min.js"],
 ] as const;
 
 it.each(observedScriptSignatures)("reports %s from a verified script signature", (id, url) => {
@@ -196,4 +225,21 @@ it("recognizes a self-hosted Snowplow collector independently of the tracker glo
     } as PerformanceEntry,
   ]);
   expect(runAll(analyticsDefinitions).libraries.get("snowplow")?.confidence).toBe("certain");
+});
+
+it("reads the OpenAI Ads Pixel version from a loaded SDK but not from its queue stub", () => {
+  const queue = Object.assign(() => {}, { q: [] });
+  vi.stubGlobal("oaiq", queue);
+  expect(runAll(analyticsDefinitions).has("openai-ads-pixel")).toBe(false);
+
+  Object.assign(queue, { measure: () => {}, __oaiqInitialized: true, version: "0.1.105" });
+  expect(runAll(analyticsDefinitions).libraries.get("openai-ads-pixel")?.version).toBe("0.1.105");
+});
+
+it("identifies VWO from its SmartCode when the library arrives outside a script element", () => {
+  vi.stubGlobal("_vwo_code", { load: () => {} });
+  expect(runAll(analyticsDefinitions).has("vwo")).toBe(false);
+
+  vi.stubGlobal("_vwo_code", { load: () => {}, finish: () => {}, finished: () => {} });
+  expect(runAll(analyticsDefinitions).libraries.get("vwo")?.confidence).toBe("certain");
 });

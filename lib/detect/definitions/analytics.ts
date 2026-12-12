@@ -1,5 +1,5 @@
 import type { Definition } from "../definition";
-import { readProp, win } from "../page";
+import { hasMethods, readProp, versionString, win } from "../page";
 
 /** gtag.js and gtm.js both register their tag ids (`G-…`, `GTM-…`, `AW-…`) on `google_tag_manager` */
 function hasGoogleTag(prefix: string): boolean {
@@ -42,6 +42,11 @@ function readCookies(): string {
   } catch {
     return "";
   }
+}
+
+/** The loaded SDK, not the queue stub of the install snippet */
+function hasOpenAiPixel(): boolean {
+  return hasMethods(win.oaiq, "measure") && readProp(win, "oaiq.__oaiqInitialized") !== undefined;
 }
 
 const googleAnalyticsHost =
@@ -409,6 +414,7 @@ export const analyticsDefinitions: Definition[] = [
     category: "analytics",
     signals: [
       { script: /cdn\.segment\.(?:com|io)\/analytics\.js/ },
+      { script: /^https?:\/\/cdn\.segment\.com\/analytics-next\/bundles\/[\w.-]+\.js(?:[?#]|$)/ },
       {
         script:
           /^https?:\/\/cdn\.segment\.com\/next-integrations\/integrations\/[\w-]+\/\d+\.\d+\.\d+\/[\w-]+\.dynamic\.js(?:\.gz)?(?:[?#]|$)/,
@@ -547,7 +553,10 @@ export const analyticsDefinitions: Definition[] = [
     category: "analytics",
     signals: [
       { global: "LogRocket.track" },
-      { script: /cdn\.(?:lr-ingest|logrocket)\.(?:com|io)\// },
+      {
+        script:
+          /^https?:\/\/cdn\.(?:logrocket\.(?:com|io)|lr-ingest\.(?:io|com)|(?:lr-in|lr-in-prod|ingest-lr|lr-intake|intake-lr|logr-ingest|lrkt-in|lgrckt-in|logr-in)\.com)\//,
+      },
     ],
   },
   {
@@ -595,6 +604,114 @@ export const analyticsDefinitions: Definition[] = [
     name: "Microsoft UET",
     category: "analytics",
     signals: [{ global: "UET" }, { script: /bat\.bing\.com\/bat\.js/ }],
+  },
+  {
+    id: "openai-ads-pixel",
+    name: "OpenAI Ads Pixel",
+    category: "analytics",
+    signals: [
+      { script: /^https?:\/\/bzrcdn\.openai\.com\/sdk\/oaiq(?:\.min)?\.js(?:[?#]|$)/ },
+      {
+        when: hasOpenAiPixel,
+        label: "window.oaiq API",
+      },
+    ],
+    version: [
+      {
+        label: "window.oaiq.version",
+        read: () => (hasOpenAiPixel() ? versionString(readProp(win, "oaiq.version")) : undefined),
+      },
+    ],
+  },
+  {
+    id: "stackadapt",
+    name: "StackAdapt Pixel",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/tags\.srv\.stackadapt\.com\/events\.js(?:[?#]|$)/ }],
+  },
+  {
+    id: "adroll",
+    name: "AdRoll",
+    category: "analytics",
+    signals: [
+      { script: /^https?:\/\/s\.adroll\.com\/j\/(?:\w+\/)?roundtrip\.js(?:[?#]|$)/ },
+      { global: "__adroll_loaded" },
+    ],
+  },
+  {
+    id: "mntn",
+    name: "MNTN Pixel",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/dx\.mountain\.com\/spx(?:[?#]|$)/ }],
+  },
+  {
+    id: "marketo-measure",
+    name: "Marketo Measure",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/cdn\.bizible\.com\/scripts\/bizible\.js(?:[?#]|$)/ }],
+  },
+  {
+    id: "clearbit",
+    name: "Clearbit",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/(?:x\.clearbitjs\.com|tag\.clearbitscripts\.com)\/v\d+\/pk_[\da-f]+\/[\w-]+(?:\.min)?\.js(?:[?#]|$)/,
+      },
+      {
+        script: /^https?:\/\/marketo\.clearbit\.com\/assets\/v\d+\/marketo\/forms\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "clay",
+    name: "Clay Web Intent",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/(?:static\.claydar\.com\/init\.v\d+\.js|cdn\.claydar\.com\/releases\/[\w.-]+\/radar(?:\.min)?\.js)(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "vector",
+    name: "Vector",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/cdn\.vector\.co\/pixel\.js(?:[?#]|$)/ }],
+  },
+  {
+    id: "common-room",
+    name: "Common Room",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/cdn\.cr-(?:relay|proxy)\.com\/v\d+\/site\/[\da-f-]{36}\/signals\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "vwo",
+    name: "VWO",
+    category: "analytics",
+    signals: [
+      {
+        script:
+          /^https?:\/\/dev\.visualwebsiteoptimizer\.com\/(?:j\.php|(?:tag|lib)\/\w+\.js|dcdn\/settings\.js)(?:[?#]|$)/,
+      },
+      {
+        when: () => hasMethods(win._vwo_code, "load", "finish", "finished"),
+        label: "VWO SmartCode (window._vwo_code)",
+      },
+    ],
+  },
+  {
+    id: "intellimize",
+    name: "Webflow Optimize",
+    category: "analytics",
+    signals: [{ script: /^https?:\/\/cdn\.intellimize\.co\/snippet\/\d+\.js(?:[?#]|$)/ }],
   },
   {
     id: "hubspot",

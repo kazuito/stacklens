@@ -100,6 +100,14 @@ export function globalVersion(path: string) {
   return { global: path, semver: true } as const;
 }
 
+export function hasComment(pattern: RegExp): boolean {
+  const walker = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (pattern.test((node as Comment).data)) return true;
+  }
+  return false;
+}
+
 export function meta(name: string): string | null {
   return document.querySelector(`meta[name="${name}"]`)?.getAttribute("content") ?? null;
 }

@@ -2,7 +2,7 @@
 
 import { WIDGET_MODE } from "../../types";
 import { type Definition, type DetectContext, derive } from "../definition";
-import { readProp, win } from "../page";
+import { hasComment, readProp, win } from "../page";
 
 function rendererVersion(): string | undefined {
   const renderers: Map<number, any> | undefined = win.__REACT_DEVTOOLS_GLOBAL_HOOK__?.renderers;
@@ -166,8 +166,13 @@ export const reactDefinitions: Definition[] = [
       { global: "__remixContext" },
       { global: "__remixRouteModules" },
       { global: "__remixRouter" },
+      {
+        when: () => hasComment(/^\s*rmx:[hf]:/),
+        label: "Remix 3 comment markers (<!-- rmx:h: --> / <!-- rmx:f: -->)",
+        version: "3",
+      },
     ],
-    modes: () => [win.__remixContext?.isSpaMode ? "SPA mode" : "SSR"],
+    modes: () => [win.__remixContext && (win.__remixContext.isSpaMode ? "SPA mode" : "SSR")],
   },
   {
     id: "react-router",

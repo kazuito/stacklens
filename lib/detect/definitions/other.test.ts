@@ -7,6 +7,7 @@ it.each([
   ["gladly-chat", "https://cdn.gladly.com/assets/chat-sdk/apiBootstrap~dd8ca19bb0e15a79.js"],
   ["intercom", "https://widget.intercom.io/widget/?app_id=a1b2c3"],
   ["qualified", "https://js.qualified.com/qualified.js"],
+  ["transcend", "https://transcend-cdn.com/cm/fe6177ee-94de-4e0a-b90f-80a3fb5f748c/airgap.js"],
   ["cookiehub", "https://cdn.cookiehub.eu/c2/9f681576.js"],
   ["cookiebot", "https://consent.cookiebot.com/uc.js"],
   ["cookieyes", "https://cdn-cookieyes.com/client_data/96980f76df67ad5235fc3f0d/banner.js"],
@@ -64,4 +65,16 @@ it("requires the Honeybadger browser API", () => {
     setContext: () => {},
   });
   expect(runAll(otherDefinitions).libraries.get("honeybadger")?.confidence).toBe("certain");
+});
+
+it("identifies self-hosted Transcend from the airgap consent API", () => {
+  vi.stubGlobal("airgap", { getPurposes: () => {} });
+  expect(runAll(otherDefinitions).has("transcend")).toBe(false);
+
+  vi.stubGlobal("airgap", {
+    getPurposes: () => {},
+    getRequestPurposes: () => {},
+    getCookiePurposes: () => {},
+  });
+  expect(runAll(otherDefinitions).libraries.get("transcend")?.confidence).toBe("certain");
 });

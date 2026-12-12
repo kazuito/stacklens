@@ -1,4 +1,5 @@
 import adobe from "@thesvg/icons/adobe";
+import adroll from "@thesvg/icons/adroll";
 import akamai from "@thesvg/icons/akamai";
 import alpinejs from "@thesvg/icons/alpinejs";
 import amazonBadge from "@thesvg/icons/amazon-badge";
@@ -96,6 +97,7 @@ import nextjs from "@thesvg/icons/nextjs";
 import nextra from "@thesvg/icons/nextra";
 import nginx from "@thesvg/icons/nginx";
 import nuxt from "@thesvg/icons/nuxt";
+import openai from "@thesvg/icons/openai";
 import osano from "@thesvg/icons/osano";
 import pandacss from "@thesvg/icons/pandacss";
 import pantheon from "@thesvg/icons/pantheon";
@@ -223,6 +225,10 @@ const ICONS: Record<string, IconModule> = {
   heap,
   hotjar,
   hubspot,
+  "hubspot-cms": hubspot,
+  intellimize: webflow,
+  "openai-ads-pixel": openai,
+  adroll,
   "linkedin-insight": linkedin,
   matomo,
   "meta-pixel": meta,

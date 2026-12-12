@@ -86,6 +86,36 @@ describe("Next.js", () => {
   });
 });
 
+describe("Remix 3", () => {
+  it("is found by its hydration comments, without React", () => {
+    document.body.innerHTML = "<!-- rmx:h:he058785c --><button></button><!-- /rmx:h -->";
+
+    expect(runAll(reactDefinitions).frameworks.get("remix")).toMatchObject({
+      version: "3",
+      modes: [],
+      confidence: "certain",
+    });
+  });
+
+  it("is found by the frame comments alone", () => {
+    document.body.innerHTML = "<!-- rmx:f:f1 --><p></p><!-- /rmx:f -->";
+
+    expect(runAll(reactDefinitions).frameworks.get("remix")?.version).toBe("3");
+  });
+
+  it("keeps the SSR mode of a Remix 2 context", () => {
+    vi.stubGlobal("__remixContext", { state: {} });
+
+    expect(runAll(reactDefinitions).frameworks.get("remix")?.modes).toEqual(["SSR"]);
+  });
+
+  it("ignores comments that only mention it", () => {
+    document.body.innerHTML = "<!-- ported from rmx:h: markers -->";
+
+    expect(runAll(reactDefinitions).has("remix")).toBe(false);
+  });
+});
+
 describe("React Router", () => {
   const route = (extra: object = {}) => ({ path: "/", ...extra });
 

@@ -377,6 +377,8 @@ describe("judgeRendering", () => {
       ['<app-root ngh="0"></app-root>', "Angular"],
       ['<astro-island uid="1" ssr client="load"></astro-island>', "Astro"],
       ["<!--lit-part abc--><p>Hi</p><!--/lit-part-->", "Lit"],
+      ["<!-- rmx:h:he058785c --><button>Hi</button><!-- /rmx:h -->", "Remix"],
+      ["<!-- rmx:f:f1 --><p>Hi</p><!-- /rmx:f -->", "Remix"],
     ])("recognizes %s", (html, framework) => {
       expect(judge(`<body>${html}</body>`)).toMatchObject({
         verdict: "server",

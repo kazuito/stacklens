@@ -39,6 +39,10 @@ describe("webpack and Rspack", () => {
     "webpackChunk_termly_web_resource_blocker",
     "webpackChunk_segment_analytics_next",
     "webpackJsonpPFJukebox",
+    "webpackJsonp_name_Integration",
+    "webpackChunk_segment_analytics_signals",
+    "webpackChunkvector_pixel",
+    "webpackChunkom_api_js",
   ])("marks the known third-party runtime %s as a widget", (key) => {
     vi.stubGlobal(key, chunkGlobal({ p: "" }));
 
@@ -144,6 +148,75 @@ describe("webpack and Rspack", () => {
     const rspack = detectBuild().get("rspack");
     expect(rspack?.confidence).toBe("likely");
     expect(rspack?.version).toBeUndefined();
+  });
+});
+
+describe("embedded runtimes", () => {
+  it("treats Segment destinations proxied through the page's own domain as a widget", () => {
+    vi.stubGlobal(
+      "webpackChunkDestination",
+      chunkGlobal({ p: `${location.origin}/next-integrations/actions/hubspot-web/../` }),
+    );
+
+    expect(detectBuild().get("webpack")).toMatchObject({ confidence: "likely", modes: ["Widget"] });
+  });
+
+  it.each(["rspackChunk_clerk_clerk_js", "rspackChunk_clerk_ui"])(
+    "marks Clerk's runtime %s as a widget",
+    (key) => {
+      vi.stubGlobal(key, chunkGlobal({ p: `${location.origin}/npm/` }));
+
+      expect(detectBuild().get("rspack")).toMatchObject({
+        confidence: "likely",
+        modes: ["Widget"],
+      });
+    },
+  );
+});
+
+describe("Parcel", () => {
+  it.each([
+    "https://marketo.clearbit.com/assets/v1/marketo/forms.js",
+    "https://x.clearbitjs.com/v1/pk_a66b9ed76e62c713c06aab39/forms.js?page_path=%2F",
+  ])("marks parcelRequire as a widget when %s is loaded", (src) => {
+    document.head.innerHTML = `<script src="${src}"></script>`;
+    vi.stubGlobal("parcelRequire", () => {});
+
+    expect(detectBuild().get("parcel")).toMatchObject({ confidence: "likely", modes: ["Widget"] });
+  });
+
+  it("keeps parcelRequire on a page that only loads Clearbit's tags", () => {
+    vi.stubGlobal("parcelRequire", () => {});
+    vi.stubGlobal("ClearbitForms", {});
+
+    expect(detectBuild().get("parcel")?.confidence).toBe("certain");
+  });
+
+  it.each([
+    ["parcelRequirecb08", "UC_UI"],
+    ["parcelRequireb775", "AdobeDX"],
+  ])("marks %s as a widget when %s ships it", (key, owner) => {
+    vi.stubGlobal(key, () => {});
+    vi.stubGlobal(owner, {});
+
+    expect(detectBuild().get("parcel")).toMatchObject({ confidence: "likely", modes: ["Widget"] });
+  });
+
+  it("keeps a named runtime of the page next to Clearbit's forms", () => {
+    document.head.innerHTML =
+      '<script src="https://marketo.clearbit.com/assets/v1/marketo/forms.js"></script>';
+    vi.stubGlobal("parcelRequire", () => {});
+    vi.stubGlobal("parcelRequire34b5", () => {});
+
+    expect(detectBuild().get("parcel")).toMatchObject({ confidence: "certain", modes: [] });
+  });
+
+  it("keeps a runtime of the page next to a widget's", () => {
+    vi.stubGlobal("parcelRequirecb08", () => {});
+    vi.stubGlobal("UC_UI", {});
+    vi.stubGlobal("parcelRequire34b5", () => {});
+
+    expect(detectBuild().get("parcel")).toMatchObject({ confidence: "certain", modes: [] });
   });
 });
 
