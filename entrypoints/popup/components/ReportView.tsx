@@ -43,13 +43,6 @@ export function ReportView({ report, onRescan }: ReportViewProps) {
       {libraries.length > 0 && <Libraries findings={libraries} />}
       {analytics.length > 0 && <Analytics findings={analytics} />}
 
-      {report.preview && (
-        <SharePreview
-          key={report.preview.image}
-          preview={report.preview}
-          className={stageOnly ? "mt-0 border-t-0" : undefined}
-        />
-      )}
       {report.servers.length > 0 ? (
         <ServerRoute
           servers={report.servers}
@@ -61,6 +54,7 @@ export function ReportView({ report, onRescan }: ReportViewProps) {
           <ScanTime report={report} />
         </div>
       )}
+      {report.preview && <SharePreview key={report.preview.image} preview={report.preview} />}
       <EvidenceCard />
     </main>
   );

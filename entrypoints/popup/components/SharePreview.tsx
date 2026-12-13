@@ -4,10 +4,9 @@ import { cn } from "../lib/cn";
 
 interface SharePreviewProps {
   preview: PagePreview;
-  className?: string;
 }
 
-export function SharePreview({ preview, className }: SharePreviewProps) {
+export function SharePreview({ preview }: SharePreviewProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   if (imageFailed) return null;
@@ -18,10 +17,7 @@ export function SharePreview({ preview, className }: SharePreviewProps) {
   return (
     <section
       aria-label="Share image"
-      className={cn(
-        "relative isolate mt-5 h-36 flex-none overflow-hidden border-t border-line [&+section]:mt-0 [&+section]:border-t",
-        className,
-      )}
+      className="relative isolate h-36 flex-none overflow-hidden border-t border-line"
     >
       <div className="absolute -bottom-15 left-27.5 w-150 perspective-[800px] perspective-origin-[20%_0%]">
         <img
