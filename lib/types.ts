@@ -108,6 +108,24 @@ export interface ScanTiming {
   end: number;
 }
 
+/** `touch` is an apple-touch-icon, drawn edge to edge; a `favicon` gets padding */
+export interface PageIcon {
+  url: string;
+  kind: "touch" | "favicon";
+  /** Set when the page links the icon for one color scheme only */
+  scheme?: "light" | "dark";
+}
+
+/** The page's share image and the icons to show beside it, best first */
+export interface PagePreview {
+  image: string;
+  icons: PageIcon[];
+  /** `og:title`, else the document title */
+  title?: string;
+  /** `og:description`, else the meta description */
+  description?: string;
+}
+
 export interface Report {
   url: string;
   title: string;
@@ -121,4 +139,5 @@ export interface Report {
   /** Only the phases that ran; the page and its stylesheets are fetched in parallel */
   timings: ScanTiming[];
   pageLoading?: boolean;
+  preview?: PagePreview;
 }

@@ -148,6 +148,17 @@ const report = {
     { phase: "react", start: 18.6, end: 19.5 },
     { phase: "detectors", start: 19.5, end: 26.7 },
   ],
+  preview: {
+    image:
+      "https://ui.shadcn.com/og?title=The%20Foundation%20for%20your%20Design%20System&description=Composable%2C%20accessible%20components%20with%20thoughtful%20defaults.%20Build%20your%20own%20component%20library%20with%20code%20you%20can%20customize%2C%20extend%2C%20and%20make%20your%20own.",
+    icons: [
+      { url: "https://ui.shadcn.com/apple-touch-icon.png", kind: "touch" },
+      { url: "https://ui.shadcn.com/favicon-16x16.png", kind: "favicon" },
+    ],
+    title: "shadcn/ui - The Foundation for your Design System",
+    description:
+      "Composable, accessible components with thoughtful defaults. Build your own component library with code you can customize, extend, and make your own.",
+  },
 };
 
 globalThis.chrome = {

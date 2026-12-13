@@ -4,6 +4,7 @@ import type { DetectContext } from "./definition";
 import { definitions } from "./definitions";
 import { runDefinitions } from "./engine";
 import { meta, snapshotPage } from "./page";
+import { readPreview } from "./preview";
 import { walkReact } from "./react";
 import { fetchInitialDocument } from "./rendering";
 import { Stopwatch } from "./stopwatch";
@@ -51,6 +52,8 @@ export async function detect(): Promise<Report> {
     detectGenerator(collector);
   });
 
+  const preview = readPreview();
+
   return {
     url: location.href,
     title: document.title,
@@ -62,5 +65,6 @@ export async function detect(): Promise<Report> {
     durationMs: Math.round(stopwatch.elapsed()),
     timings: stopwatch.timings,
     ...(pageLoading && { pageLoading }),
+    ...(preview && { preview }),
   };
 }

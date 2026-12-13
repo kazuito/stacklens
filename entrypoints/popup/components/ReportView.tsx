@@ -6,6 +6,7 @@ import { Analytics, Libraries } from "./LibrarySection";
 import { MoreMenu } from "./MoreMenu";
 import { ScanTime } from "./ScanTime";
 import { ServerRoute } from "./ServerRoute";
+import { SharePreview } from "./SharePreview";
 import { Stage } from "./Stage";
 import { NoFramework, TopLayer } from "./TopLayer";
 
@@ -42,6 +43,13 @@ export function ReportView({ report, onRescan }: ReportViewProps) {
       {libraries.length > 0 && <Libraries findings={libraries} />}
       {analytics.length > 0 && <Analytics findings={analytics} />}
 
+      {report.preview && (
+        <SharePreview
+          key={report.preview.image}
+          preview={report.preview}
+          className={stageOnly ? "mt-0 border-t-0" : undefined}
+        />
+      )}
       {report.servers.length > 0 ? (
         <ServerRoute
           servers={report.servers}
