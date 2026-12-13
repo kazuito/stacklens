@@ -1,7 +1,9 @@
 import { Collapsible } from "@base-ui/react/collapsible";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { logoFor } from "@/lib/logos";
 import type { LibraryFinding } from "@/lib/types";
 import { cn } from "../lib/cn";
+import { cutoutStyle } from "../lib/cutout";
 import { LibraryChip } from "./LibraryChip";
 import { Logo } from "./Logo";
 
@@ -30,6 +32,7 @@ function AnalyticsPill({
   ref: RefObject<HTMLButtonElement | null>;
 }) {
   const label = `Show ${findings.length} analytics`;
+  const stacked = findings.slice(0, 3);
 
   return (
     <li className="flex" data-capture-exclude="">
@@ -41,14 +44,21 @@ function AnalyticsPill({
       >
         <span className="font-mono text-meta text-fg-muted">+{findings.length}</span>
         <span className="flex items-center">
-          {findings.slice(0, 3).map((finding, index) => (
-            <span
-              key={finding.id}
-              className={cn("rounded-full ring-2 ring-bg", index > 0 && "-ml-1")}
-            >
-              <Logo id={finding.id} name={finding.name} size="chip" />
-            </span>
-          ))}
+          {stacked.map((finding, index) => {
+            const front = stacked[index + 1];
+            return (
+              <span
+                key={finding.id}
+                className={cn(
+                  index > 0 && "-ml-1",
+                  front && "mask-(--cutout-light) dark:mask-(--cutout-dark)",
+                )}
+                style={front && cutoutStyle(logoFor(front.id), 10, 1.5)}
+              >
+                <Logo id={finding.id} name={finding.name} size="chip" />
+              </span>
+            );
+          })}
         </span>
       </Collapsible.Trigger>
     </li>
