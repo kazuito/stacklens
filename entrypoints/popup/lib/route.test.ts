@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { server } from "@/test/report";
-import { layoutRoute, machineHeight, ROUTE_WIDTH, routeHops, TILE } from "./route";
+import { layoutRoute, machineHeight, type PlacedHop, ROUTE_WIDTH, routeHops, TILE } from "./route";
 
 const nginx = server({ id: "nginx", tier: "server" });
 const vercel = server({ id: "vercel", tier: "platform" });
@@ -29,11 +29,18 @@ describe("routeHops", () => {
 });
 
 describe("layoutRoute", () => {
+  const netlify = server({ id: "netlify", tier: "platform" });
+  const akamai = server({ id: "akamai", tier: "cdn" });
+  const layout = (...servers: Parameters<typeof routeHops>[0]) => layoutRoute(routeHops(servers));
+
   it.each([
     [[nginx]],
     [[cloudflare, vercel]],
     [[cloudflare, vercel, nginx]],
+    [[cloudflare, fastly]],
     [[cloudflare, fastly, vercel, nginx]],
+    [[cloudflare, fastly, akamai, vercel, netlify, nginx]],
+    [[vercel, netlify]],
   ])("keeps every machine inside the panel", (servers) => {
     const { nodes, height } = layoutRoute(routeHops(servers));
     for (const { x, y, kind } of nodes) {
@@ -44,9 +51,60 @@ describe("layoutRoute", () => {
     }
   });
 
-  it("makes room for a second name", () => {
-    const one = layoutRoute(routeHops([cloudflare, vercel]));
-    const two = layoutRoute(routeHops([cloudflare, fastly, vercel]));
-    expect(two.height - one.height).toBe(16);
+  it("keeps a single line without a fork", () => {
+    const { nodes, paths, fork } = layout(cloudflare, vercel, nginx);
+    expect(nodes.map(({ column }) => column)).toEqual([0, 1, 2, 3]);
+    expect(nodes.every(({ branch }) => branch === undefined)).toBe(true);
+    expect(paths).toHaveLength(1);
+    expect(fork).toBeUndefined();
+  });
+
+  it("splits a shared tier into a rhombus between its neighbors", () => {
+    const { nodes, edges, paths, fork } = layout(cloudflare, fastly, vercel);
+    const [before, upper, lower, after] = nodes as [PlacedHop, PlacedHop, PlacedHop, PlacedHop];
+    expect(upper.servers.map(({ id }) => id)).toEqual(["cloudflare"]);
+    expect(lower.servers.map(({ id }) => id)).toEqual(["fastly"]);
+    expect([upper.raised, lower.raised]).toEqual([true, false]);
+    expect(upper.x).toBe(lower.x);
+    expect(before.y).toBe(after.y);
+    expect(before.y - upper.y).toBe(lower.y - before.y);
+    expect(upper.x - before.x).toBe(2 * (before.y - upper.y));
+    expect(edges).toHaveLength(4);
+    expect(paths.map((path) => path.map(({ servers }) => servers[0]?.id))).toEqual([
+      ["vercel", "cloudflare", undefined],
+      ["vercel", "fastly", undefined],
+    ]);
+    expect(fork).toMatchObject({ kind: "cdn", count: 2, x: upper.x });
+    expect(fork?.y).toBeGreaterThan(upper.y + TILE.halfHeight);
+    expect(fork?.y).toBeLessThan(lower.y - TILE.halfHeight - machineHeight("cdn"));
+  });
+
+  it("dashes each arm on its own", () => {
+    const [, upper, lower] = layout(cloudflare, fastly, vercel).nodes;
+    expect(upper?.likely).toBe(false);
+    expect(lower?.likely).toBe(true);
+  });
+
+  it("puts every server after the first on the lower arm", () => {
+    const [, upper, lower] = layout(cloudflare, fastly, akamai, vercel).nodes;
+    expect(upper?.servers).toHaveLength(1);
+    expect(lower?.servers.map(({ id }) => id)).toEqual(["fastly", "akamai"]);
+  });
+
+  it("forks only the shared tier nearest the browser", () => {
+    const { nodes, fork } = layout(vercel, netlify, cloudflare, fastly);
+    expect(nodes.filter(({ kind }) => kind === "platform")).toHaveLength(1);
+    expect(nodes.filter(({ kind }) => kind === "cdn")).toHaveLength(2);
+    expect(fork?.count).toBe(2);
+  });
+
+  it("joins two origins at the browser", () => {
+    const { nodes, paths } = layout(vercel, netlify);
+    expect(nodes.map(({ kind, branch }) => [kind, branch])).toEqual([
+      ["platform", 0],
+      ["platform", 1],
+      ["browser", undefined],
+    ]);
+    expect(paths).toHaveLength(2);
   });
 });

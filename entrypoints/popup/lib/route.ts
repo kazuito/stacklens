@@ -12,7 +12,28 @@ export interface PlacedHop extends Hop {
   /** Center of the machine's base */
   x: number;
   y: number;
+  /** Label above the machine instead of below */
   raised: boolean;
+  column: number;
+  /** Set on the two machines of a fork: 0 on the upper arm, 1 on the lower */
+  branch?: number;
+}
+
+export interface Fork {
+  kind: HopKind;
+  count: number;
+  /** Middle of the gap between the two arms */
+  x: number;
+  y: number;
+}
+
+export interface RouteLayout {
+  nodes: PlacedHop[];
+  edges: [PlacedHop, PlacedHop][];
+  /** Every way from the origin to the browser, one per arm of the fork */
+  paths: PlacedHop[][];
+  fork?: Fork;
+  height: number;
 }
 
 export const ROUTE_WIDTH = 360;
@@ -21,6 +42,8 @@ export const SLAB = { height: 9, pitch: 11 };
 export const LABEL_GAP = 6;
 
 const STEP = { x: 84, y: 42 };
+/** The arms of a fork crowd the labels beside them, so short routes with one spread out */
+const FORK_STEP = { x: 100, room: 120 };
 const NAME_LINE = 16;
 const ROLE_LINE = 14;
 const HEADING = 34;
@@ -32,12 +55,15 @@ const SLABS: Record<HopKind, number> = { server: 3, platform: 2, cdn: 1, unknown
 export function routeHops(servers: ServerFinding[]): Hop[] {
   const hops = (["server", "platform", "cdn"] as const).flatMap((tier): Hop[] => {
     const found = servers.filter((server) => server.tier === tier);
-    const likely = found.every(({ confidence }) => confidence === "likely");
-    return found.length ? [{ kind: tier, servers: found, likely }] : [];
+    return found.length ? [hopOf(tier, found)] : [];
   });
   const origin: Hop[] =
     hops[0]?.kind === "cdn" ? [{ kind: "unknown", servers: [], likely: true }] : [];
   return [...origin, ...hops, { kind: "browser", servers: [], likely: false }];
+}
+
+function hopOf(kind: HopKind, servers: ServerFinding[]): Hop {
+  return { kind, servers, likely: servers.every(({ confidence }) => confidence === "likely") };
 }
 
 export const slabCount = (kind: HopKind) => SLABS[kind];
@@ -47,31 +73,70 @@ export const machineHeight = (kind: HopKind) => (SLABS[kind] - 1) * SLAB.pitch +
 
 const labelHeight = ({ servers }: Hop) => Math.max(servers.length, 1) * NAME_LINE + ROLE_LINE;
 
-/** Zigzags the hops along the two isometric axes, with labels on the outer side of each */
-export function layoutRoute(hops: Hop[]): { nodes: PlacedHop[]; height: number } {
-  const raised = hops.filter((_, index) => index % 2 === 1);
-  const grounded = hops.filter((_, index) => index % 2 === 0);
-  const raisedY = Math.max(
-    ...raised.map(
-      (hop) =>
-        PADDING.top + labelHeight(hop) + LABEL_GAP + TILE.halfHeight + machineHeight(hop.kind),
-    ),
-    ...grounded.map((hop) => HEADING + TILE.halfHeight + machineHeight(hop.kind) - STEP.y),
+/**
+ * Zigzags the hops along the two isometric axes, with labels on the outer side of each.
+ * The shared tier nearest the browser splits into two arms that run along both axes from the hop
+ * before it and meet again at the hop after it; the second arm takes every server after the first.
+ */
+export function layoutRoute(hops: Hop[]): RouteLayout {
+  const forkColumn = hops.findLastIndex(({ servers }) => servers.length > 1);
+  const stepX =
+    forkColumn < 0
+      ? STEP.x
+      : Math.max(STEP.x, Math.min(FORK_STEP.x, (ROUTE_WIDTH - FORK_STEP.room) / (hops.length - 1)));
+  const step = { x: stepX, y: stepX / 2 };
+  const left = (ROUTE_WIDTH - step.x * (hops.length - 1)) / 2;
+  const level = (column: number) => (column % 2 ? -1 : 0);
+  const forkLevel = level(forkColumn + 1);
+
+  const columns = hops.map((hop, column): PlacedHop[] => {
+    const at = { x: left + column * step.x, column };
+    if (column !== forkColumn) {
+      return [{ ...hop, ...at, y: level(column) * step.y, raised: column % 2 === 1 }];
+    }
+    const [first, ...rest] = hop.servers as [ServerFinding, ...ServerFinding[]];
+    return [
+      { ...hopOf(hop.kind, [first]), ...at, y: (forkLevel - 1) * step.y, raised: true, branch: 0 },
+      { ...hopOf(hop.kind, rest), ...at, y: (forkLevel + 1) * step.y, raised: false, branch: 1 },
+    ];
+  });
+  const nodes = columns.flat();
+
+  const top = Math.max(
+    ...nodes.map((node) => {
+      const machineTop = node.y - TILE.halfHeight - machineHeight(node.kind);
+      return node.raised
+        ? (node.column > 0 ? PADDING.top : HEADING) + labelHeight(node) + LABEL_GAP - machineTop
+        : HEADING - machineTop;
+    }),
   );
-  const groundY = raisedY + STEP.y;
-  const left = (ROUTE_WIDTH - STEP.x * (hops.length - 1)) / 2;
-  return {
-    nodes: hops.map((hop, index) => ({
-      ...hop,
-      x: left + index * STEP.x,
-      y: index % 2 ? raisedY : groundY,
-      raised: index % 2 === 1,
-    })),
-    height:
-      groundY +
-      TILE.halfHeight +
-      LABEL_GAP +
-      Math.max(...grounded.map(labelHeight)) +
-      PADDING.bottom,
-  };
+  for (const node of nodes) node.y += top;
+
+  const height =
+    Math.max(
+      ...nodes.map(
+        (node) => node.y + TILE.halfHeight + (node.raised ? 0 : LABEL_GAP + labelHeight(node)),
+      ),
+    ) + PADDING.bottom;
+
+  const edges = columns
+    .slice(1)
+    .flatMap((column, index) =>
+      (columns[index] as PlacedHop[]).flatMap((from) =>
+        column.map((to): [PlacedHop, PlacedHop] => [from, to]),
+      ),
+    );
+  const paths = columns.reduce<PlacedHop[][]>(
+    (partial, column) => partial.flatMap((path) => column.map((node) => [...path, node])),
+    [[]],
+  );
+  const [upper, lower] = columns[forkColumn] ?? [];
+  const fork = upper &&
+    lower && {
+      kind: upper.kind,
+      count: upper.servers.length + lower.servers.length,
+      x: upper.x,
+      y: (upper.y + TILE.halfHeight + lower.y - TILE.halfHeight - machineHeight(lower.kind)) / 2,
+    };
+  return { nodes, edges, paths, fork, height };
 }

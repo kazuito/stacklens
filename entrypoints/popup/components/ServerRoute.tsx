@@ -1,14 +1,16 @@
 import { Popover } from "@base-ui/react/popover";
-import { type CSSProperties, Fragment, type ReactNode } from "react";
+import { type CSSProperties, Fragment, type ReactNode, useState } from "react";
 import type { ServerFinding } from "@/lib/types";
 import { currentBrowser } from "../lib/browser";
 import { cn } from "../lib/cn";
 import {
+  type Fork,
   type HopKind,
   layoutRoute,
   machineHeight,
   type PlacedHop,
   ROUTE_WIDTH,
+  type RouteLayout,
   routeHops,
   SLAB,
   slabCount,
@@ -26,6 +28,14 @@ const ROLE: Record<HopKind, string> = {
   browser: "Browser",
 };
 
+const PLURAL: Record<HopKind, string> = {
+  server: "web servers",
+  platform: "hosting platforms",
+  cdn: "CDNs",
+  unknown: "origins",
+  browser: "browsers",
+};
+
 const SECONDS_PER_HOP = 1.4;
 /** Half a hop out of step, so one packet is on a cable while the other passes a machine */
 const PACKET_OFFSETS = [0, 1.5];
@@ -38,8 +48,21 @@ interface ServerRouteProps {
   className?: string;
 }
 
+const FORK = "fork";
+
+const nodeKey = ({ kind, branch }: PlacedHop) => `${kind}${branch ?? ""}`;
+
 export function ServerRoute({ servers, scanTime, className }: ServerRouteProps) {
-  const { nodes, height } = layoutRoute(routeHops(servers));
+  const layout = layoutRoute(routeHops(servers));
+  const { nodes, fork, height } = layout;
+  const [active, setActive] = useState<string | null>(null);
+  const arms = nodes.filter((node) => node.branch !== undefined);
+  const focused = active === FORK ? arms : arms.filter((node) => nodeKey(node) === active);
+  const muted = new Set(
+    focused.length === 1 ? arms.filter((node) => node !== focused[0]).map(nodeKey) : [],
+  );
+  const track = (key: string) => (on: boolean) =>
+    setActive((current) => (on ? key : current === key ? null : current));
   return (
     <section
       aria-labelledby="servers-title"
@@ -59,10 +82,16 @@ export function ServerRoute({ servers, scanTime, className }: ServerRouteProps) 
       >
         Served by
       </h2>
-      <Cables nodes={nodes} height={height} />
+      <Cables layout={layout} focused={focused} muted={muted} />
+      {fork && <ForkNote fork={fork} onActive={track(FORK)} />}
       <ol>
         {nodes.map((node) => (
-          <Node key={node.kind} node={node} />
+          <Node
+            key={nodeKey(node)}
+            node={node}
+            muted={muted.has(nodeKey(node))}
+            onActive={track(nodeKey(node))}
+          />
         ))}
       </ol>
       <div className="absolute right-4 bottom-3 flex">{scanTime}</div>
@@ -70,10 +99,20 @@ export function ServerRoute({ servers, scanTime, className }: ServerRouteProps) 
   );
 }
 
-function Cables({ nodes, height }: { nodes: PlacedHop[]; height: number }) {
-  const path = `M${nodes.map(({ x, y }) => `${x} ${y}`).join("L")}`;
-  const hops = nodes.length - 1;
+interface CablesProps {
+  layout: RouteLayout;
+  focused: PlacedHop[];
+  muted: Set<string>;
+}
+
+function Cables({ layout: { edges, paths, height }, focused, muted }: CablesProps) {
+  const hops = (paths[0]?.length ?? 1) - 1;
   const cycleHops = Math.max(hops, MIN_CYCLE_HOPS);
+  const packets =
+    paths.length > 1
+      ? paths.map((path, index) => ({ path, offset: PACKET_OFFSETS[index] ?? 0 }))
+      : PACKET_OFFSETS.map((offset) => ({ path: paths[0] ?? [], offset }));
+  const isMuted = (node: PlacedHop) => muted.has(nodeKey(node));
   return (
     <svg
       viewBox={`0 0 ${ROUTE_WIDTH} ${height}`}
@@ -82,32 +121,36 @@ function Cables({ nodes, height }: { nodes: PlacedHop[]; height: number }) {
       className="absolute inset-0"
       aria-hidden="true"
     >
-      {nodes.slice(1).map((to, index) => {
-        const from = nodes[index] as PlacedHop;
-        return (
-          <path
-            key={to.kind}
-            d={`M${from.x} ${from.y}L${to.x} ${to.y}`}
-            strokeWidth="1.5"
-            strokeDasharray={from.likely || to.likely ? "3 4" : undefined}
-            className="stroke-fg-faint"
-          />
-        );
-      })}
+      {edges.map(([from, to]) => (
+        <path
+          key={`${nodeKey(from)}-${nodeKey(to)}`}
+          d={`M${from.x} ${from.y}L${to.x} ${to.y}`}
+          strokeWidth="1.5"
+          strokeDasharray={from.likely || to.likely ? "3 4" : undefined}
+          className={cn(
+            "stroke-fg-faint transition-[stroke,opacity] duration-200 motion-reduce:transition-none",
+            (focused.includes(from) || focused.includes(to)) && "stroke-fg-muted",
+            (isMuted(from) || isMuted(to)) && "opacity-30",
+          )}
+        />
+      ))}
       <g data-capture-exclude="" className="motion-reduce:hidden">
-        {PACKET_OFFSETS.map((offset) => (
+        {packets.map(({ path, offset }) => (
           <circle
             key={offset}
             r="2.5"
             style={
               {
-                offsetPath: `path("${path}")`,
+                offsetPath: `path("M${path.map(({ x, y }) => `${x} ${y}`).join("L")}")`,
                 animationDuration: `${cycleHops * SECONDS_PER_HOP}s`,
                 animationDelay: `${-offset * SECONDS_PER_HOP}s`,
                 "--packet-distance": `${(cycleHops / hops) * 100}%`,
               } as CSSProperties
             }
-            className="animate-packet fill-info"
+            className={cn(
+              "animate-packet fill-info transition-opacity duration-200",
+              path.some(isMuted) && "opacity-25",
+            )}
           />
         ))}
       </g>
@@ -115,7 +158,45 @@ function Cables({ nodes, height }: { nodes: PlacedHop[]; height: number }) {
   );
 }
 
-function Node({ node }: { node: PlacedHop }) {
+/** Sits in the middle of the rhombus, between the two arms of the fork */
+interface ForkNoteProps {
+  fork: Fork;
+  onActive: (active: boolean) => void;
+}
+
+function ForkNote({ fork: { kind, count, x, y }, onActive }: ForkNoteProps) {
+  return (
+    <Hint
+      text={`${count === 2 ? "Both" : `All ${count}`} ${PLURAL[kind]} are in the response chain, in an order the headers don't show.`}
+      label="Order unknown"
+      onActive={onActive}
+      style={{ left: `${x}px`, top: `${y}px` }}
+      className="absolute grid size-4 -translate-1/2 place-items-center rounded-full border border-line bg-bg text-fg-faint shadow-xs shadow-black/5 transition-colors duration-150 hover:border-line-strong hover:text-fg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg data-popup-open:border-line-strong data-popup-open:text-fg-muted"
+    >
+      <svg
+        viewBox="0 0 10 10"
+        width="10"
+        height="10"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3.5 8V2M1.75 3.75 3.5 2l1.75 1.75M6.5 2v6M4.75 6.25 6.5 8l1.75-1.75" />
+      </svg>
+    </Hint>
+  );
+}
+
+interface NodeProps {
+  node: PlacedHop;
+  muted: boolean;
+  onActive: (active: boolean) => void;
+}
+
+function Node({ node, muted, onActive }: NodeProps) {
   const { kind, servers, x, y, raised } = node;
   const [server, ...others] = servers;
   const edge = raised
@@ -128,7 +209,14 @@ function Node({ node }: { node: PlacedHop }) {
   return (
     <li
       style={{ left: `${x}px`, width: `${2 * Math.min(x - 16, 60)}px`, ...edge }}
-      className="pointer-events-none absolute -translate-x-1/2"
+      className={cn(
+        "pointer-events-none absolute -translate-x-1/2 transition-opacity duration-200 motion-reduce:transition-none",
+        muted && "opacity-40",
+      )}
+      onPointerEnter={() => onActive(true)}
+      onPointerLeave={() => onActive(false)}
+      onFocus={() => onActive(true)}
+      onBlur={() => onActive(false)}
     >
       {server && !others.length ? (
         <FindingLink finding={server} className={cn("group/node", stack)}>
@@ -143,12 +231,15 @@ function Node({ node }: { node: PlacedHop }) {
           </Label>
         </FindingLink>
       ) : kind === "unknown" ? (
-        <UnknownOrigin className={cn("group/node", stack)}>
+        <Hint
+          text="The response headers name only the CDN, not what is behind it."
+          className={cn("group/node cursor-pointer", stack)}
+        >
           <Machine node={node} />
           <Label node={node}>
             <span className="text-label/4 text-fg-muted">Unknown</span>
           </Label>
-        </UnknownOrigin>
+        </Hint>
       ) : (
         <div className={stack}>
           <Machine node={node} />
@@ -187,17 +278,36 @@ function Label({ node: { kind, likely }, children }: { node: PlacedHop; children
   );
 }
 
-function UnknownOrigin({ className, children }: { className: string; children: ReactNode }) {
+interface HintProps {
+  text: string;
+  label?: string;
+  className: string;
+  style?: CSSProperties;
+  onActive?: (active: boolean) => void;
+  children: ReactNode;
+}
+
+function Hint({ text, label, className, style, onActive, children }: HintProps) {
   return (
     <Popover.Root>
-      <Popover.Trigger openOnHover delay={150} className={cn("cursor-pointer", className)}>
+      <Popover.Trigger
+        openOnHover
+        delay={150}
+        aria-label={label}
+        style={style}
+        onPointerEnter={() => onActive?.(true)}
+        onPointerLeave={() => onActive?.(false)}
+        onFocus={() => onActive?.(true)}
+        onBlur={() => onActive?.(false)}
+        className={className}
+      >
         {children}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="top" sideOffset={6} collisionPadding={8}>
           <Popover.Popup className="w-max max-w-56 origin-(--transform-origin) rounded-lg border border-line bg-bg px-3 py-2.5 shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50">
             <Popover.Description className="text-pretty text-meta text-fg-muted">
-              The response headers name only the CDN, not what is behind it.
+              {text}
             </Popover.Description>
           </Popover.Popup>
         </Popover.Positioner>
