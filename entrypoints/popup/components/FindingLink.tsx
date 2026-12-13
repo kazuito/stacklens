@@ -53,26 +53,43 @@ export function FindingLink({ finding, className, linkClassName, children }: Fin
 
 /** One card shared by every FindingLink, so moving to another link while it is open skips the delay */
 export function EvidenceCard() {
+  const [pinned, setPinned] = useState<{ id: string; side: Side }>();
   return (
-    <PreviewCard.Root handle={evidenceCard}>
-      {({ payload: finding }) => (
-        <PreviewCard.Portal>
-          <PreviewCard.Positioner
-            side={finding && "tier" in finding ? "top" : "bottom"}
-            sideOffset={6}
-            collisionPadding={8}
-          >
-            <PreviewCard.Popup className="w-max max-w-[min(--spacing(72),var(--available-width))] origin-(--transform-origin) rounded-lg border border-line bg-bg px-3 py-2.5 text-left shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50">
-              {finding && <Evidence key={finding.id} finding={finding} />}
-            </PreviewCard.Popup>
-          </PreviewCard.Positioner>
-        </PreviewCard.Portal>
-      )}
+    <PreviewCard.Root handle={evidenceCard} onOpenChange={(open) => !open && setPinned(undefined)}>
+      {({ payload: finding }) => {
+        const side = pinned && pinned.id === finding?.id ? pinned.side : undefined;
+        return (
+          <PreviewCard.Portal>
+            <PreviewCard.Positioner
+              side={side ?? (finding && "tier" in finding ? "top" : "bottom")}
+              collisionAvoidance={side ? { side: "none" } : undefined}
+              sideOffset={6}
+              collisionPadding={8}
+            >
+              <PreviewCard.Popup className="max-h-(--available-height) w-max max-w-[min(--spacing(72),var(--available-width))] origin-(--transform-origin) overflow-y-auto rounded-lg border border-line bg-bg px-3 py-2.5 text-left shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50">
+                {finding && (
+                  <Evidence
+                    key={finding.id}
+                    finding={finding}
+                    onExpand={(current) => setPinned({ id: finding.id, side: current })}
+                  />
+                )}
+              </PreviewCard.Popup>
+            </PreviewCard.Positioner>
+          </PreviewCard.Portal>
+        );
+      }}
     </PreviewCard.Root>
   );
 }
 
-function Evidence({ finding }: { finding: Finding }) {
+type Side = "top" | "bottom" | "left" | "right";
+
+const isSide = (value: string | null | undefined): value is Side =>
+  value === "top" || value === "bottom" || value === "left" || value === "right";
+
+/** `onExpand` receives the side the card sits on, so growing taller never flips it away from the pointer */
+function Evidence({ finding, onExpand }: { finding: Finding; onExpand: (side: Side) => void }) {
   const likely = finding.confidence === "likely";
   const [expanded, setExpanded] = useState(false);
   const { shown, hidden } = visibleEvidence(finding.evidence, expanded);
@@ -113,7 +130,11 @@ function Evidence({ finding }: { finding: Finding }) {
       {collapsible && (
         <button
           type="button"
-          onClick={() => setExpanded(!expanded)}
+          onClick={(event) => {
+            const side = event.currentTarget.closest("[data-side]")?.getAttribute("data-side");
+            if (!expanded && isSide(side)) onExpand(side);
+            setExpanded(!expanded);
+          }}
           aria-expanded={expanded}
           className="mt-1.5 ml-3 cursor-pointer rounded-sm text-meta text-fg-faint outline-none transition-colors hover:text-fg-muted focus-visible:outline-2 focus-visible:outline-fg"
         >
