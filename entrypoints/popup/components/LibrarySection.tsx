@@ -29,9 +29,9 @@ const collapseMotion = cn(
 );
 
 const pillMotion = cn(
-  "flex transition-[opacity,filter,scale,display] transition-discrete delay-230 duration-240 ease-out-quint motion-reduce:transition-none",
-  "has-data-panel-open:hidden has-data-panel-open:scale-92 has-data-panel-open:opacity-0 has-data-panel-open:blur-[2px]",
-  "has-data-panel-open:delay-0 has-data-panel-open:duration-140",
+  "flex transition-[opacity,filter,translate,scale,display] transition-discrete delay-230 duration-240 ease-out-quint motion-reduce:transition-none",
+  "has-data-panel-open:hidden has-data-panel-open:translate-y-0.75 has-data-panel-open:scale-92 has-data-panel-open:opacity-0 has-data-panel-open:blur-[2px]",
+  "has-data-panel-open:delay-0 has-data-panel-open:duration-190 has-data-panel-open:ease-out",
 );
 
 function Count({ value }: { value: number }) {
@@ -73,7 +73,8 @@ function AnalyticsPill({
     <li
       className={cn(
         pillMotion,
-        toggled && "starting:scale-92 starting:opacity-0 starting:blur-[2px]",
+        toggled &&
+          "starting:translate-y-0.75 starting:scale-92 starting:opacity-0 starting:blur-[2px]",
       )}
       data-capture-exclude=""
     >
