@@ -4,11 +4,17 @@ import { FindingLink } from "./FindingLink";
 import { Logo } from "./Logo";
 import { Version } from "./Version";
 
-export function LibraryChip({ finding }: { finding: LibraryFinding }) {
+export function LibraryChip({
+  finding,
+  className,
+}: {
+  finding: LibraryFinding;
+  className?: string;
+}) {
   const likely = finding.confidence === "likely";
 
   return (
-    <li className="flex min-w-0 max-w-full">
+    <li className={cn("flex min-w-0 max-w-full", className)}>
       <FindingLink
         finding={finding}
         className={cn(

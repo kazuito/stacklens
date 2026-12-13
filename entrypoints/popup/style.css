@@ -32,6 +32,8 @@
   --text-body: 13px;
   --text-title: 18px;
 
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+
   --animate-packet: packet linear infinite;
   --animate-shimmer: shimmer 1.2s linear infinite;
 

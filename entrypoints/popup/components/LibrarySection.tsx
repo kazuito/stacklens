@@ -9,15 +9,48 @@ import { Logo } from "./Logo";
 
 const title = "flex items-center gap-1.5 text-label font-medium text-fg-muted";
 
+const analyticsChip = cn(
+  "transition-[opacity,filter,translate,scale] delay-[calc(50ms_+_(sibling-index()_-_1)_*_22ms)] duration-420 ease-out-quint motion-reduce:transition-none",
+  "group-data-starting-style/panel:-translate-y-1.5 group-data-starting-style/panel:scale-96 group-data-starting-style/panel:opacity-0 group-data-starting-style/panel:blur-[5px]",
+  "group-data-ending-style/panel:-translate-y-1 group-data-ending-style/panel:scale-98 group-data-ending-style/panel:opacity-0 group-data-ending-style/panel:blur-xs",
+  "group-data-ending-style/panel:delay-[calc((sibling-count()_-_sibling-index())_*_14ms)] group-data-ending-style/panel:duration-170",
+);
+
+const analyticsLabel = cn(
+  "flex items-center gap-1.5 transition-[opacity,filter,translate] delay-40 duration-320 ease-out-quint motion-reduce:transition-none",
+  "group-data-starting-style/panel:-translate-y-0.75 group-data-starting-style/panel:opacity-0 group-data-starting-style/panel:blur-xs",
+  "group-data-ending-style/panel:opacity-0 group-data-ending-style/panel:blur-xs group-data-ending-style/panel:delay-100 group-data-ending-style/panel:duration-160",
+);
+
+const collapseMotion = cn(
+  "flex transition-[opacity,filter,scale,rotate] delay-90 duration-380 ease-out-quint motion-reduce:transition-none",
+  "group-data-starting-style/panel:-rotate-90 group-data-starting-style/panel:scale-60 group-data-starting-style/panel:opacity-0 group-data-starting-style/panel:blur-[3px]",
+  "group-data-ending-style/panel:scale-60 group-data-ending-style/panel:opacity-0 group-data-ending-style/panel:delay-0 group-data-ending-style/panel:duration-140",
+);
+
+const pillMotion = cn(
+  "flex transition-[opacity,filter,scale,display] transition-discrete delay-230 duration-240 ease-out-quint motion-reduce:transition-none",
+  "has-data-panel-open:hidden has-data-panel-open:scale-92 has-data-panel-open:opacity-0 has-data-panel-open:blur-[2px]",
+  "has-data-panel-open:delay-0 has-data-panel-open:duration-140",
+);
+
 function Count({ value }: { value: number }) {
   return <span className="font-mono text-meta font-normal text-fg-faint">{value}</span>;
 }
 
-function Chips({ findings, children }: { findings: LibraryFinding[]; children?: ReactNode }) {
+function Chips({
+  findings,
+  chipClassName,
+  children,
+}: {
+  findings: LibraryFinding[];
+  chipClassName?: string;
+  children?: ReactNode;
+}) {
   return (
     <ul className="flex flex-wrap gap-1.5">
       {findings.map((finding) => (
-        <LibraryChip key={finding.id} finding={finding} />
+        <LibraryChip key={finding.id} finding={finding} className={chipClassName} />
       ))}
       {children}
     </ul>
@@ -26,21 +59,29 @@ function Chips({ findings, children }: { findings: LibraryFinding[]; children?: 
 
 function AnalyticsPill({
   findings,
+  toggled,
   ref,
 }: {
   findings: LibraryFinding[];
+  toggled: boolean;
   ref: RefObject<HTMLButtonElement | null>;
 }) {
   const label = `Show ${findings.length} analytics`;
   const stacked = findings.slice(0, 3);
 
   return (
-    <li className="flex" data-capture-exclude="">
+    <li
+      className={cn(
+        pillMotion,
+        toggled && "starting:scale-92 starting:opacity-0 starting:blur-[2px]",
+      )}
+      data-capture-exclude=""
+    >
       <Collapsible.Trigger
         ref={ref}
         aria-label={label}
         title={label}
-        className="inline-flex h-6.5 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-bg px-2 outline-none transition-colors hover:border-line-strong hover:bg-bg-muted focus-visible:outline-2 focus-visible:outline-fg data-panel-open:hidden"
+        className="inline-flex h-6.5 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-bg px-2 outline-none transition-colors hover:border-line-strong hover:bg-bg-muted focus-visible:outline-2 focus-visible:outline-fg"
       >
         <span className="font-mono text-meta text-fg-muted">+{findings.length}</span>
         <span className="flex items-center">
@@ -98,6 +139,7 @@ interface LibrarySectionsProps {
 export function LibrarySections({ libraries, analytics }: LibrarySectionsProps) {
   const pinned = libraries.length === 0;
   const [open, setOpen] = useState(false);
+  const [everToggled, setEverToggled] = useState(false);
   const toggled = useRef(false);
   const pill = useRef<HTMLButtonElement>(null);
   const collapse = useRef<HTMLButtonElement>(null);
@@ -113,6 +155,7 @@ export function LibrarySections({ libraries, analytics }: LibrarySectionsProps) 
       open={open || pinned}
       onOpenChange={(next) => {
         toggled.current = true;
+        setEverToggled(true);
         setOpen(next);
       }}
     >
@@ -123,7 +166,9 @@ export function LibrarySections({ libraries, analytics }: LibrarySectionsProps) 
             <Count value={libraries.length} />
           </h2>
           <Chips findings={libraries}>
-            {analytics.length > 0 && <AnalyticsPill findings={analytics} ref={pill} />}
+            {analytics.length > 0 && (
+              <AnalyticsPill findings={analytics} toggled={everToggled} ref={pill} />
+            )}
           </Chips>
         </section>
       )}
@@ -131,20 +176,24 @@ export function LibrarySections({ libraries, analytics }: LibrarySectionsProps) 
         <Collapsible.Panel
           keepMounted
           data-capture-expand=""
-          className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-150 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none"
+          className="group/panel h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-380 ease-out-quint data-ending-style:h-0 data-ending-style:delay-60 data-ending-style:duration-280 data-starting-style:h-0 motion-reduce:transition-none"
         >
           <section className={pinned ? "mt-5 px-4" : "mt-4 px-4"} aria-labelledby="analytics-title">
             <h2
               id="analytics-title"
               className={cn(title, "mb-2 justify-between", !pinned && "h-6")}
             >
-              <span className="flex items-center gap-1.5">
+              <span className={analyticsLabel}>
                 Analytics
                 <Count value={analytics.length} />
               </span>
-              {!pinned && <CollapseButton ref={collapse} />}
+              {!pinned && (
+                <span className={collapseMotion}>
+                  <CollapseButton ref={collapse} />
+                </span>
+              )}
             </h2>
-            <Chips findings={analytics} />
+            <Chips findings={analytics} chipClassName={analyticsChip} />
           </section>
         </Collapsible.Panel>
       )}
