@@ -364,44 +364,46 @@ function Machine({ node }: { node: PlacedHop }) {
   const lift = machineHeight(kind);
   const height = lift + 2 * h;
   return (
-    <span className="relative block transition-transform duration-150 group-hover/node:-translate-y-0.5 motion-reduce:transition-none">
-      <svg
-        viewBox={`0 0 ${2 * w} ${height}`}
-        width={2 * w}
-        height={height}
-        className="block overflow-visible stroke-line-strong"
-        strokeLinejoin="round"
-        strokeDasharray={likely ? "3 3" : undefined}
-        aria-hidden="true"
-      >
-        {Array.from({ length: slabCount(kind) }, (_, index) => {
-          const top = lift + h - SLAB.height - index * SLAB.pitch;
-          return (
-            <Fragment key={top}>
-              <path
-                d={`M0 ${top}v${SLAB.height}l${w} ${h}v${-SLAB.height}Z`}
-                className="fill-bg-muted"
-              />
-              <path
-                d={`M${2 * w} ${top}v${SLAB.height}l${-w} ${h}v${-SLAB.height}Z`}
-                className="fill-line"
-              />
-              <path
-                d={`M0 ${top}L${w} ${top - h}L${2 * w} ${top}L${w} ${top + h}Z`}
-                className="fill-bg"
-              />
-              {!likely && kind !== "browser" && (
-                <circle cx={w + 7} cy={top + h + 1} r="1.25" className="fill-ok stroke-none" />
-              )}
-            </Fragment>
-          );
-        })}
-      </svg>
-      <span
-        style={{ height: `${2 * h}px` }}
-        className="absolute inset-x-0 top-0 flex items-center justify-center"
-      >
-        <TopFace node={node} />
+    <span className="block">
+      <span className="relative block transition-transform duration-150 group-hover/node:-translate-y-0.5 motion-reduce:transition-none">
+        <svg
+          viewBox={`0 0 ${2 * w} ${height}`}
+          width={2 * w}
+          height={height}
+          className="block overflow-visible stroke-line-strong"
+          strokeLinejoin="round"
+          strokeDasharray={likely ? "3 3" : undefined}
+          aria-hidden="true"
+        >
+          {Array.from({ length: slabCount(kind) }, (_, index) => {
+            const top = lift + h - SLAB.height - index * SLAB.pitch;
+            return (
+              <Fragment key={top}>
+                <path
+                  d={`M0 ${top}v${SLAB.height}l${w} ${h}v${-SLAB.height}Z`}
+                  className="fill-bg-muted"
+                />
+                <path
+                  d={`M${2 * w} ${top}v${SLAB.height}l${-w} ${h}v${-SLAB.height}Z`}
+                  className="fill-line"
+                />
+                <path
+                  d={`M0 ${top}L${w} ${top - h}L${2 * w} ${top}L${w} ${top + h}Z`}
+                  className="fill-bg"
+                />
+                {!likely && kind !== "browser" && (
+                  <circle cx={w + 7} cy={top + h + 1} r="1.25" className="fill-ok stroke-none" />
+                )}
+              </Fragment>
+            );
+          })}
+        </svg>
+        <span
+          style={{ height: `${2 * h}px` }}
+          className="absolute inset-x-0 top-0 flex items-center justify-center"
+        >
+          <TopFace node={node} />
+        </span>
       </span>
     </span>
   );
