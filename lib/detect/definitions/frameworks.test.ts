@@ -1,6 +1,6 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: DOM expandos are untyped by nature
 
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runAll } from "@/test/context";
 import { frameworkDefinitions } from "./frameworks";
 
@@ -181,6 +181,63 @@ describe("Drupal", () => {
     vi.stubGlobal("Drupal", { attachBehaviors: () => {}, settings: {} });
 
     expect(detectFrameworks().frameworks.get("drupal")?.confidence).toBe("certain");
+  });
+});
+
+describe("MediaWiki", () => {
+  const stubMediaWiki = (get: (key: string) => unknown) =>
+    vi.stubGlobal("mw", { config: { get }, loader: { using: () => {} } });
+
+  beforeEach(() => {
+    document.body.className = "mediawiki skin-vector";
+  });
+
+  it("reads the version from mw.config", () => {
+    stubMediaWiki((key) => (key === "wgVersion" ? "1.48.0-wmf.8" : null));
+
+    const finding = detectFrameworks().frameworks.get("mediawiki");
+    expect(finding).toMatchObject({ version: "1.48.0-wmf.8", confidence: "certain" });
+    expect(finding?.evidence).toContainEqual(
+      expect.objectContaining({ kind: "check", label: "mw.config wgVersion" }),
+    );
+  });
+
+  it("reads the version from the generator meta without the mw global", () => {
+    document.head.innerHTML = '<meta name="generator" content="MediaWiki 1.39.10">';
+
+    const finding = detectFrameworks().frameworks.get("mediawiki");
+    expect(finding?.version).toBe("1.39.10");
+    expect(finding?.evidence).toContainEqual(
+      expect.objectContaining({ kind: "meta", name: "generator" }),
+    );
+  });
+
+  it("matches a generator meta without a version", () => {
+    document.head.innerHTML = '<meta name="generator" content="MediaWiki">';
+
+    expect(detectFrameworks().has("mediawiki")).toBe(true);
+  });
+
+  it("falls back to the generator meta when mw.config throws", () => {
+    stubMediaWiki(() => {
+      throw new Error("blocked");
+    });
+    document.head.innerHTML = '<meta name="generator" content="MediaWiki 1.39.10">';
+
+    expect(detectFrameworks().frameworks.get("mediawiki")?.version).toBe("1.39.10");
+  });
+
+  it("ignores an mw global without the MediaWiki loader", () => {
+    vi.stubGlobal("mw", { config: { get: () => "1.2.3" } });
+
+    expect(detectFrameworks().has("mediawiki")).toBe(false);
+  });
+
+  it("ignores a MediaWiki loader on a page without a MediaWiki skin", () => {
+    document.body.className = "";
+    stubMediaWiki(() => "1.48.0-wmf.8");
+
+    expect(detectFrameworks().has("mediawiki")).toBe(false);
   });
 });
 

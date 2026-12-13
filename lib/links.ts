@@ -148,6 +148,7 @@ const HOMEPAGES: Record<string, string> = {
   marko: "https://markojs.com",
   matomo: "https://matomo.org",
   "medallia-digital": "https://www.medallia.com/",
+  mediawiki: "https://www.mediawiki.org",
   "meta-pixel": "https://www.facebook.com/business/tools/meta-pixel",
   meteor: "https://www.meteor.com",
   "microsoft-uet": "https://ads.microsoft.com",

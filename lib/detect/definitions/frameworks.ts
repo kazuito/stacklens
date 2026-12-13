@@ -2,7 +2,15 @@
 
 import { WIDGET_MODE } from "../../types";
 import { type Definition, type DetectContext, derive } from "../definition";
-import { hasAttributeMatching, hasComment, readProp, sameOriginScriptPath, win } from "../page";
+import {
+  hasAttributeMatching,
+  hasComment,
+  hasMethods,
+  readProp,
+  sameOriginScriptPath,
+  versionString,
+  win,
+} from "../page";
 import { isWidgetRoot } from "../widgets";
 
 const preactRoots = derive(({ snapshot }) =>
@@ -18,6 +26,13 @@ function isOxygen(ctx: DetectContext): boolean {
     !!document.querySelector(
       'link[href*="cdn.shopify.com/oxygen"], script[src*="cdn.shopify.com/oxygen"]',
     )
+  );
+}
+
+function hasMediaWikiApi(): boolean {
+  return (
+    hasMethods(win, "mw.config.get", "mw.loader.using") &&
+    !!document.body?.classList.contains("mediawiki")
   );
 }
 
@@ -365,6 +380,32 @@ export const frameworkDefinitions: Definition[] = [
       },
     ],
     version: [{ meta: "generator", pattern: /^Liferay (?:Portal |DXP )?(\d+(?:\.\d+)*)(?:\s|$)/i }],
+  },
+  {
+    id: "mediawiki",
+    name: "MediaWiki",
+    role: "meta",
+    signals: [
+      {
+        when: hasMediaWikiApi,
+        label: "mw.config and mw.loader APIs on a MediaWiki skin",
+      },
+      { meta: "generator", pattern: /^MediaWiki\b/i },
+    ],
+    version: [
+      {
+        label: "mw.config wgVersion",
+        read: () => {
+          if (!hasMediaWikiApi()) return undefined;
+          try {
+            return versionString(readProp(win, "mw").config.get("wgVersion"));
+          } catch {
+            return undefined;
+          }
+        },
+      },
+      { meta: "generator", pattern: /^MediaWiki (\d+(?:\.\d+)+(?:-[\w.-]+)?)(?:\s|$)/i },
+    ],
   },
   {
     id: "hubspot-cms",

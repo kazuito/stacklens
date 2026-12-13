@@ -84,6 +84,7 @@ import maplibre from "@thesvg/icons/maplibre";
 import markdown from "@thesvg/icons/markdown";
 import marko from "@thesvg/icons/marko";
 import matomo from "@thesvg/icons/matomo";
+import mediawiki from "@thesvg/icons/mediawiki";
 import meta from "@thesvg/icons/meta";
 import meteor from "@thesvg/icons/meteor";
 import microsoft from "@thesvg/icons/microsoft";
@@ -218,6 +219,7 @@ const ICONS: Record<string, IconModule> = {
   "font-awesome": fontAwesome,
   foundation,
   "line-tag": line,
+  mediawiki,
   "pinterest-tag": pinterest,
   "snap-pixel": {
     ...snapchat,
