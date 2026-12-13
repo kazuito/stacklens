@@ -46,6 +46,7 @@ export function reportToMarkdown(report: Report) {
       rendering.verdict === "unknown" ? "" : ` (${renderingBadge(rendering)})`
     }`,
     ...rendering.signals.map((signal) => `  - ${signalText(signal)}`),
+    ...(report.protocol ? [`- HTTP version: ${report.protocol}`] : []),
     `- Scanned: ${report.scannedAt} by StackLens`,
     "",
     "## Frameworks",

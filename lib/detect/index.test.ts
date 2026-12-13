@@ -184,4 +184,14 @@ describe("detect", () => {
     expect(report.frameworks.map(({ id }) => id)).toContain("next");
     expect(report.servers.map(({ id }) => id)).toEqual(["nginx"]);
   });
+
+  it("reports the HTTP version of the page load only when the timing names one", async () => {
+    stubFetch();
+    const entries = vi.spyOn(performance, "getEntriesByType");
+    entries.mockReturnValue([{ nextHopProtocol: "h2" } as PerformanceNavigationTiming]);
+    expect((await detect()).protocol).toBe("HTTP/2");
+
+    entries.mockReturnValue([{ nextHopProtocol: "" } as PerformanceNavigationTiming]);
+    expect(await detect()).not.toHaveProperty("protocol");
+  });
 });

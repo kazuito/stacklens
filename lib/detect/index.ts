@@ -5,6 +5,7 @@ import { definitions } from "./definitions";
 import { runDefinitions } from "./engine";
 import { meta, snapshotPage } from "./page";
 import { readPreview } from "./preview";
+import { readProtocol } from "./protocol";
 import { walkReact } from "./react";
 import { fetchInitialDocument } from "./rendering";
 import { Stopwatch } from "./stopwatch";
@@ -53,6 +54,7 @@ export async function detect(): Promise<Report> {
   });
 
   const preview = readPreview();
+  const protocol = readProtocol();
 
   return {
     url: location.href,
@@ -61,6 +63,7 @@ export async function detect(): Promise<Report> {
     frameworks: [...collector.frameworks.values()],
     libraries: [...collector.libraries.values()],
     servers: [...collector.servers.values()],
+    ...(protocol && { protocol }),
     rendering: initial.rendering,
     durationMs: Math.round(stopwatch.elapsed()),
     timings: stopwatch.timings,

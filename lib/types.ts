@@ -126,6 +126,8 @@ export interface PagePreview {
   description?: string;
 }
 
+export type HttpVersion = "HTTP/1.0" | "HTTP/1.1" | "HTTP/2" | "HTTP/3";
+
 export interface Report {
   url: string;
   title: string;
@@ -134,6 +136,8 @@ export interface Report {
   libraries: LibraryFinding[];
   /** CDNs, hosting platforms and web servers named by the response headers; empty when unknown */
   servers: ServerFinding[];
+  /** What the page was loaded over between the browser and the nearest server */
+  protocol?: HttpVersion;
   rendering: Rendering;
   durationMs: number;
   /** Only the phases that ran; the page and its stylesheets are fetched in parallel */

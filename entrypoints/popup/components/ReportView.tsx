@@ -21,11 +21,12 @@ export function ReportView({ report, onRescan }: ReportViewProps) {
   const libraries = sorted.filter((finding) => finding.category !== "analytics");
   const analytics = sorted.filter((finding) => finding.category === "analytics");
   const stageOnly = !rest.length && !sorted.length;
+  const url = new URL(report.url);
 
   return (
     <main className="flex min-h-72 flex-col">
       <Stage
-        host={new URL(report.url).host}
+        host={url.host}
         rendering={report.rendering}
         onRescan={onRescan}
         menu={<MoreMenu report={report} />}
@@ -42,9 +43,10 @@ export function ReportView({ report, onRescan }: ReportViewProps) {
 
       {sorted.length > 0 && <LibrarySections libraries={libraries} analytics={analytics} />}
 
-      {report.servers.length > 0 ? (
+      {/^https?:$/.test(url.protocol) ? (
         <ServerRoute
           servers={report.servers}
+          protocol={report.protocol}
           scanTime={<ScanTime report={report} />}
           className={stageOnly ? "border-t-0" : "mt-5"}
         />

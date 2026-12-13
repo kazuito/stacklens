@@ -1,6 +1,6 @@
 import { Popover } from "@base-ui/react/popover";
 import { type CSSProperties, Fragment, type ReactNode, useState } from "react";
-import type { ServerFinding } from "@/lib/types";
+import type { HttpVersion, ServerFinding } from "@/lib/types";
 import { currentBrowser } from "../lib/browser";
 import { cn } from "../lib/cn";
 import {
@@ -9,6 +9,7 @@ import {
   layoutRoute,
   machineHeight,
   type PlacedHop,
+  protocolSpot,
   ROUTE_WIDTH,
   type RouteLayout,
   routeHops,
@@ -46,6 +47,7 @@ const MIN_CYCLE_HOPS = 2;
 
 interface ServerRouteProps {
   servers: ServerFinding[];
+  protocol?: HttpVersion;
   scanTime: ReactNode;
   className?: string;
 }
@@ -54,7 +56,7 @@ const FORK = "fork";
 
 const nodeKey = ({ kind, branch }: PlacedHop) => `${kind}${branch ?? ""}`;
 
-export function ServerRoute({ servers, scanTime, className }: ServerRouteProps) {
+export function ServerRoute({ servers, protocol, scanTime, className }: ServerRouteProps) {
   const layout = layoutRoute(routeHops(servers));
   const { nodes, fork, height } = layout;
   const [active, setActive] = useState<string | null>(null);
@@ -84,7 +86,8 @@ export function ServerRoute({ servers, scanTime, className }: ServerRouteProps) 
       >
         Served by
       </h2>
-      <Cables layout={layout} focused={focused} muted={muted} />
+      {protocol && <p className="sr-only">Loaded over {protocol} from the nearest server</p>}
+      <Cables layout={layout} protocol={protocol} focused={focused} muted={muted} />
       {fork && <ForkNote fork={fork} onActive={track(FORK)} />}
       <ol>
         {nodes.map((node) => (
@@ -103,11 +106,13 @@ export function ServerRoute({ servers, scanTime, className }: ServerRouteProps) 
 
 interface CablesProps {
   layout: RouteLayout;
+  protocol?: HttpVersion;
   focused: PlacedHop[];
   muted: Set<string>;
 }
 
-function Cables({ layout: { edges, paths, height }, focused, muted }: CablesProps) {
+function Cables({ layout, protocol, focused, muted }: CablesProps) {
+  const { edges, paths, height } = layout;
   const hops = (paths[0]?.length ?? 1) - 1;
   const cycleHops = Math.max(hops, MIN_CYCLE_HOPS);
   const packets =
@@ -136,6 +141,7 @@ function Cables({ layout: { edges, paths, height }, focused, muted }: CablesProp
           )}
         />
       ))}
+      {protocol && <ProtocolLabel layout={layout} protocol={protocol} isMuted={isMuted} />}
       <g data-capture-exclude="" className="motion-reduce:hidden">
         {packets.map(({ path, offset }) => (
           <circle
@@ -157,6 +163,40 @@ function Cables({ layout: { edges, paths, height }, focused, muted }: CablesProp
         ))}
       </g>
     </svg>
+  );
+}
+
+const GROUND = { rising: "1 -0.5 1 0.5", falling: "1 0.5 -1 0.5" };
+/** Ground units per character of 9px text */
+const CHARACTER = 5.5;
+
+interface ProtocolLabelProps {
+  layout: RouteLayout;
+  protocol: HttpVersion;
+  isMuted: (node: PlacedHop) => boolean;
+}
+
+function ProtocolLabel({ layout, protocol, isMuted }: ProtocolLabelProps) {
+  const spot = protocolSpot(layout, protocol.length * CHARACTER);
+  if (!spot) return null;
+  const { x, y, rising, from } = spot;
+  return (
+    <text
+      transform={`matrix(${rising ? GROUND.rising : GROUND.falling} ${x} ${y})`}
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize="9"
+      fontWeight="500"
+      strokeWidth="3"
+      strokeLinejoin="round"
+      paintOrder="stroke"
+      className={cn(
+        "fill-fg-muted stroke-bg-subtle transition-opacity duration-200 motion-reduce:transition-none",
+        isMuted(from) && "opacity-30",
+      )}
+    >
+      {protocol}
+    </text>
   );
 }
 

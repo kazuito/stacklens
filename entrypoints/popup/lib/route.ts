@@ -58,14 +58,17 @@ const SLABS: Record<HopKind, number> = {
   browser: 1,
 };
 
-/** Origin first. Servers of one tier share a hop because headers don't tell their order. */
+/**
+ * Origin first. Servers of one tier share a hop because headers don't tell their order.
+ * An unknown origin stands in when no header names one.
+ */
 export function routeHops(servers: ServerFinding[]): Hop[] {
   const hops = (["server", "platform", "proxy", "cdn"] as const).flatMap((tier): Hop[] => {
     const found = servers.filter((server) => server.tier === tier);
     return found.length ? [hopOf(tier, found)] : [];
   });
   const origin: Hop[] =
-    hops[0]?.kind === "cdn" || hops[0]?.kind === "proxy"
+    !hops[0] || hops[0].kind === "cdn" || hops[0].kind === "proxy"
       ? [{ kind: "unknown", servers: [], likely: true }]
       : [];
   return [...origin, ...hops, { kind: "browser", servers: [], likely: false }];
@@ -152,4 +155,54 @@ export function layoutRoute(hops: Hop[]): RouteLayout {
       y: (upper.y + TILE.halfHeight + lower.y - TILE.halfHeight - machineHeight(lower.kind)) / 2,
     };
   return { nodes, edges, paths, fork, height };
+}
+
+export interface GroundLabel {
+  /** Center of the text */
+  x: number;
+  y: number;
+  /** The cable climbs toward the browser, so the text runs up to the right */
+  rising: boolean;
+  /** The machine the cable comes from */
+  from: PlacedHop;
+}
+
+/** Distance from the cable to the middle of the text, in ground units */
+const CURB = 13;
+/** Half the cap height of 9px text */
+const TEXT_HALF_HEIGHT = 3.5;
+/** How far each end of the text may slip under a machine, about half a character */
+const TEXT_HIDDEN = 3;
+const CURB_STEP = 0.5;
+
+/**
+ * Where text of the given length lies on the ground: halfway along the road between the machine
+ * before the browser and the browser, beside the cable on the side facing the viewer. Ground units
+ * run along the cable (u) and toward the viewer (v); each machine's footprint spans ±halfHeight on
+ * both. The machine behind the cable (the one before the browser when the cable rises, the browser
+ * when it falls) hides the ground behind its silhouette, less of it the farther from the cable, so
+ * the text moves away from the cable only as far as it needs to stay mostly uncovered.
+ */
+export function protocolSpot({ edges }: RouteLayout, length: number): GroundLabel | undefined {
+  const [from, to] = edges.findLast(([, end]) => end.kind === "browser") ?? [];
+  if (!from || !to) return;
+  const h = TILE.halfHeight;
+  const rising = to.y < from.y;
+  const span = to.x - from.x;
+  const u = span / 2;
+  const start = u - length / 2 + TEXT_HIDDEN;
+  const end = u + length / 2 - TEXT_HIDDEN;
+  const clear = h + TEXT_HALF_HEIGHT;
+  const covered = (v: number) => {
+    const near = v - TEXT_HALF_HEIGHT;
+    const behind = (machine: PlacedHop) => Math.min(machineHeight(machine.kind), h - near);
+    return rising
+      ? start < h + behind(from) || end > span - h
+      : start < h || end > span - h - behind(to);
+  };
+  let v = CURB;
+  while (v < clear && covered(v)) v += CURB_STEP;
+  return rising
+    ? { x: from.x + u + v, y: from.y + (v - u) / 2, rising, from }
+    : { x: from.x + u - v, y: from.y + (u + v) / 2, rising, from };
 }

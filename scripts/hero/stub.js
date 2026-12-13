@@ -122,6 +122,7 @@ const report = {
       ],
     },
   ],
+  protocol: "HTTP/2",
   rendering: {
     verdict: "server",
     timing: "build",

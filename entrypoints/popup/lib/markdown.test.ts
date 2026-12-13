@@ -134,4 +134,11 @@ describe("reportToMarkdown", () => {
     expect(markdown).not.toContain("## Libraries");
     expect(reportToMarkdown(report())).not.toContain("## Served by");
   });
+
+  it("names the HTTP version only when the page timing gave one", () => {
+    expect(reportToMarkdown(report({ protocol: "HTTP/3" }))).toContain(
+      "- HTTP version: HTTP/3\n- Scanned:",
+    );
+    expect(reportToMarkdown(report())).not.toContain("HTTP version");
+  });
 });
