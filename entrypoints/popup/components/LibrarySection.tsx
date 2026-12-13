@@ -28,9 +28,14 @@ const collapseMotion = cn(
   "group-data-ending-style/panel:scale-60 group-data-ending-style/panel:opacity-0 group-data-ending-style/panel:delay-0 group-data-ending-style/panel:duration-140",
 );
 
+const pillRow = cn(
+  "mt-1.5 flex h-6.5 transition-[height,margin-top,display] transition-discrete delay-100 duration-280 ease-out-quint motion-reduce:transition-none",
+  "has-data-panel-open:hidden has-data-panel-open:mt-0 has-data-panel-open:h-0 has-data-panel-open:delay-0 has-data-panel-open:duration-380",
+);
+
 const pillMotion = cn(
-  "flex transition-[opacity,filter,translate,scale,display] transition-discrete delay-230 duration-240 ease-out-quint motion-reduce:transition-none",
-  "has-data-panel-open:hidden has-data-panel-open:translate-y-0.75 has-data-panel-open:scale-92 has-data-panel-open:opacity-0 has-data-panel-open:blur-[2px]",
+  "flex transition-[opacity,filter,translate,scale] delay-230 duration-240 ease-out-quint motion-reduce:transition-none",
+  "has-data-panel-open:translate-y-0.75 has-data-panel-open:scale-92 has-data-panel-open:opacity-0 has-data-panel-open:blur-[2px]",
   "has-data-panel-open:delay-0 has-data-panel-open:duration-190 has-data-panel-open:ease-out",
 );
 
@@ -48,9 +53,9 @@ function Chips({
   children?: ReactNode;
 }) {
   return (
-    <ul className="flex flex-wrap gap-1.5">
+    <ul className="-mt-1.5 flex flex-wrap gap-x-1.5">
       {findings.map((finding) => (
-        <LibraryChip key={finding.id} finding={finding} className={chipClassName} />
+        <LibraryChip key={finding.id} finding={finding} className={cn("mt-1.5", chipClassName)} />
       ))}
       {children}
     </ul>
@@ -70,39 +75,40 @@ function AnalyticsPill({
   const stacked = findings.slice(0, 3);
 
   return (
-    <li
-      className={cn(
-        pillMotion,
-        toggled &&
-          "starting:translate-y-0.75 starting:scale-92 starting:opacity-0 starting:blur-[2px]",
-      )}
-      data-capture-exclude=""
-    >
-      <Collapsible.Trigger
-        ref={ref}
-        aria-label={label}
-        title={label}
-        className="inline-flex h-6.5 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-bg px-2 outline-none transition-colors hover:border-line-strong hover:bg-bg-muted focus-visible:outline-2 focus-visible:outline-fg"
+    <li className={cn(pillRow, toggled && "starting:mt-0 starting:h-0")} data-capture-exclude="">
+      <span
+        className={cn(
+          pillMotion,
+          toggled &&
+            "starting:translate-y-0.75 starting:scale-92 starting:opacity-0 starting:blur-[2px]",
+        )}
       >
-        <span className="font-mono text-meta text-fg-muted">+{findings.length}</span>
-        <span className="flex items-center">
-          {stacked.map((finding, index) => {
-            const front = stacked[index + 1];
-            return (
-              <span
-                key={finding.id}
-                className={cn(
-                  index > 0 && "-ml-1",
-                  front && "mask-(--cutout-light) dark:mask-(--cutout-dark)",
-                )}
-                style={front && cutoutStyle(logoFor(front.id), 10, 1.5)}
-              >
-                <Logo id={finding.id} name={finding.name} size="chip" />
-              </span>
-            );
-          })}
-        </span>
-      </Collapsible.Trigger>
+        <Collapsible.Trigger
+          ref={ref}
+          aria-label={label}
+          title={label}
+          className="inline-flex h-6.5 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-bg px-2 outline-none transition-colors hover:border-line-strong hover:bg-bg-muted focus-visible:outline-2 focus-visible:outline-fg"
+        >
+          <span className="font-mono text-meta text-fg-muted">+{findings.length}</span>
+          <span className="flex items-center">
+            {stacked.map((finding, index) => {
+              const front = stacked[index + 1];
+              return (
+                <span
+                  key={finding.id}
+                  className={cn(
+                    index > 0 && "-ml-1",
+                    front && "mask-(--cutout-light) dark:mask-(--cutout-dark)",
+                  )}
+                  style={front && cutoutStyle(logoFor(front.id), 10, 1.5)}
+                >
+                  <Logo id={finding.id} name={finding.name} size="chip" />
+                </span>
+              );
+            })}
+          </span>
+        </Collapsible.Trigger>
+      </span>
     </li>
   );
 }
