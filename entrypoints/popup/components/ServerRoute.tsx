@@ -1,7 +1,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { type CSSProperties, Fragment, type ReactNode, useState } from "react";
 import type { HttpVersion, ServerFinding } from "@/lib/types";
-import { currentBrowser } from "../lib/browser";
+import { type Browser, useBrowser } from "../lib/browser";
 import { cn } from "../lib/cn";
 import {
   type Fork,
@@ -60,6 +60,7 @@ export function ServerRoute({ servers, protocol, scanTime, className }: ServerRo
   const layout = layoutRoute(routeHops(servers));
   const { nodes, fork, height } = layout;
   const [active, setActive] = useState<string | null>(null);
+  const browser = useBrowser();
   const arms = nodes.filter((node) => node.branch !== undefined);
   const focused = active === FORK ? arms : arms.filter((node) => nodeKey(node) === active);
   const muted = new Set(
@@ -94,6 +95,7 @@ export function ServerRoute({ servers, protocol, scanTime, className }: ServerRo
           <Node
             key={nodeKey(node)}
             node={node}
+            browser={browser}
             muted={muted.has(nodeKey(node))}
             onActive={track(nodeKey(node))}
           />
@@ -234,11 +236,12 @@ function ForkNote({ fork: { kind, count, x, y }, onActive }: ForkNoteProps) {
 
 interface NodeProps {
   node: PlacedHop;
+  browser: Browser;
   muted: boolean;
   onActive: (active: boolean) => void;
 }
 
-function Node({ node, muted, onActive }: NodeProps) {
+function Node({ node, browser, muted, onActive }: NodeProps) {
   const { kind, servers, x, y, raised } = node;
   const [server, ...others] = servers;
   const edge = raised
@@ -262,7 +265,7 @@ function Node({ node, muted, onActive }: NodeProps) {
     >
       {server && !others.length ? (
         <FindingLink finding={server} className={cn("group/node", stack)}>
-          <Machine node={node} />
+          <Machine node={node} browser={browser} />
           <Label node={node}>
             <span className="flex items-center gap-1.5">
               <span className="text-label/4 font-medium decoration-fg-faint underline-offset-3 group-hover/node:underline">
@@ -277,17 +280,17 @@ function Node({ node, muted, onActive }: NodeProps) {
           text="The response headers don't identify the origin."
           className={cn("group/node cursor-pointer", stack)}
         >
-          <Machine node={node} />
+          <Machine node={node} browser={browser} />
           <Label node={node}>
             <span className="text-label/4 text-fg-muted">Unknown</span>
           </Label>
         </Hint>
       ) : (
         <div className={stack}>
-          <Machine node={node} />
+          <Machine node={node} browser={browser} />
           <Label node={node}>
             {kind === "browser" ? (
-              <span className="text-label/4 font-medium">{currentBrowser().name}</span>
+              <span className="text-label/4 font-medium">{browser.name}</span>
             ) : (
               servers.map((item) => (
                 <FindingLink
@@ -358,7 +361,7 @@ function Hint({ text, label, className, style, onActive, children }: HintProps) 
   );
 }
 
-function Machine({ node }: { node: PlacedHop }) {
+function Machine({ node, browser }: { node: PlacedHop; browser: Browser }) {
   const { kind, likely } = node;
   const { halfWidth: w, halfHeight: h } = TILE;
   const lift = machineHeight(kind);
@@ -402,7 +405,7 @@ function Machine({ node }: { node: PlacedHop }) {
           style={{ height: `${2 * h}px` }}
           className="absolute inset-x-0 top-0 flex items-center justify-center"
         >
-          <TopFace node={node} />
+          <TopFace node={node} browser={browser} />
         </span>
       </span>
     </span>
@@ -410,13 +413,11 @@ function Machine({ node }: { node: PlacedHop }) {
 }
 
 /** Lies on the top face along its edges, upright when seen from the lower right */
-function TopFace({ node: { kind, servers } }: { node: PlacedHop }) {
+function TopFace({ node: { kind, servers }, browser }: { node: PlacedHop; browser: Browser }) {
   return (
     <span className="flex items-center gap-1 transform-[matrix(1,-0.5,1,0.5,0,0)]">
       {kind === "unknown" && <span className="text-title text-fg-faint">?</span>}
-      {kind === "browser" && (
-        <img src={currentBrowser().logo} alt="" className="size-6 object-contain" />
-      )}
+      {kind === "browser" && <img src={browser.logo} alt="" className="size-6 object-contain" />}
       {servers.slice(0, 2).map(({ id, name }) => (
         <Logo
           key={id}
