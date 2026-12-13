@@ -98,6 +98,19 @@ describe("layoutRoute", () => {
     expect(fork?.count).toBe(2);
   });
 
+  it.each([
+    [[vercel, netlify, cloudflare]],
+    [[vercel, netlify, cloudflare, nginx]],
+    [[cloudflare, fastly]],
+  ])("ends a forked route on the upper level beside the upper arm", (servers) => {
+    const { nodes } = layout(...servers);
+    const upper = nodes.find(({ branch }) => branch === 0);
+    const browser = nodes.at(-1);
+    expect(browser?.raised).toBe(true);
+    expect(browser?.y).toBeLessThan(nodes.find(({ branch }) => branch === 1)?.y ?? 0);
+    expect(browser?.y).toBeGreaterThanOrEqual(upper?.y ?? 0);
+  });
+
   it("joins two origins at the browser", () => {
     const { nodes, paths } = layout(vercel, netlify);
     expect(nodes.map(({ kind, branch }) => [kind, branch])).toEqual([

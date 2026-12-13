@@ -77,6 +77,7 @@ const labelHeight = ({ servers }: Hop) => Math.max(servers.length, 1) * NAME_LIN
  * Zigzags the hops along the two isometric axes, with labels on the outer side of each.
  * The shared tier nearest the browser splits into two arms that run along both axes from the hop
  * before it and meet again at the hop after it; the second arm takes every server after the first.
+ * Routes with a fork end on the upper level, so the browser fills the corner beside the upper arm.
  */
 export function layoutRoute(hops: Hop[]): RouteLayout {
   const forkColumn = hops.findLastIndex(({ servers }) => servers.length > 1);
@@ -86,13 +87,14 @@ export function layoutRoute(hops: Hop[]): RouteLayout {
       : Math.max(STEP.x, Math.min(FORK_STEP.x, (ROUTE_WIDTH - FORK_STEP.room) / (hops.length - 1)));
   const step = { x: stepX, y: stepX / 2 };
   const left = (ROUTE_WIDTH - step.x * (hops.length - 1)) / 2;
-  const level = (column: number) => (column % 2 ? -1 : 0);
+  const shift = forkColumn >= 0 && hops.length % 2 ? 1 : 0;
+  const level = (column: number) => ((column + shift) % 2 ? -1 : 0);
   const forkLevel = level(forkColumn + 1);
 
   const columns = hops.map((hop, column): PlacedHop[] => {
     const at = { x: left + column * step.x, column };
     if (column !== forkColumn) {
-      return [{ ...hop, ...at, y: level(column) * step.y, raised: column % 2 === 1 }];
+      return [{ ...hop, ...at, y: level(column) * step.y, raised: level(column) < 0 }];
     }
     const [first, ...rest] = hop.servers as [ServerFinding, ...ServerFinding[]];
     return [
