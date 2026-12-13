@@ -2,7 +2,7 @@ import type { Report } from "@/lib/types";
 import { sortFrameworks, sortLibraries } from "../lib/sort";
 import { EvidenceCard } from "./FindingLink";
 import { LayerPlate } from "./LayerPlate";
-import { Analytics, Libraries } from "./LibrarySection";
+import { LibrarySections } from "./LibrarySection";
 import { MoreMenu } from "./MoreMenu";
 import { ScanTime } from "./ScanTime";
 import { ServerRoute } from "./ServerRoute";
@@ -40,8 +40,7 @@ export function ReportView({ report, onRescan }: ReportViewProps) {
         </ol>
       )}
 
-      {libraries.length > 0 && <Libraries findings={libraries} />}
-      {analytics.length > 0 && <Analytics findings={analytics} />}
+      {sorted.length > 0 && <LibrarySections libraries={libraries} analytics={analytics} />}
 
       {report.servers.length > 0 ? (
         <ServerRoute
