@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { server } from "@/test/report";
 import { layoutRoute, machineHeight, type PlacedHop, ROUTE_WIDTH, routeHops, TILE } from "./route";
 
+const varnish = server({ id: "varnish", tier: "proxy" });
 const nginx = server({ id: "nginx", tier: "server" });
 const vercel = server({ id: "vercel", tier: "platform" });
 const cloudflare = server({ id: "cloudflare", tier: "cdn" });
@@ -15,7 +16,20 @@ describe("routeHops", () => {
     expect(kinds(cloudflare, vercel, nginx)).toEqual(["server", "platform", "cdn", "browser"]);
   });
 
-  it("puts an unknown origin behind a lone CDN only", () => {
+  it("places a proxy between hosting and the CDN", () => {
+    expect(kinds(varnish, vercel)).toEqual(["platform", "proxy", "browser"]);
+    expect(kinds(varnish, nginx, cloudflare, vercel)).toEqual([
+      "server",
+      "platform",
+      "proxy",
+      "cdn",
+      "browser",
+    ]);
+  });
+
+  it("shows an unknown origin when only intermediaries are known", () => {
+    expect(kinds(varnish)).toEqual(["unknown", "proxy", "browser"]);
+    expect(kinds(varnish, cloudflare)).toEqual(["unknown", "proxy", "cdn", "browser"]);
     expect(kinds(cloudflare)).toEqual(["unknown", "cdn", "browser"]);
     expect(kinds(vercel)).toEqual(["platform", "browser"]);
   });
@@ -35,6 +49,8 @@ describe("layoutRoute", () => {
 
   it.each([
     [[nginx]],
+    [[nginx, vercel, varnish, cloudflare]],
+    [[nginx, vercel, varnish, cloudflare, fastly]],
     [[cloudflare, vercel]],
     [[cloudflare, vercel, nginx]],
     [[cloudflare, fastly]],

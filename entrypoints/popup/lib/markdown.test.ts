@@ -114,6 +114,7 @@ describe("reportToMarkdown", () => {
       report({
         servers: [
           server({ id: "cloudflare", name: "Cloudflare", tier: "cdn", confidence: "likely" }),
+          server({ id: "varnish", name: "Varnish", tier: "proxy" }),
           server({
             id: "nginx",
             name: "nginx",
@@ -128,7 +129,7 @@ describe("reportToMarkdown", () => {
     );
 
     expect(markdown).toContain(
-      "## Served by\n\n- **Cloudflare** (CDN, likely)\n- **nginx** 1.31.8 (web server)\n  - Response header `server: nginx/1.31.8` (version 1.31.8)\n",
+      "## Served by\n\n- **Cloudflare** (CDN, likely)\n- **Varnish** (proxy)\n- **nginx** 1.31.8 (web server)\n  - Response header `server: nginx/1.31.8` (version 1.31.8)\n",
     );
     expect(markdown).not.toContain("## Libraries");
     expect(reportToMarkdown(report())).not.toContain("## Served by");

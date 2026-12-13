@@ -14,7 +14,7 @@ export type LibraryCategory =
   | "other";
 
 /** What the server does for the page. Headers don't prove the order a response passed through them. */
-export type ServerTier = "cdn" | "platform" | "server";
+export type ServerTier = "cdn" | "proxy" | "platform" | "server";
 
 /** What on the page matched a detector, shown when hovering a finding */
 export type Evidence = (

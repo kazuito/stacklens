@@ -4,15 +4,22 @@ import type { Definition } from "../definition";
  * Evidence keeps exactly the text a pattern matches, so patterns must stop before request ids,
  * cache node names and edge locations. Header names alone are safe for headers that only hold an id.
  */
-function webServer(id: string, name: string, pattern: RegExp): Definition {
+function serverHeader(
+  tier: "server" | "proxy",
+  id: string,
+  name: string,
+  pattern: RegExp,
+): Definition {
   return {
     id,
     name,
-    tier: "server",
+    tier,
     signals: [{ header: "server", pattern }],
     version: [{ header: "server", pattern }],
   };
 }
+
+const varnishVersion = /\bVarnish\/(\d+(?:\.\d+)+)(?=\))/;
 
 /** Listed by tier, which is also the order of `Report.servers` */
 export const serverDefinitions: Definition[] = [
@@ -30,13 +37,19 @@ export const serverDefinitions: Definition[] = [
     id: "cloudfront",
     name: "Amazon CloudFront",
     tier: "cdn",
-    signals: [{ header: "x-amz-cf-id" }, { header: "via", pattern: /\bCloudFront(?=\))/ }],
+    signals: [
+      { header: "server", pattern: /^CloudFront$/i },
+      { header: "x-amz-cf-id" },
+      { header: "via", pattern: /\bCloudFront(?=\))/ },
+    ],
   },
   {
     id: "fastly",
     name: "Fastly",
     tier: "cdn",
     signals: [
+      { header: "x-fastly-request-id" },
+      { header: "fastly-restarts" },
       { header: "x-served-by", pattern: /(?<![^\s,])cache-(?=[a-z\d-]+-[A-Z]{3}(?:\s*,|$))/ },
     ],
   },
@@ -68,6 +81,19 @@ export const serverDefinitions: Definition[] = [
     tier: "cdn",
     signals: [{ header: "x-iinfo" }, { header: "x-cdn", pattern: /^Imperva$/i }],
   },
+  {
+    id: "varnish",
+    name: "Varnish",
+    tier: "proxy",
+    signals: [
+      { header: "x-varnish", likely: true },
+      { header: "via", pattern: varnishVersion },
+    ],
+    version: [{ header: "via", pattern: varnishVersion }],
+  },
+  serverHeader("proxy", "traffic-server", "Apache Traffic Server", /^ATS\/(\d+\.\d+\.\d+)$/),
+  serverHeader("proxy", "openresty-edge", "OpenResty Edge", /^OpenResty Edge$/),
+  serverHeader("proxy", "envoy", "Envoy", /^envoy(?=-|$)/),
   {
     id: "vercel",
     name: "Vercel",
@@ -159,13 +185,50 @@ export const serverDefinitions: Definition[] = [
     tier: "platform",
     signals: [{ header: "x-kinsta-cache" }],
   },
-  webServer("nginx", "nginx", /^nginx(?:\/([\d.]+))?(?=\s|$)/i),
-  webServer("openresty", "OpenResty", /^openresty(?:\/([\d.]+))?$/i),
-  webServer("tengine", "Tengine", /^Tengine(?:\/([\d.]+))?$/i),
-  webServer("apache", "Apache", /^Apache(?:\/([\d.]+))?(?=\s|$)/),
-  webServer("iis", "Microsoft IIS", /^Microsoft-IIS\/([\d.]+)$/),
-  webServer("litespeed", "LiteSpeed", /^LiteSpeed$/i),
-  webServer("caddy", "Caddy", /^Caddy$/),
-  webServer("envoy", "Envoy", /^envoy(?=-|$)/),
-  webServer("gunicorn", "Gunicorn", /^gunicorn(?:\/([\d.]+))?$/),
+  {
+    id: "read-the-docs",
+    name: "Read the Docs",
+    tier: "platform",
+    signals: [{ header: "x-rtd-project" }],
+  },
+  {
+    id: "framer-hosting",
+    name: "Framer",
+    tier: "platform",
+    signals: [
+      { header: "framer-site-id" },
+      { header: "server", pattern: /^Framer(?=\/[a-f\d]+$)/ },
+    ],
+  },
+  {
+    id: "squarespace-hosting",
+    name: "Squarespace",
+    tier: "platform",
+    signals: [{ header: "server", pattern: /^Squarespace$/i }],
+  },
+  {
+    id: "wix-hosting",
+    name: "Wix",
+    tier: "platform",
+    signals: [{ header: "x-wix-request-id" }],
+  },
+  {
+    id: "webflow-hosting",
+    name: "Webflow",
+    tier: "platform",
+    when: ({ headers }) => !!headers?.has("x-wf-region"),
+    signals: [
+      { header: "x-wf-page-id" },
+      { header: "vary", pattern: /(?<=^|,\s*)x-wf-forwarded-proto(?=\s*(?:,|$))/i },
+    ],
+  },
+  serverHeader("server", "granian", "Granian", /^granian$/),
+  serverHeader("server", "nginx", "nginx", /^nginx(?:\/([\d.]+))?(?=\s|$)/i),
+  serverHeader("server", "openresty", "OpenResty", /^openresty(?:\/([\d.]+))?$/i),
+  serverHeader("server", "tengine", "Tengine", /^Tengine(?:\/([\d.]+))?$/i),
+  serverHeader("server", "apache", "Apache", /^Apache(?:\/([\d.]+))?(?=\s|$)/),
+  serverHeader("server", "iis", "Microsoft IIS", /^Microsoft-IIS\/([\d.]+)$/),
+  serverHeader("server", "litespeed", "LiteSpeed", /^LiteSpeed$/i),
+  serverHeader("server", "caddy", "Caddy", /^Caddy$/),
+  serverHeader("server", "gunicorn", "Gunicorn", /^gunicorn(?:\/([\d.]+))?$/),
 ];

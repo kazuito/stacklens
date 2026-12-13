@@ -124,6 +124,7 @@ import railway from "@thesvg/icons/railway";
 import react from "@thesvg/icons/react";
 import reactAria from "@thesvg/icons/react-aria";
 import reactRouter from "@thesvg/icons/react-router";
+import readTheDocs from "@thesvg/icons/read-the-docs";
 import reddit from "@thesvg/icons/reddit";
 import redux from "@thesvg/icons/redux";
 import redwoodjs from "@thesvg/icons/redwoodjs";
@@ -391,6 +392,7 @@ const ICONS: Record<string, IconModule> = {
     variants: { ...pantheon.variants, light: pantheon.svg.replace("#FFDC28", "#7A6500") },
   },
   railway,
+  "read-the-docs": readTheDocs,
   render,
   vercel,
   "wp-engine": wpEngine,
@@ -400,6 +402,7 @@ const ICONS: Record<string, IconModule> = {
 const INVERT_ON_DARK = new Set([
   "fly",
   "heroku",
+  "read-the-docs",
   "render",
   "apollo",
   "mapbox",
@@ -470,6 +473,11 @@ for (const [path, uri] of Object.entries(CUSTOM_FILES)) {
 
 /** Ids that show the logo of another id of the same brand */
 const SAME_LOGO: Record<string, string> = {
+  "framer-hosting": "framer",
+  "squarespace-hosting": "squarespace",
+  "webflow-hosting": "webflow",
+  "wix-hosting": "wix",
+  "openresty-edge": "openresty",
   "marketo-munchkin": "marketo-measure",
 };
 
@@ -478,6 +486,7 @@ const SAME_LOGO: Record<string, string> = {
  * as a theSVG icon or another id whose logo it borrows
  */
 const STAND_INS: Record<string, IconModule | string> = {
+  "traffic-server": "apache",
   ajaxpro: dotnet,
   alloyui: "liferay",
   fluent: microsoft,

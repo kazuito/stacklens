@@ -24,6 +24,7 @@ const ROLE: Record<HopKind, string> = {
   server: "Web server",
   platform: "Hosting",
   cdn: "CDN",
+  proxy: "Proxy",
   unknown: "Origin",
   browser: "Browser",
 };
@@ -32,6 +33,7 @@ const PLURAL: Record<HopKind, string> = {
   server: "web servers",
   platform: "hosting platforms",
   cdn: "CDNs",
+  proxy: "proxies",
   unknown: "origins",
   browser: "browsers",
 };
@@ -232,7 +234,7 @@ function Node({ node, muted, onActive }: NodeProps) {
         </FindingLink>
       ) : kind === "unknown" ? (
         <Hint
-          text="The response headers name only the CDN, not what is behind it."
+          text="The response headers don't identify the origin."
           className={cn("group/node cursor-pointer", stack)}
         >
           <Machine node={node} />

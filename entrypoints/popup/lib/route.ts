@@ -49,16 +49,25 @@ const ROLE_LINE = 14;
 const HEADING = 34;
 const PADDING = { top: 12, bottom: 14 };
 
-const SLABS: Record<HopKind, number> = { server: 3, platform: 2, cdn: 1, unknown: 1, browser: 1 };
+const SLABS: Record<HopKind, number> = {
+  server: 3,
+  platform: 2,
+  proxy: 1,
+  cdn: 1,
+  unknown: 1,
+  browser: 1,
+};
 
 /** Origin first. Servers of one tier share a hop because headers don't tell their order. */
 export function routeHops(servers: ServerFinding[]): Hop[] {
-  const hops = (["server", "platform", "cdn"] as const).flatMap((tier): Hop[] => {
+  const hops = (["server", "platform", "proxy", "cdn"] as const).flatMap((tier): Hop[] => {
     const found = servers.filter((server) => server.tier === tier);
     return found.length ? [hopOf(tier, found)] : [];
   });
   const origin: Hop[] =
-    hops[0]?.kind === "cdn" ? [{ kind: "unknown", servers: [], likely: true }] : [];
+    hops[0]?.kind === "cdn" || hops[0]?.kind === "proxy"
+      ? [{ kind: "unknown", servers: [], likely: true }]
+      : [];
   return [...origin, ...hops, { kind: "browser", servers: [], likely: false }];
 }
 
@@ -85,9 +94,11 @@ export function layoutRoute(hops: Hop[]): RouteLayout {
     forkColumn < 0
       ? STEP.x
       : Math.max(STEP.x, Math.min(FORK_STEP.x, (ROUTE_WIDTH - FORK_STEP.room) / (hops.length - 1)));
-  const step = { x: stepX, y: stepX / 2 };
+  const available = ROUTE_WIDTH - 2 * (16 + TILE.halfWidth);
+  const x = Math.min(stepX, available / (hops.length - 1));
+  const step = { x, y: x / 2 };
   const left = (ROUTE_WIDTH - step.x * (hops.length - 1)) / 2;
-  const shift = forkColumn >= 0 && hops.length % 2 ? 1 : 0;
+  const shift = (forkColumn >= 0 || hops.length === 5) && hops.length % 2 ? 1 : 0;
   const level = (column: number) => ((column + shift) % 2 ? -1 : 0);
   const forkLevel = level(forkColumn + 1);
 

@@ -22,6 +22,7 @@ const CATEGORY_LABEL: Record<LibraryCategory, string> = {
 
 const TIER_LABEL: Record<ServerTier, string> = {
   cdn: "CDN",
+  proxy: "proxy",
   platform: "hosting",
   server: "web server",
 };

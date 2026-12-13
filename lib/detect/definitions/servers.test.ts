@@ -40,7 +40,7 @@ describe("server definitions", () => {
         via: "HTTP/1.1 fringe, HTTP/2 edgeproxy, 1.1 google, 1.1 varnish",
         "x-served-by": "cache-itm1220027-ITM",
       },
-      ["fastly", "google-cloud", "envoy"],
+      ["fastly", "envoy", "google-cloud"],
     ],
     [
       "nginx behind CloudFront",
@@ -83,6 +83,37 @@ describe("server definitions", () => {
     ["nginx with a distribution", { server: "nginx/1.18.0 (Ubuntu)" }, ["nginx 1.18.0"]],
     ["Apache with modules", { server: "Apache/2.4.62 (Unix) PHP/8.2.1" }, ["apache 2.4.62"]],
     ["IIS", { server: "Microsoft-IIS/10.0" }, ["iis 10.0"]],
+    ["CloudFront server", { server: "CloudFront" }, ["cloudfront"]],
+    ["Fastly request", { "x-fastly-request-id": "private" }, ["fastly"]],
+    ["Fastly restarts", { "fastly-restarts": "0" }, ["fastly"]],
+    ["Apache Traffic Server", { server: "ATS/9.2.16" }, ["traffic-server 9.2.16"]],
+    ["OpenResty Edge", { server: "OpenResty Edge" }, ["openresty-edge"]],
+    ["Granian", { server: "granian" }, ["granian"]],
+    [
+      "Varnish behind another proxy",
+      { via: "1.1 varnish (Varnish/6.0), 1.1 proxy", "x-varnish": "123 456" },
+      ["varnish 6.0"],
+    ],
+    ["Varnish request", { "x-varnish": "123" }, ["varnish likely"]],
+    ["Read the Docs", { "x-rtd-project": "pytest" }, ["read-the-docs"]],
+    ["Framer site", { "framer-site-id": "private" }, ["framer-hosting"]],
+    [
+      "Framer marketplace",
+      { server: "Framer/4ef7f18", "x-vercel-id": "private" },
+      ["vercel", "framer-hosting"],
+    ],
+    ["Squarespace", { server: "Squarespace" }, ["squarespace-hosting"]],
+    [
+      "Wix via Cloudflare",
+      { server: "cloudflare", "x-wix-request-id": "private" },
+      ["cloudflare", "wix-hosting"],
+    ],
+    ["Webflow page", { "x-wf-region": "region", "x-wf-page-id": "private" }, ["webflow-hosting"]],
+    [
+      "Webflow proxy",
+      { "x-wf-region": "region", vary: "Accept-Encoding, X-WF-Forwarded-Proto" },
+      ["webflow-hosting"],
+    ],
     ["Envoy with a region", { server: "envoy-iad" }, ["envoy"]],
   ])("recognizes %s", (_, headers, expected) => {
     expect(summary(headers)).toEqual(expected);
@@ -93,11 +124,44 @@ describe("server definitions", () => {
     ["Wix's own x-served-by", { "x-served-by": "KIX" }],
     ["a plain Varnish", { via: "1.1 varnish", "x-cache": "HIT" }],
     ["Tomcat", { server: "Apache-Coyote/1.1" }],
-    ["OpenResty Edge", { server: "OpenResty Edge" }],
+    ["unrelated OpenResty product", { server: "OpenResty EdgeX" }],
+    ["unrelated ATS", { server: "ATS/preview" }],
+    ["Framer lookalike", { server: "Framer/preview" }],
+    ["Webflow region alone", { "x-wf-region": "region" }],
+    ["Webflow page alone", { "x-wf-page-id": "id" }],
+    ["similar Vary token", { "x-wf-region": "region", vary: "x-wf-forwarded-proto-extra" }],
+    ["CloudFront lookalike", { server: "CloudFrontProxy" }],
+    ["generic cache", { "x-cache": "HIT", "x-cache-hits": "2" }],
     ["custom server names", { server: "Artisanal bits" }],
     ["S3-style headers elsewhere", { server: "Server", "x-amz-id-1": "82A07BA949884740BE54" }],
   ])("ignores %s", (_, headers) => {
     expect(summary(headers)).toEqual([]);
+  });
+
+  it("keeps only the Webflow token from Vary", () => {
+    expect(
+      detect({ "x-wf-region": "region", vary: "Accept-Encoding, X-WF-Forwarded-Proto" })[0]
+        ?.evidence,
+    ).toEqual([{ kind: "header", name: "vary", value: "X-WF-Forwarded-Proto" }]);
+  });
+
+  it("separates proxies from the origin without exposing cache ids", () => {
+    expect(detect({ server: "nginx", "x-varnish": "123 456" })).toMatchObject([
+      {
+        id: "varnish",
+        tier: "proxy",
+        confidence: "likely",
+        evidence: [{ kind: "header", name: "x-varnish", likely: true }],
+      },
+      { id: "nginx", tier: "server" },
+    ]);
+  });
+
+  it("omits the Framer deployment hash and site id", () => {
+    expect(detect({ server: "Framer/4ef7f18", "framer-site-id": "private" })[0]?.evidence).toEqual([
+      { kind: "header", name: "framer-site-id" },
+      { kind: "header", name: "server", value: "Framer" },
+    ]);
   });
 
   it("finds nothing when the response could not be read", () => {
@@ -105,7 +169,7 @@ describe("server definitions", () => {
   });
 
   it("lists definitions from CDN to web server", () => {
-    const order = ["cdn", "platform", "server"];
+    const order = ["cdn", "proxy", "platform", "server"];
     const tiers = serverDefinitions.map((item) => ("tier" in item ? order.indexOf(item.tier) : -1));
 
     expect(tiers).toEqual(tiers.toSorted((a, b) => a - b));
