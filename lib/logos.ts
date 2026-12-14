@@ -497,7 +497,6 @@ const STAND_INS: Record<string, IconModule | string> = {
   fluent: microsoft,
   "hogan-js": twitter,
   iis: microsoft,
-  sonner: "vaul",
   strapdown: markdown,
   tengine: alibaba,
 };
