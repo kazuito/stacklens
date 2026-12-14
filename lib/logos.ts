@@ -247,7 +247,10 @@ const ICONS: Record<string, IconModule> = {
   mixpanel,
   "new-relic-browser": newRelic,
   plausible: plausibleAnalytics,
-  posthog,
+  posthog: {
+    ...posthog,
+    variants: { ...posthog.variants, dark: posthog.svg.replace('fill="#111"', 'fill="#fff"') },
+  },
   "qualtrics-website-feedback": qualtrics,
   "salesforce-commerce-cloud": salesforce,
   "reddit-pixel": reddit,
