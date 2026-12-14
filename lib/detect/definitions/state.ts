@@ -1,5 +1,5 @@
 import type { Definition } from "../definition";
-import { win } from "../page";
+import { globalVersion, readProp, versionString, win } from "../page";
 
 export function isRechartsStore(store: { getState: () => unknown }): boolean {
   try {
@@ -14,6 +14,12 @@ export function isRechartsStore(store: { getState: () => unknown }): boolean {
     return false;
   }
 }
+
+const NUQS_ADAPTER_KEYS = ["useAdapter", "defaultOptions", "processUrlSearchParams"];
+
+const isNuqsAdapter = (value: Record<string, unknown>) =>
+  typeof value.useAdapter === "function" &&
+  Object.keys(value).every((key) => NUQS_ADAPTER_KEYS.includes(key));
 
 export const stateDefinitions: Definition[] = [
   {
@@ -79,6 +85,35 @@ export const stateDefinitions: Definition[] = [
         when: () => typeof win.__mobxInstanceCount === "number",
         label: "window.__mobxInstanceCount",
       },
+    ],
+  },
+  {
+    id: "nuqs",
+    name: "nuqs",
+    category: "state",
+    signals: [
+      { global: "__NuqsAdapterContext" },
+      { global: "history.nuqs.adapters" },
+      {
+        context: (value) => isNuqsAdapter(value) && Object.keys(value).length > 1,
+        label: "React context holding a nuqs adapter",
+      },
+      /** nuqs 2.0–2.3 provides a bare `{ useAdapter }` */
+      {
+        context: (value) => isNuqsAdapter(value) && Object.keys(value).length === 1,
+        label: "React context holding only a useAdapter hook",
+        likely: true,
+      },
+    ],
+    version: [
+      {
+        label: "history.nuqs.version",
+        read: () => {
+          const version = versionString(readProp(win, "history.nuqs.version"));
+          return version?.startsWith("0.0.0-") ? undefined : version;
+        },
+      },
+      globalVersion("history.__nuqs_patched"),
     ],
   },
 ];

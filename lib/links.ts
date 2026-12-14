@@ -169,6 +169,7 @@ const HOMEPAGES: Record<string, string> = {
   nextra: "https://nextra.site",
   nginx: "https://nginx.org",
   "number-flow": "https://number-flow.barvian.me",
+  nuqs: "https://nuqs.dev",
   nuxt: "https://nuxt.com",
   onetrust: "https://www.onetrust.com",
   "openai-ads-pixel": "https://developers.openai.com/ads/measurement-pixel",
