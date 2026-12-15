@@ -42,7 +42,12 @@ export function Stage({
   className,
 }: StageProps) {
   return (
-    <div className={cn("relative overflow-hidden border-b border-line bg-bg-subtle", className)}>
+    <div
+      className={cn(
+        "relative rounded-b-2xl overflow-hidden outline shadow-xs dark:shadow-lg outline-line dark:outline-bg bg-bg-subtle",
+        className,
+      )}
+    >
       <div
         className="absolute inset-0 bg-[radial-gradient(var(--color-line-strong)_1px,transparent_1px)] bg-size-[12px_12px] mask-[radial-gradient(ellipse_at_50%_55%,black,transparent_70%)]"
         aria-hidden="true"

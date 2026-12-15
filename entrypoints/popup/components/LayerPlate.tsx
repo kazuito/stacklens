@@ -6,7 +6,7 @@ import { Logo } from "./Logo";
 import { RoleDetails } from "./RoleDetails";
 import { Version } from "./Version";
 
-const INSET = ["mx-4", "mx-6", "mx-8"];
+const INSET = ["mx-3.5", "mx-7", "mx-10.5"];
 
 interface LayerPlateProps {
   finding: FrameworkFinding;
@@ -17,9 +17,10 @@ export function LayerPlate({ finding, depth }: LayerPlateProps) {
   return (
     <li
       className={cn(
-        "flex h-8 items-center gap-2 border border-t-0 border-line bg-bg-subtle px-3",
+        "relative flex h-8 items-center rounded-b-xl gap-2 dark:not-last:shadow-lg not-last:shadow-xs border border-t-0 border-line dark:border-bg bg-bg-subtle px-3",
         INSET[Math.min(depth, INSET.length - 1)],
       )}
+      style={{ zIndex: -depth }}
     >
       <Logo id={finding.id} name={finding.name} size="chip" />
       <FindingLink

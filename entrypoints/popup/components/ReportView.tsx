@@ -1,4 +1,5 @@
 import type { Report } from "@/lib/types";
+import { cn } from "../lib/cn";
 import { sortFrameworks, sortLibraries } from "../lib/sort";
 import { EvidenceCard } from "./FindingLink";
 import { LayerPlate } from "./LayerPlate";
@@ -26,19 +27,20 @@ export function ReportView({ report, onRescan, rescanning }: ReportViewProps) {
   const url = new URL(report.url);
 
   return (
-    <main className="flex min-h-72 flex-col">
+    <main className="isolate flex min-h-72 flex-col">
       <Stage
         host={url.host}
         rendering={report.rendering}
         onRescan={onRescan}
         rescanning={rescanning}
         menu={<MoreMenu report={report} />}
+        className={cn("z-1", stageOnly && "rounded-b-none")}
       >
         {top ? <TopLayer finding={top} /> : <NoFramework />}
       </Stage>
-      <StaleContent stale={rescanning} className="flex flex-auto flex-col">
+      <StaleContent stale={rescanning} className="flex mt-px flex-auto flex-col">
         {rest.length > 0 && (
-          <ol className="relative isolate before:absolute before:inset-y-0 before:left-0 before:w-1/2 before:-scale-x-100 after:absolute after:inset-y-0 after:right-0 after:w-1/2 before:-z-1 after:-z-1 before:bg-[repeating-linear-gradient(-45deg,var(--color-hatch)_0_1px,transparent_1px_5px)] after:bg-[repeating-linear-gradient(-45deg,var(--color-hatch)_0_1px,transparent_1px_5px)] before:mask-[linear-gradient(to_bottom,black,transparent)] after:mask-[linear-gradient(to_bottom,black,transparent)]">
+          <ol className="isolate">
             {rest.map((finding, index) => (
               <LayerPlate key={finding.id} finding={finding} depth={index} />
             ))}

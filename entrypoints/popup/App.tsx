@@ -18,7 +18,7 @@ export function App() {
           onRescan={inspect}
           rescanning={rescanning}
           menu={<MoreMenu />}
-          className="flex-1 border-b-0"
+          className="flex-1 rounded-b-none outline-none"
         >
           <InspectError message={result.message} restricted={result.restricted} />
         </Stage>
