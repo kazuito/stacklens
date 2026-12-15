@@ -1,8 +1,7 @@
 import type { Report } from "./types";
 
 export type InspectResult =
-  | { status: "ok"; report: Report }
-  | { status: "error"; message: string; restricted?: true };
+  { status: "ok"; report: Report } | { status: "error"; message: string; restricted?: true };
 
 const RETRY_DELAY_MS = 2400;
 const activeTabs = () => browser.tabs.query({ active: true, currentWindow: true });

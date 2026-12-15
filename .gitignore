@@ -26,3 +26,4 @@ lefthook-local.yml
 *.njsproj
 *.sln
 *.sw?
+.wxt-me/

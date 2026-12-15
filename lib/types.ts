@@ -4,14 +4,7 @@ export const WIDGET_MODE = "Widget";
 export type FrameworkRole = "meta" | "router" | "runtime";
 
 export type LibraryCategory =
-  | "styling"
-  | "components"
-  | "animation"
-  | "graphics"
-  | "state"
-  | "build"
-  | "analytics"
-  | "other";
+  "styling" | "components" | "animation" | "graphics" | "state" | "build" | "analytics" | "other";
 
 /** What the server does for the page. Headers don't prove the order a response passed through them. */
 export type ServerTier = "cdn" | "proxy" | "platform" | "server";

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "vcs": { "enabled": false },
   "files": {
     "includes": [
@@ -7,6 +7,7 @@
       "!**/.output",
       "!**/coverage",
       "!**/.wxt",
+      "!**/.wxt-me",
       "!**/node_modules",
       "!assets/logos"
     ]
