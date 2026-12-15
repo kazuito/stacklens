@@ -63,7 +63,6 @@ const profile = mkdtempSync(join(tmpdir(), "hero-"));
 try {
   await promisify(execFile)(findChrome(), [
     "--headless",
-    "--disable-gpu",
     "--hide-scrollbars",
     "--no-first-run",
     "--virtual-time-budget=5000",

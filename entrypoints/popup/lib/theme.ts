@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 export const THEMES = ["auto", "light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
@@ -22,6 +22,19 @@ export function storedTheme(): Theme {
 export function applyTheme(theme: Theme) {
   const dark = theme === "dark" || (theme === "auto" && darkQuery.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
+}
+
+function watchAppliedTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+
+export function useIsDark() {
+  return useSyncExternalStore(
+    watchAppliedTheme,
+    () => document.documentElement.dataset.theme === "dark",
+  );
 }
 
 export function useTheme() {

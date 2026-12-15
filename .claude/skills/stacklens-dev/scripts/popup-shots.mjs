@@ -28,6 +28,7 @@ const WIDTH = 360;
 const MAX_HEIGHT = 600;
 const SCALE = 2;
 const HOVER_SETTLE_MS = 1000;
+const LOGO_LOAD_MS = 500;
 const MIME = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -158,7 +159,10 @@ async function openPopup(browser, theme) {
     const ready = await browser.evaluate(
       `!!document.querySelector("#root > *") && !document.querySelector(".animate-shimmer")`,
     );
-    if (ready) return fitViewport(browser);
+    if (ready) {
+      await sleep(LOGO_LOAD_MS);
+      return fitViewport(browser);
+    }
     await sleep(100);
   }
   throw new Error("The popup never finished loading; check the report JSON");
