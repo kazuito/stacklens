@@ -4,7 +4,7 @@ import { cn } from "../lib/cn";
 import { LogoMotion } from "../lib/metal-logo/motion";
 import { LogoRenderer } from "../lib/metal-logo/renderer";
 import { useIsDark } from "../lib/theme";
-import { Logo } from "./Logo";
+import { LogoTile } from "./LogoTile";
 
 const CLICK_DISTANCE = 5;
 const SLOW_FRAME_MS = 28;
@@ -62,9 +62,7 @@ export function MetalLogo({ id, name }: MetalLogoProps) {
   if (!src || status === "unavailable") {
     return (
       <div className="grid h-24 place-items-center">
-        <span className="grid size-15 place-items-center rounded-2xl border border-line bg-bg shadow-[0_2px_8px_-2px_rgb(0_0_0/0.1)]">
-          <Logo id={id} name={name} size="stage" />
-        </span>
+        <LogoTile id={id} name={name} />
       </div>
     );
   }

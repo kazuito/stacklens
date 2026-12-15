@@ -2,6 +2,7 @@ import { Menu } from "@base-ui/react/menu";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Report } from "@/lib/types";
 import { copyImage, copyText } from "../lib/capture";
+import { setIcon3d, useIcon3d } from "../lib/icon-3d";
 import { reportToMarkdown } from "../lib/markdown";
 import { THEMES, type Theme, useTheme } from "../lib/theme";
 import { IconButton } from "./IconButton";
@@ -17,6 +18,7 @@ type CopyState = "idle" | "copied" | "failed";
 
 export function MoreMenu({ report }: { report?: Report }) {
   const { theme, setTheme } = useTheme();
+  const icon3d = useIcon3d();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [copyState, setCopyState] = useState<CopyState>("idle");
 
@@ -88,6 +90,21 @@ export function MoreMenu({ report }: { report?: Report }) {
                 </Menu.RadioItem>
               ))}
             </Menu.RadioGroup>
+
+            <Menu.Separator className="mx-2 my-1 h-px bg-line" />
+
+            <Menu.CheckboxItem
+              checked={icon3d}
+              onCheckedChange={(checked) => setIcon3d(checked)}
+              className={item}
+            >
+              <span className="grid size-3.5 place-items-center">
+                <Menu.CheckboxItemIndicator>
+                  <CheckIcon />
+                </Menu.CheckboxItemIndicator>
+              </span>
+              3D icon
+            </Menu.CheckboxItem>
 
             <Menu.Separator className="mx-2 my-1 h-px bg-line" />
 

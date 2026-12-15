@@ -1,13 +1,16 @@
 import { cn } from "../lib/cn";
+import { useIcon3d } from "../lib/icon-3d";
 
 const block =
   "block animate-shimmer bg-linear-90/srgb from-bg-muted from-25% via-line via-50% to-bg-muted to-75% bg-size-[200%_100%] motion-reduce:animate-none";
 
 export function StageSkeleton() {
+  const icon3d = useIcon3d();
+
   return (
     <div className="flex flex-col items-center" role="status" aria-label="Inspecting page">
-      <span className={cn(block, "my-4.5 size-15 rounded-2xl")} />
-      <span className={cn(block, "mt-1.5 h-5 w-28 rounded-sm")} />
+      <span className={cn(block, "size-15 rounded-2xl", icon3d && "my-4.5")} />
+      <span className={cn(block, "h-5 w-28 rounded-sm", icon3d ? "mt-1.5" : "mt-3.5")} />
       <span className={cn(block, "mt-3 h-4.5 w-36 rounded-sm")} />
     </div>
   );

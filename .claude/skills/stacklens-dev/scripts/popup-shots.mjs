@@ -82,6 +82,7 @@ const report = options.report
 
 const stub = `
 const report = ${JSON.stringify(report)};
+localStorage.clear();
 localStorage.setItem("theme", new URLSearchParams(location.search).get("theme") ?? "auto");
 globalThis.chrome = {
   runtime: { id: "popup-shots", getManifest: () => ({ version: "0.0.0" }) },

@@ -3,9 +3,11 @@ import html from "@thesvg/icons/html5";
 import javascript from "@thesvg/icons/javascript";
 import type { FrameworkFinding } from "@/lib/types";
 import { cn } from "../lib/cn";
+import { useIcon3d } from "../lib/icon-3d";
 import { Badge, LikelyBadge } from "./Badge";
 import { FindingLink } from "./FindingLink";
 import { errorTile } from "./InspectError";
+import { LogoTile } from "./LogoTile";
 import { MetalLogo } from "./MetalLogo";
 
 const WEB_PLATFORM_LOGOS = [
@@ -18,12 +20,22 @@ const WEB_PLATFORM_LOGOS = [
 }));
 
 export function TopLayer({ finding }: { finding: FrameworkFinding }) {
+  const icon3d = useIcon3d();
   const hasBadges = finding.modes.length > 0 || finding.confidence === "likely";
 
   return (
     <div className="text-center">
-      <MetalLogo key={finding.id} id={finding.id} name={finding.name} />
-      <h1 className="mt-1 text-balance wrap-break-word text-[22px]/[1.2] font-semibold tracking-[-0.04em]">
+      {icon3d ? (
+        <MetalLogo key={finding.id} id={finding.id} name={finding.name} />
+      ) : (
+        <LogoTile id={finding.id} name={finding.name} />
+      )}
+      <h1
+        className={cn(
+          "text-balance wrap-break-word text-[22px]/[1.2] font-semibold tracking-[-0.04em]",
+          icon3d ? "mt-1" : "mt-3",
+        )}
+      >
         <FindingLink
           finding={finding}
           className="rounded-md"
