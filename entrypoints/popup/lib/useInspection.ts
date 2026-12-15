@@ -3,15 +3,18 @@ import { type InspectResult, inspectActiveTab } from "@/lib/inspect";
 
 export function useInspection() {
   const [result, setResult] = useState<InspectResult | null>(null);
+  const [scanning, setScanning] = useState(true);
   const activeScan = useRef<AbortController | null>(null);
 
   const inspect = useCallback(async () => {
     activeScan.current?.abort();
     const controller = new AbortController();
     activeScan.current = controller;
-    setResult(null);
+    setScanning(true);
     const publish = (result: InspectResult) => {
-      if (!controller.signal.aborted) setResult(result);
+      if (controller.signal.aborted) return;
+      setResult(result);
+      setScanning(false);
     };
     publish(await inspectActiveTab(publish, controller.signal));
   }, []);
@@ -21,5 +24,5 @@ export function useInspection() {
     return () => activeScan.current?.abort();
   }, [inspect]);
 
-  return { result, inspect };
+  return { result, rescanning: scanning && result !== null, inspect };
 }

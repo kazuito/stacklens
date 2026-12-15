@@ -6,14 +6,20 @@ import { Stage } from "./components/Stage";
 import { useInspection } from "./lib/useInspection";
 
 export function App() {
-  const { result, inspect } = useInspection();
+  const { result, rescanning, inspect } = useInspection();
 
-  if (result?.status === "ok") return <ReportView report={result.report} onRescan={inspect} />;
+  if (result?.status === "ok")
+    return <ReportView report={result.report} onRescan={inspect} rescanning={rescanning} />;
 
   if (result) {
     return (
       <main className="relative isolate flex min-h-72 flex-col">
-        <Stage onRescan={inspect} menu={<MoreMenu />} className="flex-1 border-b-0">
+        <Stage
+          onRescan={inspect}
+          rescanning={rescanning}
+          menu={<MoreMenu />}
+          className="flex-1 border-b-0"
+        >
           <InspectError message={result.message} restricted={result.restricted} />
         </Stage>
       </main>

@@ -9,8 +9,10 @@ import {
   signalParts,
   signalText,
 } from "../lib/rendering";
+import { useSpin } from "../lib/useSpin";
 import { IconButton } from "./IconButton";
 import { Logo } from "./Logo";
+import { StaleContent } from "./StaleContent";
 
 const VERDICT_DOT = {
   server: "bg-ok",
@@ -23,6 +25,7 @@ interface StageProps {
   rendering?: Rendering;
   onRescan: () => void;
   busy?: boolean;
+  rescanning?: boolean;
   menu: ReactNode;
   children?: ReactNode;
   className?: string;
@@ -33,6 +36,7 @@ export function Stage({
   rendering,
   onRescan,
   busy = false,
+  rescanning = false,
   menu,
   children,
   className,
@@ -49,11 +53,15 @@ export function Stage({
         </span>
         {rendering && rendering.verdict !== "unknown" && <RenderingPill rendering={rendering} />}
         <div className="flex" data-capture-exclude="">
-          <RescanButton onClick={onRescan} disabled={busy} />
+          <RescanButton onClick={onRescan} disabled={busy} rescanning={rescanning} />
           {menu}
         </div>
       </header>
-      {children && <div className="relative px-4 pt-1 pb-5">{children}</div>}
+      {children && (
+        <StaleContent stale={rescanning} className="relative px-4 pt-1 pb-5">
+          {children}
+        </StaleContent>
+      )}
     </div>
   );
 }
@@ -133,10 +141,22 @@ function Part({ part: { text, strong, logo, share } }: { part: SignalPart }) {
   );
 }
 
-function RescanButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
+interface RescanButtonProps {
+  onClick: () => void;
+  disabled: boolean;
+  rescanning: boolean;
+}
+
+function RescanButton({ onClick, disabled, rescanning }: RescanButtonProps) {
+  const icon = useSpin(rescanning);
   return (
-    <IconButton label="Rescan" onClick={onClick} disabled={disabled}>
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+    <IconButton
+      label="Rescan"
+      onClick={rescanning ? undefined : onClick}
+      disabled={disabled}
+      aria-disabled={rescanning}
+    >
+      <svg ref={icon} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
         <path
           d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.75h-2.75"
           fill="none"
