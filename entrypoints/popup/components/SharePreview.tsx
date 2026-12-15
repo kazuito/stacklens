@@ -15,10 +15,7 @@ export function SharePreview({ preview }: SharePreviewProps) {
   const sameIcons = light.length === dark.length && light.every((icon, i) => icon === dark[i]);
 
   return (
-    <section
-      aria-label="Share image"
-      className="relative isolate h-36 flex-none overflow-hidden border-t border-line"
-    >
+    <section aria-label="Share image" className="relative isolate h-36 flex-none overflow-hidden">
       <div className="absolute -bottom-15 left-27.5 w-150 perspective-[800px] perspective-origin-[20%_0%]">
         <img
           src={preview.image}

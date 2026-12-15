@@ -54,7 +54,7 @@ export function ReportView({ report, onRescan, rescanning }: ReportViewProps) {
             servers={report.servers}
             protocol={report.protocol}
             scanTime={<ScanTime report={report} />}
-            className={stageOnly ? "border-t-0" : "mt-5"}
+            className={stageOnly ? undefined : "mt-5"}
           />
         ) : (
           <div className="mt-auto flex justify-end p-4">

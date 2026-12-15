@@ -73,7 +73,7 @@ export function ServerRoute({ servers, protocol, scanTime, className }: ServerRo
       aria-labelledby="servers-title"
       style={{ "--route-height": `${height}px` } as CSSProperties}
       className={cn(
-        "relative h-(--route-height) flex-none overflow-hidden border-t border-line bg-bg-subtle",
+        "relative h-(--route-height) flex-none overflow-hidden bg-bg-subtle",
         className,
       )}
     >
