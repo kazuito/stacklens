@@ -14,6 +14,7 @@ const float DOMAIN = ${DOMAIN};
 const float BOUNDS = 1.8;
 const float HALF_THICKNESS = .17;
 const float BEVEL = .04;
+const float MIN_SHADOW_WIDTH = .22;
 
 out vec4 outColor;
 uniform sampler2D uDistance, uColor;
@@ -86,13 +87,19 @@ vec3 shade(vec3 p, vec3 rayWorld) {
   return pow(clamp(color, 0., 1.), vec3(1. / 2.2));
 }
 
+/* Turning foreshortens the logo only along its normal's direction on screen, so only that axis is
+   unprojected and kept from getting thinner than the sheet. The two faces blend while edge-on. */
 float shadow(vec2 p) {
-  mat2 flat2 = mat2(uRotation[0].xy, uRotation[1].xy);
-  float area = determinant(flat2);
-  area = (area < 0. ? -1. : 1.) * max(abs(area), .22);
   vec2 q = p + vec2(0, .2);
-  vec2 onLogo = vec2(flat2[1].y * q.x - flat2[1].x * q.y, flat2[0].x * q.y - flat2[0].y * q.x) / area;
-  return smoothstep(.34, -.16, outline(onLogo)) * mix(.16, .4, uDark);
+  vec3 normal = uRotation[2];
+  float lean = max(length(normal.xy), 1e-4);
+  vec2 axis = normal.xy / lean;
+  float along = dot(axis, q);
+  vec2 across = (q - axis * along) * mat2(uRotation[0].xy, uRotation[1].xy);
+  vec2 thin = vec2(uRotation[0].z, uRotation[1].z) / lean * along / max(abs(normal.z), MIN_SHADOW_WIDTH);
+  float front = smoothstep(-MIN_SHADOW_WIDTH, MIN_SHADOW_WIDTH, normal.z);
+  float d = mix(outline(across + thin), outline(across - thin), front);
+  return smoothstep(.34, -.16, d) * mix(.16, .4, uDark);
 }
 
 void main() {
