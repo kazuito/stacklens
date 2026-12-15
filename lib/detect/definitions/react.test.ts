@@ -182,3 +182,35 @@ describe("TanStack", () => {
     expect(collector.has("tanstack-router")).toBe(false);
   });
 });
+
+describe("TanStack Redact", () => {
+  const redactRenderer = { rendererPackageName: "@tanstack/redact", version: "19.2.3" };
+  const reactRenderer = { rendererPackageName: "react-dom", version: "19.1.0" };
+
+  const stubRedact = (...renderers: object[]) => {
+    vi.stubGlobal(Symbol.for("@tanstack/redact.ReactSharedInternals"), { H: null });
+    vi.stubGlobal("__REACT_DEVTOOLS_GLOBAL_HOOK__", { renderers: new Map(renderers.entries()) });
+  };
+
+  it("is reported instead of React, even when it registers with React DevTools", () => {
+    stubRedact(redactRenderer);
+
+    const collector = detectReact();
+
+    expect(collector.frameworks.get("tanstack-redact")).toMatchObject({
+      role: "runtime",
+      confidence: "certain",
+    });
+    expect(collector.has("react")).toBe(false);
+  });
+
+  it("is reported next to a native React root with React's own version", () => {
+    stubRedact(redactRenderer, reactRenderer);
+    renderTree([]);
+
+    const collector = detectReact();
+
+    expect(collector.has("tanstack-redact")).toBe(true);
+    expect(collector.frameworks.get("react")?.version).toBe("19.1.0");
+  });
+});

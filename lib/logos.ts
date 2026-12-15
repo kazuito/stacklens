@@ -358,6 +358,7 @@ const ICONS: Record<string, IconModule> = {
   sveltekit: svelte,
   tailwind: tailwindcss,
   "tanstack-query": tanstack,
+  "tanstack-redact": tanstack,
   "tanstack-router": tanstack,
   "tanstack-start": tanstack,
   three: threejs,
