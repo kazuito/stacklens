@@ -2,6 +2,35 @@
 
 Notable changes to StackLens. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.3] - 2026-12-16
+
+### Added
+
+- **Share image.** The bottom of the popup shows the page's share image with its icon, title and description.
+- **HTTP version.** Served by shows the HTTP version the page was loaded over, and Copy as Markdown lists it.
+- **3D icon.** Turn it on in the `…` menu to show the top framework's logo as a piece of matte metal you can grab and spin. It's off by default.
+- New detectors:
+  - MediaWiki, HubSpot CMS, Remix 3 and TanStack Redact
+  - nuqs, Popper, hCaptcha, Sift and Transcend Consent
+  - Marketing tags such as OpenAI Ads Pixel, AdRoll, VWO and Clearbit
+  - Hosting platforms, proxies and web servers such as Framer, Squarespace, Wix, Webflow, Read the Docs, Varnish and Granian
+- Logos for about 100 detectors that showed only a letter, and cleaner versions of many others.
+
+### Changed
+
+- Served by appears on every web page, with an unknown origin when the headers name no server. Proxies have their own step, and several providers of the same kind are drawn as parallel paths.
+- Analytics tools collapse into a `+N` pill at the end of the libraries.
+- Rescanning keeps the previous result on screen instead of flashing the loading state.
+- Layers are drawn as stacked plates with rounded corners and shadows.
+- Dia is shown as the browser instead of Chromium.
+
+### Fixed
+
+- Segment and LogRocket are found from more of their script URLs.
+- More bundlers and Preact copies that belong to embedded widgets are labeled `Widget`.
+- The evidence card no longer jumps to the other side when "Show more" makes it taller.
+- Hovering the bottom edge of a machine in Served by no longer flickers.
+
 ## [0.1.2] - 2026-12-12
 
 ### Added
@@ -59,6 +88,7 @@ First release.
 - **Light and dark themes**, following the system or set by hand.
 - **Private by design.** Runs only when you open the popup, with nothing but the `activeTab` and `scripting` permissions. Nothing leaves your browser.
 
+[0.1.3]: https://github.com/kazuito/stacklens/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/kazuito/stacklens/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/kazuito/stacklens/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/kazuito/stacklens/releases/tag/v0.1.0
