@@ -15,7 +15,7 @@ export function StageSkeleton() {
 
 export function LibrariesSkeleton() {
   return (
-    <div className="mt-5 px-4" aria-hidden="true">
+    <div className="mt-4 px-4" aria-hidden="true">
       <span className={cn(block, "h-3 w-16 rounded-sm")} />
       <div className="mt-3 flex gap-1.5">
         {[64, 88, 52, 76].map((width) => (

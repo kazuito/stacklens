@@ -167,7 +167,7 @@ export function LibrarySections({ libraries, analytics }: LibrarySectionsProps) 
       }}
     >
       {libraries.length > 0 && (
-        <section className="mt-5 px-4" aria-labelledby="libraries-title">
+        <section className="mt-4 px-4" aria-labelledby="libraries-title">
           <h2 id="libraries-title" className={cn(title, "mb-2")}>
             Libraries
             <Count value={libraries.length} />
@@ -185,7 +185,7 @@ export function LibrarySections({ libraries, analytics }: LibrarySectionsProps) 
           data-capture-expand=""
           className="group/panel h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-380 ease-out-quint data-ending-style:h-0 data-ending-style:delay-60 data-ending-style:duration-280 data-starting-style:h-0 motion-reduce:transition-none"
         >
-          <section className={pinned ? "mt-5 px-4" : "mt-4 px-4"} aria-labelledby="analytics-title">
+          <section className={pinned ? "mt-4 px-4" : "mt-3 px-4"} aria-labelledby="analytics-title">
             <h2
               id="analytics-title"
               className={cn(title, "mb-2 justify-between", !pinned && "h-6")}
