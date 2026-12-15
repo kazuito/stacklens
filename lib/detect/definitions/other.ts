@@ -192,6 +192,30 @@ export const otherDefinitions: Definition[] = [
     ],
   },
   {
+    id: "hcaptcha",
+    name: "hCaptcha",
+    category: "other",
+    signals: [
+      {
+        when: () => hasMethods(win.hcaptcha, "render", "execute", "getResponse", "getRespKey"),
+        label: "window.hcaptcha API",
+      },
+      {
+        script:
+          /^https?:\/\/(?:(?:js|www|cn1)\.)?hcaptcha\.com\/1\/(?:\w+\/)?(?:secure-)?api\.js(?:[?#]|$)/,
+      },
+    ],
+  },
+  {
+    id: "sift",
+    name: "Sift",
+    category: "other",
+    signals: [
+      { when: () => win.Sift === "Sift", label: "window.Sift set by the Sift beacon" },
+      { script: /^https?:\/\/cdn\.(?:sift|siftscience)\.com\/(?:s|js\/s-\d+)\.js(?:[?#]|$)/ },
+    ],
+  },
+  {
     id: "hls-js",
     name: "hls.js",
     category: "other",

@@ -57,6 +57,7 @@ import googleTagManager from "@thesvg/icons/google-tag-manager";
 import gsap from "@thesvg/icons/gsap";
 import gunicorn from "@thesvg/icons/gunicorn";
 import handlebarsdotjs from "@thesvg/icons/handlebarsdotjs";
+import hcaptcha from "@thesvg/icons/hcaptcha";
 import headlessUi from "@thesvg/icons/headless-ui";
 import heap from "@thesvg/icons/heap";
 import heroku from "@thesvg/icons/heroku";
@@ -285,6 +286,7 @@ const ICONS: Record<string, IconModule> = {
   "phoenix-liveview": phoenixFramework,
   pixi: pixijs,
   "reka-ui": rekaUi,
+  hcaptcha,
   honeybadger,
   intercom: {
     ...intercom,

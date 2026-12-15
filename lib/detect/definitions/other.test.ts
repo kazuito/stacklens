@@ -14,6 +14,14 @@ it.each([
   ["osano", "https://cmp.osano.com/account/738deb1e-f024-459e-ae0a-2e6a0d461ea8/osano.js"],
   ["termly", "https://app.termly.io/resource-blocker/3ca8dfce-d291-4de9-b87d-166df7cf5b5a"],
   ["trustarc", "https://consent.trustarc.com/asset/notice.js/v/625134d"],
+  ["hcaptcha", "https://js.hcaptcha.com/1/api.js?render=explicit"],
+  ["hcaptcha", "https://hcaptcha.com/1/api.js"],
+  ["hcaptcha", "https://js.hcaptcha.com/1/secure-api.js"],
+  ["hcaptcha", "https://cn1.hcaptcha.com/1/api.js"],
+  ["hcaptcha", "https://js.hcaptcha.com/1/503f4f7641b914c6257bae6bf1768fff4e5b999b/secure-api.js"],
+  ["sift", "https://cdn.sift.com/s.js"],
+  ["sift", "https://cdn.sift.com/js/s-117.js"],
+  ["sift", "https://cdn.siftscience.com/s.js"],
   ["datadog-rum", "https://www.datadoghq-browser-agent.com/us1/v5/datadog-rum.js"],
   ["new-relic-browser", "https://js-agent.newrelic.com/nr-rum-1.324.1.min.js"],
   [
@@ -77,4 +85,28 @@ it("identifies self-hosted Transcend from the airgap consent API", () => {
     getCookiePurposes: () => {},
   });
   expect(runAll(otherDefinitions).libraries.get("transcend")?.confidence).toBe("certain");
+});
+
+it("tells the hCaptcha API from a bare hcaptcha global", () => {
+  vi.stubGlobal("hcaptcha", { render: () => {}, execute: () => {}, getResponse: () => {} });
+  expect(runAll(otherDefinitions).has("hcaptcha")).toBe(false);
+
+  vi.stubGlobal("hcaptcha", {
+    render: () => {},
+    execute: () => {},
+    getResponse: () => {},
+    getRespKey: () => {},
+  });
+  expect(runAll(otherDefinitions).libraries.get("hcaptcha")?.confidence).toBe("certain");
+});
+
+it("finds Sift from the marker its beacon sets, not from the snippet queue", () => {
+  vi.stubGlobal("_sift", []);
+  expect(runAll(otherDefinitions).has("sift")).toBe(false);
+
+  vi.stubGlobal("Sift", class {});
+  expect(runAll(otherDefinitions).has("sift")).toBe(false);
+
+  vi.stubGlobal("Sift", "Sift");
+  expect(runAll(otherDefinitions).libraries.get("sift")?.confidence).toBe("certain");
 });
