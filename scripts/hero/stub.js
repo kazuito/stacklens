@@ -89,6 +89,19 @@ const report = {
       evidence: [{ kind: "check", label: "Sonner's injected toaster stylesheet" }],
     },
     {
+      id: "nuqs",
+      name: "nuqs",
+      category: "state",
+      version: "2.8.9",
+      modes: [],
+      confidence: "certain",
+      evidence: [
+        { kind: "global", path: "history.nuqs.adapters" },
+        { kind: "check", label: "React context holding a nuqs adapter" },
+        { kind: "check", label: "history.nuqs.version", version: "2.8.9" },
+      ],
+    },
+    {
       id: "turbopack",
       name: "Turbopack",
       category: "build",
