@@ -4,11 +4,16 @@ import { WIDGET_MODE } from "../../types";
 import { type Definition, type DetectContext, derive } from "../definition";
 import { hasComment, readProp, win } from "../page";
 
+const REDACT_PACKAGE = "@tanstack/redact";
+const REDACT_INTERNALS = Symbol.for(`${REDACT_PACKAGE}.ReactSharedInternals`);
+
+/** Redact's dev builds register with React DevTools under the React version they imitate. */
 function rendererVersion(): string | undefined {
   const renderers: Map<number, any> | undefined = win.__REACT_DEVTOOLS_GLOBAL_HOOK__?.renderers;
   if (!renderers?.values) return undefined;
   const versions = new Set(
     [...renderers.values()]
+      .filter((renderer) => renderer?.rendererPackageName !== REDACT_PACKAGE)
       .map((renderer) => renderer?.version)
       .filter((version): version is string => typeof version === "string"),
   );
@@ -145,6 +150,17 @@ export const reactDefinitions: Definition[] = [
       ctx.tree?.widgetOnly && WIDGET_MODE,
       rootGeneration(ctx)?.label,
       ctx.tree && ctx.tree.roots.length > 1 && `${ctx.tree.roots.length} roots`,
+    ],
+  },
+  {
+    id: "tanstack-redact",
+    name: "TanStack Redact",
+    role: "runtime",
+    signals: [
+      {
+        when: () => win[REDACT_INTERNALS],
+        label: "Redact's shared internals on window (@tanstack/redact symbol)",
+      },
     ],
   },
   {

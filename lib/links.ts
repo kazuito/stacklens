@@ -254,6 +254,7 @@ const HOMEPAGES: Record<string, string> = {
   swiper: "https://swiperjs.com",
   tailwind: "https://tailwindcss.com",
   "tanstack-query": "https://tanstack.com/query",
+  "tanstack-redact": "https://tanstack.com/redact",
   "tanstack-router": "https://tanstack.com/router",
   "tanstack-start": "https://tanstack.com/start",
   "tealium-iq": "https://tealium.com/products/tealium-iq-tag-management-system/",
