@@ -43,7 +43,7 @@ export function MoreMenu({ report }: { report?: Report }) {
   const label = { idle: "More", copied: "Copied", failed: "Couldn't copy" }[copyState];
 
   return (
-    <Menu.Root>
+    <Menu.Root modal={false}>
       <Menu.Trigger
         ref={triggerRef}
         render={<IconButton label={label} />}
