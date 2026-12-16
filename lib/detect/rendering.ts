@@ -5,7 +5,7 @@ import type {
   RenderingTiming,
   RenderingVerdict,
 } from "../types";
-import { meta, win } from "./page";
+import { metaContents, win } from "./page";
 import { Stopwatch } from "./stopwatch";
 
 type FrameworkSignal = Extract<RenderingSignal, { type: "framework" }>;
@@ -271,10 +271,9 @@ function markerSignals(html: string): RenderingSignal[] {
 }
 
 function staticGenerator(): string | undefined {
-  const generator = meta("generator")?.trim();
-  return generator && STATIC_GENERATOR.test(generator)
-    ? generator.replace(/(?:\s+v?|-)(?:\d[\w.-]*|v\.TODO)$/, "")
-    : undefined;
+  return metaContents("generator")
+    .find((value) => STATIC_GENERATOR.test(value))
+    ?.replace(/(?:\s+v?|-)(?:\d[\w.-]*|v\.TODO)$/, "");
 }
 
 export function judgeRendering(html: string, headers: Headers): Rendering {

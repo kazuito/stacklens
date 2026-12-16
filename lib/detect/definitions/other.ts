@@ -3,6 +3,12 @@ import { hasMethods, readProp, win } from "../page";
 
 export const otherDefinitions: Definition[] = [
   {
+    id: "litespeed-cache",
+    name: "LiteSpeed Cache",
+    category: "other",
+    signals: [{ header: "x-litespeed-cache" }],
+  },
+  {
     id: "ketch",
     name: "Ketch",
     category: "other",

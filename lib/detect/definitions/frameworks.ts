@@ -250,8 +250,10 @@ export const frameworkDefinitions: Definition[] = [
         when: () => typeof readProp(win, "Shopify.shop") === "string",
         label: "window.Shopify.shop",
       },
+      { header: "powered-by", pattern: /^Shopify$/i },
     ],
     modes: () => {
+      if (typeof readProp(win, "Shopify.shop") !== "string") return [];
       const theme = readProp(win, "Shopify.theme");
       const name = theme?.schema_name ?? theme?.name;
       return ["Liquid theme", typeof name === "string" && name];
@@ -320,6 +322,7 @@ export const frameworkDefinitions: Definition[] = [
     name: "WordPress",
     role: "meta",
     signals: [
+      { meta: "generator", pattern: /^WordPress(?:\s|$)/i },
       { selector: 'link[rel="https://api.w.org/"]' },
       {
         selector:

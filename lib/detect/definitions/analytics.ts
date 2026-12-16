@@ -2,15 +2,13 @@ import type { Definition } from "../definition";
 import { hasMethods, readProp, versionString, win } from "../page";
 
 /** gtag.js and gtm.js both register their tag ids (`G-…`, `GTM-…`, `AW-…`) on `google_tag_manager` */
-function hasGoogleTag(prefix: string): boolean {
+function hasGoogleTag(pattern: RegExp): boolean {
   const tags = readProp(win, "google_tag_manager");
-  return (
-    !!tags && typeof tags === "object" && Object.keys(tags).some((id) => id.startsWith(prefix))
-  );
+  return !!tags && typeof tags === "object" && Object.keys(tags).some((id) => pattern.test(id));
 }
 
 /** `gtag("config", id)` calls stay in `dataLayer` as `arguments` objects, even when gtag.js never loads */
-function hasGtagConfig(prefix: string): boolean {
+function hasGtagConfig(pattern: RegExp): boolean {
   const layer = readProp(win, "dataLayer");
   return (
     Array.isArray(layer) &&
@@ -20,7 +18,7 @@ function hasGtagConfig(prefix: string): boolean {
         typeof entry === "object" &&
         entry[0] === "config" &&
         typeof entry[1] === "string" &&
-        entry[1].startsWith(prefix),
+        pattern.test(entry[1]),
     )
   );
 }
@@ -364,8 +362,24 @@ export const analyticsDefinitions: Definition[] = [
     name: "Google Tag Manager",
     category: "analytics",
     signals: [
-      { when: () => hasGoogleTag("GTM-"), label: "GTM- container in google_tag_manager" },
+      { when: () => hasGoogleTag(/^GTM-/), label: "GTM- container in google_tag_manager" },
       { script: /googletagmanager\.com\/gtm\.js/ },
+    ],
+  },
+  {
+    id: "google-ads",
+    name: "Google Ads",
+    category: "analytics",
+    signals: [
+      { when: () => hasGoogleTag(/^AW-\d+$/), label: "AW- tag in google_tag_manager" },
+      { when: () => hasGtagConfig(/^AW-\d+$/), label: "gtag config for an AW- tag" },
+      {
+        script: /^https?:\/\/www\.googletagmanager\.com\/gtag\/js\?(?:[^#]*&)?id=AW-\d+(?:[&#]|$)/,
+      },
+      {
+        script:
+          /^https?:\/\/www\.googleadservices\.com\/pagead\/conversion(?:_async)?\.js(?:[?#]|$)/,
+      },
     ],
   },
   {
@@ -374,17 +388,17 @@ export const analyticsDefinitions: Definition[] = [
     category: "analytics",
     signals: [
       {
-        when: () => hasGoogleTag("G-"),
+        when: () => hasGoogleTag(/^G-/),
         label: "G- measurement ID in google_tag_manager",
         mode: "GA4",
       },
       {
-        when: () => hasGtagConfig("G-"),
+        when: () => hasGtagConfig(/^G-/),
         label: "gtag config for a G- measurement ID",
         mode: "GA4",
       },
       {
-        when: () => hasGtagConfig("UA-"),
+        when: () => hasGtagConfig(/^UA-/),
         label: "gtag config for a UA- property",
         mode: "Universal Analytics",
       },

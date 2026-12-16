@@ -243,3 +243,34 @@ it("identifies VWO from its SmartCode when the library arrives outside a script 
   vi.stubGlobal("_vwo_code", { load: () => {}, finish: () => {}, finished: () => {} });
   expect(runAll(analyticsDefinitions).libraries.get("vwo")?.confidence).toBe("certain");
 });
+
+describe("Google Ads", () => {
+  it("recognizes registered AW tags and queued configs without exposing their IDs", () => {
+    vi.stubGlobal("google_tag_manager", { "AW-128458": {} });
+    vi.stubGlobal("dataLayer", [["config", "AW-123"]]);
+    const findings = runAll(analyticsDefinitions).libraries;
+    expect([...findings.keys()]).toEqual(["google-ads"]);
+    expect(findings.get("google-ads")?.evidence).toEqual([
+      { kind: "check", label: "AW- tag in google_tag_manager" },
+      { kind: "check", label: "gtag config for an AW- tag" },
+    ]);
+  });
+
+  it("recognizes the Ads loader without keeping its query", () => {
+    document.head.innerHTML =
+      '<script src="https://www.googletagmanager.com/gtag/js?l=custom&id=AW-123&x=1"></script>';
+    expect(runAll(analyticsDefinitions).libraries.get("google-ads")?.evidence).toEqual([
+      { kind: "script", url: "https://www.googletagmanager.com/gtag/js" },
+    ]);
+  });
+
+  it("ignores Analytics, Tag Manager and unrelated AW prefixes", () => {
+    vi.stubGlobal("google_tag_manager", { "G-1234": {}, "GTM-XYZ": {}, "AW-test": {} });
+    vi.stubGlobal("dataLayer", [
+      ["event", "AW-123"],
+      ["config", "G-123"],
+    ]);
+    document.head.innerHTML = '<script src="https://example.com/gtag/js?id=AW-123"></script>';
+    expect(runAll(analyticsDefinitions).has("google-ads")).toBe(false);
+  });
+});

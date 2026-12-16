@@ -100,20 +100,39 @@ describe("detect", () => {
     });
   });
 
+  it("matches a later generator without reporting plugin metadata", async () => {
+    stubFetch({ [location.href]: () => htmlResponse("<body></body>") });
+    document.head.innerHTML =
+      '<meta name="generator" content="speculation-rules 1.7.0"><meta name="Generator" content="WordPress 6.8.2">';
+    const report = await detect();
+    expect(report.frameworks).toContainEqual(
+      expect.objectContaining({ id: "wordpress", version: "6.8.2" }),
+    );
+    expect(report.libraries).toEqual([]);
+  });
+
+  it("ignores plugin-only generator tags", async () => {
+    stubFetch({ [location.href]: () => htmlResponse("<body></body>") });
+    document.head.innerHTML = '<meta name="generator" content="speculation-rules 1.7.0">';
+    expect((await detect()).libraries).toEqual([]);
+  });
+
   it("falls back to the generator meta tag", async () => {
     stubFetch();
-    document.head.innerHTML = '<meta name="generator" content="Hugo 0.140.2">';
+    document.head.innerHTML = '<meta name="generator" content="ExampleGen 0.140.2">';
 
     const report = await detect();
 
     expect(report.libraries).toContainEqual({
       id: "generator",
-      name: "Hugo",
+      name: "ExampleGen",
       category: "other",
       version: "0.140.2",
       modes: [],
       confidence: "certain",
-      evidence: [{ kind: "meta", name: "generator", content: "Hugo 0.140.2", version: "0.140.2" }],
+      evidence: [
+        { kind: "meta", name: "generator", content: "ExampleGen 0.140.2", version: "0.140.2" },
+      ],
     });
   });
 

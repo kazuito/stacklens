@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   cssVar,
   hasAttributeMatching,
-  meta,
+  metaContents,
   readProp,
   sameOriginScriptPath,
   scriptMatch,
@@ -115,12 +115,13 @@ describe("scriptMatch", () => {
   });
 });
 
-describe("meta", () => {
-  it("reads a meta tag's content by name", () => {
-    document.head.innerHTML = '<meta name="generator" content="Hugo 0.140.0">';
+describe("metaContents", () => {
+  it("reads nonempty matching meta tags in document order", () => {
+    document.head.innerHTML =
+      '<meta name="generator" content="Hugo 0.140.0"><meta name="Generator" content=" Extra "><meta name="generator" content="">';
 
-    expect(meta("generator")).toBe("Hugo 0.140.0");
-    expect(meta("description")).toBeNull();
+    expect(metaContents("generator")).toEqual(["Hugo 0.140.0", "Extra"]);
+    expect(metaContents("description")).toEqual([]);
   });
 });
 

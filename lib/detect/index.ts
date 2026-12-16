@@ -3,7 +3,7 @@ import { Collector } from "./collector";
 import type { DetectContext } from "./definition";
 import { definitions } from "./definitions";
 import { runDefinitions } from "./engine";
-import { meta, snapshotPage } from "./page";
+import { metaContents, snapshotPage } from "./page";
 import { readPreview } from "./preview";
 import { readProtocol } from "./protocol";
 import { walkReact } from "./react";
@@ -12,9 +12,14 @@ import { Stopwatch } from "./stopwatch";
 import { readStyleSources } from "./styles";
 
 function detectGenerator(collector: Collector) {
-  const generator = meta("generator");
+  const generator = metaContents("generator").find(
+    (value) =>
+      !/^(?:speculation-rules|(?:Powered by )?WPBakery|Site Kit by Google|Google Site Kit|Elementor|WooCommerce)\b/i.test(
+        value,
+      ),
+  );
   if (!generator) return;
-  const covered = [...collector.frameworks.values()].some(
+  const covered = [...collector.frameworks.values(), ...collector.libraries.values()].some(
     (finding) =>
       generator.toLowerCase().startsWith(finding.name.toLowerCase()) ||
       finding.evidence.some((item) => item.kind === "meta" && item.name === "generator"),

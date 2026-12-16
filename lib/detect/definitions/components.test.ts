@@ -182,3 +182,26 @@ describe("Popper", () => {
     expect(detectPopper()).toBeUndefined();
   });
 });
+
+describe("Element component families", () => {
+  it.each([
+    ["2.5.21", "element-ui"],
+    ["3.5.1", "element-plus"],
+  ])("uses Vue %s with Element classes", (version, id) => {
+    document.body.innerHTML = '<button class="el-button el-button--primary"></button>';
+    vi.stubGlobal("Vue", { version });
+    const { libraries } = runAll(componentDefinitions);
+    expect([...libraries.keys()]).toEqual([id]);
+    expect(libraries.get(id)?.confidence).toBe("likely");
+  });
+  it("does not pick a family from a shared class alone", () => {
+    document.body.innerHTML = '<button class="el-button"></button>';
+    expect(runAll(componentDefinitions).libraries.size).toBe(0);
+    document.documentElement.style.setProperty("--el-color-primary", "blue");
+    expect(runAll(componentDefinitions).has("element-plus")).toBe(true);
+  });
+  it("accepts a version from the Element UI plugin", () => {
+    vi.stubGlobal("ELEMENT", { install: vi.fn(), version: "2.15.14" });
+    expect(runAll(componentDefinitions).libraries.get("element-ui")?.version).toBe("2.15.14");
+  });
+});

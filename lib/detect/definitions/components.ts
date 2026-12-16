@@ -1,5 +1,18 @@
-import type { Definition } from "../definition";
-import { hasMethods, readProp, win } from "../page";
+import { type Definition, derive } from "../definition";
+import { cssVar, globalVersion, hasMethods, readProp, versionString, win } from "../page";
+import { vueMajor } from "./vue";
+
+const elementFamily = derive((ctx) => {
+  if (
+    ![...ctx.snapshot.classTokens].some((name) =>
+      /^el-(button|input|select|table|dialog|menu|form)(?:[-_]|$)/.test(name),
+    )
+  )
+    return;
+  if (cssVar("--el-color-primary")) return "plus";
+  const major = vueMajor(ctx);
+  return major === "2" ? "ui" : major === "3" ? "plus" : undefined;
+});
 
 const injectedStyle = (selector: string) => () =>
   [...document.querySelectorAll("style")].some((style) =>
@@ -87,7 +100,35 @@ export const componentDefinitions: Definition[] = [
     id: "element-plus",
     name: "Element Plus",
     category: "components",
-    signals: [{ className: /^el-(button|input|select|table|dialog|menu|form)/ }],
+    signals: [
+      {
+        when: (ctx) => elementFamily(ctx) === "plus",
+        label: "Element classes with Vue 3 or Element Plus CSS variables",
+        likely: true,
+      },
+    ],
+    version: [globalVersion("ElementPlus.version")],
+  },
+  {
+    id: "element-ui",
+    name: "Element UI",
+    category: "components",
+    signals: [
+      {
+        when: (ctx) => elementFamily(ctx) === "ui",
+        label: "Element classes with Vue 2",
+        likely: true,
+      },
+    ],
+    version: [
+      {
+        label: "ELEMENT.install and ELEMENT.version",
+        read: () =>
+          hasMethods(win, "ELEMENT.install")
+            ? versionString(readProp(win, "ELEMENT.version"))
+            : undefined,
+      },
+    ],
   },
   {
     id: "prime",

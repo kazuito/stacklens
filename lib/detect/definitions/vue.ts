@@ -39,6 +39,19 @@ const vueRuntimes = derive(({ snapshot }) => {
   return [...detected.values()].sort((a, b) => Number(a.widget) - Number(b.widget));
 });
 
+export function vueMajor(ctx: DetectContext): string | undefined {
+  const versions = vueRuntimes(ctx)
+    .filter((runtime) => !runtime.widget)
+    .map((runtime) => runtime.version);
+  if (!versions.length) versions.push(readProp(win, "Vue.version"));
+  const majors = new Set(
+    versions.map((version) =>
+      typeof version === "string" ? version.match(/^([23])\./)?.[1] : undefined,
+    ),
+  );
+  return majors.size === 1 ? majors.values().next().value : undefined;
+}
+
 const hasVueRuntime = (ctx: DetectContext) =>
   vueRuntimes(ctx).length > 0 || !!readProp(win, "Vue.version");
 const pluginRuntime = (ctx: DetectContext, path: string) =>

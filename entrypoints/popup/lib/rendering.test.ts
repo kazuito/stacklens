@@ -37,9 +37,17 @@ describe("signalParts", () => {
     });
   });
 
-  it("leaves out logos that do not exist", () => {
+  it("links a recognized generator to its logo", () => {
     expect(signalParts({ type: "generator", name: "Hugo" })[1]).toEqual({
       text: "Hugo",
+      strong: true,
+      logo: "hugo",
+    });
+  });
+
+  it("leaves out logos that do not exist", () => {
+    expect(signalParts({ type: "generator", name: "ExampleGen" })[1]).toEqual({
+      text: "ExampleGen",
       strong: true,
     });
   });

@@ -108,8 +108,11 @@ export function hasComment(pattern: RegExp): boolean {
   return false;
 }
 
-export function meta(name: string): string | null {
-  return document.querySelector(`meta[name="${name}"]`)?.getAttribute("content") ?? null;
+export function metaContents(name: string): string[] {
+  return [...document.querySelectorAll<HTMLMetaElement>("meta[name][content]")]
+    .filter((tag) => tag.name.toLowerCase() === name.toLowerCase())
+    .map((tag) => tag.content.trim())
+    .filter(Boolean);
 }
 
 export function hasAttributeMatching(snapshot: PageSnapshot, pattern: RegExp): string | null {

@@ -2,11 +2,18 @@
 
 import type { Confidence, Evidence } from "../types";
 import type { Collector } from "./collector";
-import type { Definition, DetectContext, Mode, Signal, VersionSource } from "./definition";
+import {
+  type Definition,
+  type DetectContext,
+  derive,
+  type Mode,
+  type Signal,
+  type VersionSource,
+} from "./definition";
 import {
   cssVar,
   hasAttributeMatching,
-  meta,
+  metaContents,
   readProp,
   scriptMatch,
   versionString,
@@ -17,6 +24,15 @@ const CLASS_SAMPLE = 3;
 const META_LENGTH = 80;
 
 type Found = Evidence | null;
+
+const metadata = derive(() => new Map<string, string[]>());
+
+function contents(ctx: DetectContext, name: string) {
+  const cache = metadata(ctx);
+  const values = cache.get(name) ?? metaContents(name);
+  cache.set(name, values);
+  return values;
+}
 
 function hasIdPrefix(prefix: string): boolean {
   return !!document.querySelector(
@@ -100,8 +116,8 @@ function test(signal: Signal, ctx: DetectContext): Found {
     return { kind: "cssVar", name: signal.cssVar, ...(onBody && { on: "body" as const }) };
   }
   if ("meta" in signal) {
-    const content = meta(signal.meta) ?? "";
-    return signal.pattern.test(content) ? metaEvidence(signal.meta, content) : null;
+    const content = contents(ctx, signal.meta).find((value) => signal.pattern.test(value));
+    return content ? metaEvidence(signal.meta, content) : null;
   }
   if ("windowKey" in signal) {
     const prefix = signal.windowKey;
@@ -149,9 +165,11 @@ function resolveVersion(source: VersionSource, ctx: DetectContext): Found {
     const match = headerMatch(ctx, source.header, source.pattern);
     return match?.version ? { ...match.evidence, version: match.version } : null;
   }
-  const content = meta(source.meta);
-  const version = content?.match(source.pattern)?.[1];
-  return content && version ? { ...metaEvidence(source.meta, content), version } : null;
+  for (const content of contents(ctx, source.meta)) {
+    const version = content.match(source.pattern)?.[1];
+    if (version) return { ...metaEvidence(source.meta, content), version };
+  }
+  return null;
 }
 
 interface Match {

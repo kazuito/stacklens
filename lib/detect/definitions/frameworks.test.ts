@@ -271,6 +271,14 @@ it("detects Salesforce B2C Commerce only from first-party Demandware assets", ()
   );
 });
 
+it("recognizes the Shopify header without assuming a Liquid theme", () => {
+  const storefront = detectFrameworks(new Headers({ "powered-by": "Shopify" }));
+  expect(storefront.frameworks.get("shopify")).toMatchObject({ modes: [], confidence: "certain" });
+  expect(
+    detectFrameworks(new Headers({ "powered-by": "Shopify, Oxygen, Hydrogen" })).has("shopify"),
+  ).toBe(false);
+});
+
 describe("Shopify Hydrogen", () => {
   it("is certain from the powered-by header and notes Oxygen hosting", () => {
     const headers = new Headers({ "powered-by": "Shopify, Oxygen, Hydrogen" });

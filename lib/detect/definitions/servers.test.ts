@@ -123,7 +123,7 @@ describe("server definitions", () => {
     ["github.com itself", { server: "github.com", "x-github-request-id": "A22B:15B9B5" }],
     ["Wix's own x-served-by", { "x-served-by": "KIX" }],
     ["a plain Varnish", { via: "1.1 varnish", "x-cache": "HIT" }],
-    ["Tomcat", { server: "Apache-Coyote/1.1" }],
+    ["unrelated Apache product", { server: "Apache-Other/1.1" }],
     ["unrelated OpenResty product", { server: "OpenResty EdgeX" }],
     ["unrelated ATS", { server: "ATS/preview" }],
     ["Framer lookalike", { server: "Framer/preview" }],
@@ -223,5 +223,65 @@ describe("server definitions", () => {
       "Response header `via: spaces-router`",
       "Response header `via: 1.1 google`",
     ]);
+  });
+});
+
+describe("explicit server and platform markers", () => {
+  it.each([
+    ["hostinger-cdn", "server", "hcdn"],
+    ["sucuri", "x-sucuri-id", "private"],
+    ["ddos-guard", "server", "ddos-guard"],
+    ["kong", "via", "1.1 kong/3.5.0, 1.1 edge"],
+    ["wordpress-vip", "x-powered-by", "WordPress VIP"],
+    ["hostinger", "platform", "Hostinger"],
+    ["flywheel", "x-fw-server", "Flywheel/4.1"],
+    ["cloudways", "cache-provider", "CLOUDWAYS-CACHE-DE"],
+    ["aspnet", "x-powered-by", "ASP.NET"],
+    ["express", "x-powered-by", "Express"],
+    ["koa", "x-powered-by", "koa"],
+    ["hono", "x-powered-by", "Hono"],
+    ["ktor", "x-engine", "Ktor"],
+    ["tomcat", "server", "Apache-Coyote/1.1"],
+    ["passenger", "x-powered-by", "Phusion Passenger(R) 6.0.22"],
+    ["kestrel", "server", "Kestrel"],
+    ["angie", "server", "Angie/1.7.0"],
+    ["uvicorn", "server", "uvicorn"],
+    ["lighttpd", "server", "lighttpd/1.4.76"],
+    ["jetty", "server", "Jetty(9.4.55.v20240627)"],
+    ["cowboy", "server", "Cowboy"],
+    ["opengse", "server", "GSE"],
+    ["gws", "server", "gws"],
+    ["hypercorn", "server", "hypercorn-h2"],
+    ["webrick", "server", "WEBrick/1.8.1 (Ruby/3.2.1)"],
+    ["httpapi", "server", "Microsoft-HTTPAPI/2.0"],
+  ])("identifies %s", (id, key, value) => {
+    const result = detect({ [key]: value });
+    expect(result.map((item) => item.id)).toEqual([id]);
+    expect(JSON.stringify(result)).not.toContain("private");
+  });
+  it("requires corroborating Platform.sh headers and omits the cluster and router names", () => {
+    const headers = { "x-platform-cluster": "private" };
+    expect(detect(headers)).toEqual([]);
+    const result = detect({ ...headers, "x-platform-router": "private" });
+    expect(result[0]).toMatchObject({ id: "platform-sh", tier: "platform" });
+    expect(JSON.stringify(result)).not.toContain("private");
+  });
+  it("keeps product versions separate from connector versions", () => {
+    expect(summary({ server: "Apache-Coyote/1.1" })).toEqual(["tomcat likely"]);
+    expect(summary({ "x-aspnet-version": "4.0.30319" })).toEqual(["aspnet 4.0.30319"]);
+    expect(summary({ "x-powered-by": "Phusion Passenger(R) 6.0.22" })).toEqual([
+      "passenger 6.0.22",
+    ]);
+    expect(summary({ via: "kong/3.1.0" })).toEqual(["kong 3.1.0"]);
+  });
+  it("rejects partial tokens", () => {
+    expect(
+      detect({ server: "Kestrelish", "x-powered-by": "Expressway", via: "notkong/1.2" }),
+    ).toEqual([]);
+  });
+  it("reports LiteSpeed Cache without inventing an origin", () => {
+    const result = runAll(undefined, { headers: new Headers({ "x-litespeed-cache": "hit" }) });
+    expect(result.libraries.has("litespeed-cache")).toBe(true);
+    expect(result.servers.size).toBe(0);
   });
 });
