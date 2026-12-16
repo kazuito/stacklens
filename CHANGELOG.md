@@ -2,6 +2,31 @@
 
 Notable changes to StackLens. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.4] - 2026-12-17
+
+### Added
+
+- **More than 200 new detectors**, most of them with logos:
+  - Site platforms, static site generators and online stores such as Joomla, Ghost, Hugo, MkDocs, Magento and PrestaShop
+  - Frameworks and runtimes such as Flutter, Blazor, Vaadin, Leptos and Streamlit
+  - Charts, maps, editors, galleries and utilities such as Plotly.js, OpenLayers, Mermaid, CKEditor, Video.js and Axios
+  - UI kits, icons and fonts such as Angular Material, UIkit, Shoelace, HeroUI and Google Fonts
+  - Ads, consent, chat, sign-in and payment services such as Google Ads, Didomi, Zendesk, Clerk and Stripe.js
+  - Web servers, hosting and proxies such as Kestrel, Uvicorn, WordPress VIP and Kong
+- **Application runtimes in Served by.** Express, ASP.NET, Apache Tomcat and others get their own step behind the web server.
+
+### Changed
+
+- The theme choice in the `…` menu is now a submenu.
+- The "3D icon" option is now called "3D logo". Your setting is kept.
+
+### Fixed
+
+- Element UI on Vue 2 is no longer reported as Element Plus.
+- Shopify is also found from its response header.
+- Pages with several generator tags are identified correctly, and WordPress plugins no longer show up as the site's generator.
+- More bundlers that belong to embedded widgets are labeled `Widget`.
+
 ## [0.1.3] - 2026-12-16
 
 ### Added
@@ -88,6 +113,7 @@ First release.
 - **Light and dark themes**, following the system or set by hand.
 - **Private by design.** Runs only when you open the popup, with nothing but the `activeTab` and `scripting` permissions. Nothing leaves your browser.
 
+[0.1.4]: https://github.com/kazuito/stacklens/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/kazuito/stacklens/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/kazuito/stacklens/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/kazuito/stacklens/compare/v0.1.0...v0.1.1
