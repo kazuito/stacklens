@@ -2,6 +2,7 @@ import { Menu } from "@base-ui/react/menu";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Report } from "@/lib/types";
 import { copyImage, copyText } from "../lib/capture";
+import { cn } from "../lib/cn";
 import { setLogo3d, useLogo3d } from "../lib/logo-3d";
 import { reportToMarkdown } from "../lib/markdown";
 import { THEMES, type Theme, useTheme } from "../lib/theme";
@@ -13,6 +14,9 @@ const THEME_LABEL: Record<Theme, string> = { auto: "Auto", light: "Light", dark:
 
 const item =
   "flex h-7 cursor-default items-center gap-2 rounded-md px-2 outline-none select-none data-disabled:opacity-40 data-highlighted:bg-bg-muted";
+
+const popup =
+  "origin-(--transform-origin) rounded-lg border border-line bg-bg p-1 text-label shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -58,7 +62,7 @@ export function MoreMenu({ report }: { report?: Report }) {
       </span>
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={4} collisionPadding={8}>
-          <Menu.Popup className="min-w-44 origin-(--transform-origin) rounded-lg border border-line bg-bg p-1 text-label shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50">
+          <Menu.Popup className={cn(popup, "min-w-44")}>
             <Menu.Item className={item} disabled={!report} onClick={copyMarkdown}>
               <MenuIcon>
                 <path d="M5.5 5.5V3.25c0-.41.34-.75.75-.75h6.5c.41 0 .75.34.75.75v6.5c0 .41-.34.75-.75.75H10.5M3.25 5.5h6.5c.41 0 .75.34.75.75v6.5c0 .41-.34.75-.75.75h-6.5a.75.75 0 0 1-.75-.75v-6.5c0-.41.34-.75.75-.75Z" />
@@ -75,23 +79,40 @@ export function MoreMenu({ report }: { report?: Report }) {
 
             <Menu.Separator className="mx-2 my-1 h-px bg-line" />
 
-            <Menu.RadioGroup value={theme} onValueChange={(value: Theme) => setTheme(value)}>
-              <Menu.GroupLabel className="px-2 pt-1 pb-0.5 text-meta text-fg-faint">
+            <Menu.SubmenuRoot>
+              <Menu.SubmenuTrigger className={cn(item, "data-popup-open:bg-bg-muted")}>
+                <MenuIcon>
+                  <circle cx="8" cy="8" r="5.5" />
+                  <path d="M8 2.5a5.5 5.5 0 0 1 0 11Z" fill="currentColor" />
+                </MenuIcon>
                 Theme
-              </Menu.GroupLabel>
-              {THEMES.map((value) => (
-                <Menu.RadioItem key={value} value={value} className={item}>
-                  <span className="grid size-3.5 place-items-center">
-                    <Menu.RadioItemIndicator>
-                      <CheckIcon />
-                    </Menu.RadioItemIndicator>
-                  </span>
-                  {THEME_LABEL[value]}
-                </Menu.RadioItem>
-              ))}
-            </Menu.RadioGroup>
-
-            <Menu.Separator className="mx-2 my-1 h-px bg-line" />
+                <span className="ml-auto flex items-center gap-1 text-fg-faint">
+                  {THEME_LABEL[theme]}
+                  <ChevronIcon />
+                </span>
+              </Menu.SubmenuTrigger>
+              <Menu.Portal>
+                <Menu.Positioner sideOffset={4} alignOffset={-5} collisionPadding={8}>
+                  <Menu.Popup className={cn(popup, "min-w-28")}>
+                    <Menu.RadioGroup
+                      value={theme}
+                      onValueChange={(value: Theme) => setTheme(value)}
+                    >
+                      {THEMES.map((value) => (
+                        <Menu.RadioItem key={value} value={value} className={item}>
+                          <span className="grid size-3.5 place-items-center">
+                            <Menu.RadioItemIndicator>
+                              <CheckIcon />
+                            </Menu.RadioItemIndicator>
+                          </span>
+                          {THEME_LABEL[value]}
+                        </Menu.RadioItem>
+                      ))}
+                    </Menu.RadioGroup>
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.SubmenuRoot>
 
             <Menu.CheckboxItem
               checked={logo3d}
@@ -180,6 +201,24 @@ function CheckIcon() {
       aria-hidden="true"
     >
       <path d="m3 8.5 3.25 3.25L13 5" />
+    </svg>
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="12"
+      height="12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 3.5 4.5 4.5L6 12.5" />
     </svg>
   );
 }
