@@ -27,3 +27,6 @@ lefthook-local.yml
 *.sln
 *.sw?
 .wxt-me/
+
+# HyperFrames local history
+.hyperframes/
