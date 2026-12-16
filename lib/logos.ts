@@ -602,6 +602,7 @@ const ICONS: Record<string, IconModule> = {
 
 /** Logos with dark fills and no dark variant; the popup inverts them on dark backgrounds */
 const INVERT_ON_DARK = new Set([
+  "aos",
   "marked",
   "jimdo",
   "didomi",
@@ -736,6 +737,8 @@ const SAME_LOGO: Record<string, string> = {
  * as a theSVG icon or another id whose logo it borrows
  */
 const STAND_INS: Record<string, IconModule | string> = {
+  "funding-choices": google,
+  "jquery-typeahead": twitter,
   "google-charts": google,
   "google-identity-services": google,
   gws: google,
