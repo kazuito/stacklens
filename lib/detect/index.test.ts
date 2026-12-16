@@ -117,6 +117,25 @@ describe("detect", () => {
     expect((await detect()).libraries).toEqual([]);
   });
 
+  it("ignores any other generator on a WordPress page", async () => {
+    stubFetch({ [location.href]: () => htmlResponse("<body></body>") });
+    document.head.innerHTML =
+      '<meta name="generator" content="performance-lab 4.2.0; plugins: "><link rel="https://api.w.org/" href="/wp-json/">';
+    const report = await detect();
+    expect(report.frameworks.map(({ id }) => id)).toEqual(["wordpress"]);
+    expect(report.libraries).toEqual([]);
+  });
+
+  it("keeps a generator whose name only starts like a detected library", async () => {
+    stubFetch();
+    vi.stubGlobal("Prism", { highlight: vi.fn(), highlightElement: vi.fn() });
+    document.head.innerHTML =
+      '<meta name="generator" content="Prismatic 1.2.3: https://example.org/">';
+    expect((await detect()).libraries).toContainEqual(
+      expect.objectContaining({ id: "generator", name: "Prismatic", version: "1.2.3" }),
+    );
+  });
+
   it("falls back to the generator meta tag", async () => {
     stubFetch();
     document.head.innerHTML = '<meta name="generator" content="ExampleGen 0.140.2">';

@@ -1,9 +1,9 @@
 import type { Definition, Signal } from "../definition";
-import { globalVersion, hasMethods, readProp, scriptMatch, win } from "../page";
+import { globalVersion, hasMethods, metaContents, readProp, scriptMatch, win } from "../page";
 
 function generator(id: string, name: string, product: RegExp, signals: Signal[] = []): Definition {
   const pattern = new RegExp(
-    `^${product.source}(?:(?:\\s+|-)v?(\\d+(?:\\.\\d+)+(?:-[\\da-z.-]+)?))?(?=$|\\s|,)`,
+    `^${product.source}(?:\\s+\\([^)]*\\))?(?:(?:\\s+|-)v?(\\d+(?:\\.\\d+)+(?:-[\\da-z.-]+)?)(?=$|[\\s,+]|\\.[a-z])|(?=$|[\\s,]))`,
     "i",
   );
   return {
@@ -52,7 +52,10 @@ export const publishingDefinitions: Definition[] = [
   ]),
   generator("mkdocs", "MkDocs", /MkDocs/, [
     {
-      when: () => hasMethods(win, "__md_get", "__md_set", "__md_hash"),
+      // Zensical, its successor, keeps the same helpers
+      when: () =>
+        hasMethods(win, "__md_get", "__md_set", "__md_hash") &&
+        !metaContents("generator").some((value) => /^zensical\b/i.test(value)),
       label: "Material for MkDocs storage helpers",
       mode: "Material",
     },
@@ -61,7 +64,11 @@ export const publishingDefinitions: Definition[] = [
     id: "mintlify",
     name: "Mintlify",
     role: "meta",
-    signals: [{ header: "x-mintlify-client-version" }, { header: "x-mint-proxy-version" }],
+    signals: [
+      { meta: "generator", pattern: /^Mintlify$/i },
+      { header: "x-mintlify-client-version" },
+      { header: "x-mint-proxy-version" },
+    ],
   },
   generator("eleventy", "Eleventy", /Eleventy/),
   generator("hexo", "Hexo", /Hexo/),
@@ -89,6 +96,13 @@ export const publishingDefinitions: Definition[] = [
   },
   generator("sphinx", "Sphinx", /Sphinx/, [
     { selector: ".sphinxsidebar > .sphinxsidebarwrapper" },
+    { selector: "html[data-content_root]" },
+    { selector: "script#documentation_options" },
+    {
+      when: ({ snapshot }) =>
+        scriptMatch(snapshot, /^[^?#]+\/_static\/documentation_options\.js(?:[?#]|$)/),
+      label: "Sphinx documentation_options.js",
+    },
     {
       when: () =>
         readProp(win, "DOCUMENTATION_OPTIONS") &&
@@ -135,8 +149,11 @@ export const publishingDefinitions: Definition[] = [
     signals: [
       {
         when: ({ snapshot }) =>
-          scriptMatch(snapshot, /^https?:\/\/dd-cdn\.multiscreensite\.com\//i),
-        label: "Duda site scripts from dd-cdn.multiscreensite.com",
+          scriptMatch(
+            snapshot,
+            /^https?:\/\/(?:static\.cdn-website\.com\/mnlt\/|(?:dd|ms)-cdn\.multiscreensite\.com\/)/i,
+          ),
+        label: "Duda site runtime scripts",
       },
     ],
   },
@@ -144,7 +161,15 @@ export const publishingDefinitions: Definition[] = [
     id: "magento",
     name: "Magento",
     role: "meta",
-    signals: [{ selector: 'script[type="text/x-magento-init"]' }, { selector: "[data-mage-init]" }],
+    signals: [
+      { selector: 'script[type="text/x-magento-init"]' },
+      { selector: "[data-mage-init]" },
+      {
+        when: ({ snapshot }) =>
+          scriptMatch(snapshot, /^[^?#]+\/static\/version\d+\/frontend\/[^/?#]+\/[^/?#]+\//),
+        label: "Magento versioned theme assets",
+      },
+    ],
   },
   {
     id: "jimdo",
@@ -180,7 +205,7 @@ export const publishingDefinitions: Definition[] = [
     name: "BigCommerce",
     role: "meta",
     signals: [
-      { meta: "platform", pattern: /^BigCommerce$/i },
+      { meta: "platform", pattern: /^bigcommerce(?:\.stencil)?$/i },
       {
         when: ({ snapshot }) =>
           scriptMatch(
@@ -210,7 +235,14 @@ export const publishingDefinitions: Definition[] = [
     name: "Shopware",
     role: "meta",
     signals: [
-      { meta: "application-name", pattern: /^Shopware$/i },
+      { header: "sw-language-id" },
+      { header: "sw-currency-id" },
+      {
+        when: () =>
+          hasMethods(win, "PluginManager.register", "PluginManager.getPluginInstances") &&
+          typeof readProp(win, "salesChannelId") === "string",
+        label: "Shopware storefront plugin manager",
+      },
       { header: "sw-invalidation-states" },
       { header: "sw-version-id" },
       { selector: 'script[data-plugin-version^="Shopware"]' },

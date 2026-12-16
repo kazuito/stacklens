@@ -19,14 +19,17 @@ function detectGenerator(collector: Collector) {
       ),
   );
   if (!generator) return;
+  // Every other generator tag on a WordPress page comes from a plugin or theme
+  if (collector.has("wordpress")) return;
   const covered = [...collector.frameworks.values(), ...collector.libraries.values()].some(
     (finding) =>
-      generator.toLowerCase().startsWith(finding.name.toLowerCase()) ||
+      (generator.toLowerCase().startsWith(finding.name.toLowerCase()) &&
+        !/^[a-z\d]/i.test(generator.slice(finding.name.length))) ||
       finding.evidence.some((item) => item.kind === "meta" && item.name === "generator"),
   );
   if (covered) return;
   const version = generator.match(/v?(\d+(\.\d+)+)/)?.[1];
-  const name = generator.replace(/(?:\s+v?|-)(?:\d+(?:\.\d+)+[\w.+-]*|v\.TODO)$/, "");
+  const name = generator.replace(/(?:\s+v?|-)(?:\d+(?:\.\d+)+.*|v\.TODO)$/, "");
   collector.library("generator", name, "other", {
     version,
     evidence: [

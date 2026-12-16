@@ -1,5 +1,13 @@
 import { type Definition, derive, type LibraryDefinition } from "../definition";
-import { globalVersion, hasMethods, readProp, versionString, win } from "../page";
+import {
+  apiVersion,
+  embeddedVersion,
+  globalVersion,
+  hasMethods,
+  readProp,
+  versionString,
+  win,
+} from "../page";
 
 export function browserApi(
   id: string,
@@ -20,8 +28,8 @@ export function browserApi(
 }
 
 const dataTables = derive(() =>
-  [readProp(win, "DataTable"), readProp(win, "jQuery.fn.dataTable")].find((api) =>
-    hasMethods(api, "isDataTable", "tables"),
+  [readProp(win, "DataTable"), readProp(win, "jQuery.fn.dataTable")].find(
+    (api) => hasMethods(api, "isDataTable", "tables") || hasMethods(api, "fnIsDataTable"),
   ),
 );
 
@@ -52,13 +60,14 @@ export const libraryApiDefinitions: Definition[] = [
     name: "Underscore.js",
     category: "other",
     when: () =>
-      hasMethods(win, "_", "_.restArguments", "_.mixin") && !hasMethods(win, "_.runInContext"),
-    signals: [{ global: "_.restArguments" }],
+      hasMethods(win, "_", "_.pluck", "_.mixin", "_.template") &&
+      !hasMethods(win, "_.runInContext"),
+    signals: [{ global: "_.pluck" }],
     version: [globalVersion("_.VERSION")],
   },
   browserApi("lazysizes", "lazysizes", "other", "lazySizes", ["loader.unveil", "init"]),
   browserApi("twemoji", "Twemoji", "other", "twemoji", ["parse", "convert.toCodePoint"]),
-  browserApi("axios", "Axios", "other", "axios", ["create", "isAxiosError"], "VERSION"),
+  browserApi("axios", "Axios", "other", "axios", ["create", "isCancel"], "VERSION"),
   browserApi("dayjs", "Day.js", "other", "dayjs", ["extend", "isDayjs"]),
   browserApi("ramda", "Ramda", "other", "R", ["curryN", "transduce", "assocPath"]),
   browserApi(
@@ -71,10 +80,21 @@ export const libraryApiDefinitions: Definition[] = [
   ),
   browserApi("dexie", "Dexie.js", "state", "Dexie", ["exists", "getDatabaseNames"], "semVer"),
   browserApi("papaparse", "Papa Parse", "other", "Papa", ["parse", "unparse"]),
-  browserApi("clipboard", "Clipboard.js", "other", "ClipboardJS", [
-    "isSupported",
-    "prototype.onClick",
-  ]),
+  {
+    id: "clipboard",
+    name: "Clipboard.js",
+    category: "other",
+    signals: [
+      {
+        when: () => hasMethods(win, "ClipboardJS.isSupported", "ClipboardJS.prototype.onClick"),
+        label: "ClipboardJS.isSupported API",
+      },
+      {
+        when: () => hasMethods(win, "Clipboard.isSupported", "Clipboard.prototype.onClick"),
+        label: "Clipboard.isSupported API",
+      },
+    ],
+  },
   browserApi("hammer", "Hammer.js", "other", "Hammer", ["Manager", "Recognizer"], "VERSION"),
   browserApi("zepto", "Zepto", "other", "Zepto", ["zepto.init", "zepto.qsa"]),
   {
@@ -126,11 +146,20 @@ export const libraryApiDefinitions: Definition[] = [
     id: "ckeditor",
     name: "CKEditor",
     category: "components",
-    when: () =>
-      hasMethods(win, "CKEDITOR.replace", "CKEDITOR.replaceAll") ||
-      hasMethods(win, "CKEDITOR.ClassicEditor.create", "CKEDITOR.Editor"),
-    signals: [{ global: "CKEDITOR" }],
-    version: [globalVersion("CKEDITOR.version")],
+    signals: [
+      {
+        when: () => hasMethods(win, "CKEDITOR.replace", "CKEDITOR.replaceAll"),
+        label: "CKEDITOR.replace and replaceAll",
+      },
+      {
+        when: () => hasMethods(win, "CKEDITOR.ClassicEditor.create", "CKEDITOR.Editor"),
+        label: "CKEDITOR.ClassicEditor and Editor",
+      },
+    ],
+    version: [
+      globalVersion("CKEDITOR_VERSION"),
+      apiVersion("CKEDITOR.version", "CKEDITOR.replace"),
+    ],
   },
   browserApi("quill", "Quill", "components", "Quill", ["register", "import"], "version"),
   browserApi(
@@ -155,10 +184,16 @@ export const libraryApiDefinitions: Definition[] = [
     "setOptions",
     "registerPlugin",
   ]),
-  browserApi("select2", "Select2", "components", "jQuery.fn.select2", [
-    "amd.define",
-    "amd.require",
-  ]),
+  {
+    id: "select2",
+    name: "Select2",
+    category: "components",
+    when: () =>
+      hasMethods(win, "jQuery.fn.select2") &&
+      (hasMethods(win, "jQuery.fn.select2.amd.define") ||
+        !!readProp(win, "jQuery.fn.select2.defaults")),
+    signals: [{ global: "jQuery.fn.select2" }],
+  },
   browserApi("selectize", "Selectize", "components", "Selectize", [
     "prototype.addOption",
     "prototype.setValue",
@@ -191,16 +226,31 @@ export const libraryApiDefinitions: Definition[] = [
     "changeImage",
     "start",
   ]),
-  browserApi("photoswipe", "PhotoSwipe", "components", "PhotoSwipe", [
-    "prototype.init",
-    "prototype.close",
-  ]),
+  {
+    id: "photoswipe",
+    name: "PhotoSwipe",
+    category: "components",
+    signals: [
+      {
+        when: () => hasMethods(win, "PhotoSwipe.prototype.init", "PhotoSwipe.prototype.close"),
+        label: "PhotoSwipe init and close API",
+      },
+      {
+        when: () => hasMethods(win, "PhotoSwipe", "PhotoSwipeUI_Default"),
+        label: "PhotoSwipe and PhotoSwipeUI_Default",
+      },
+      {
+        when: () => hasMethods(win, "PhotoSwipeLightbox.prototype.loadAndOpen"),
+        label: "PhotoSwipeLightbox.loadAndOpen API",
+      },
+    ],
+  },
   browserApi("sweetalert2", "SweetAlert2", "components", "Swal", ["fire", "mixin"], "version"),
   {
     id: "datatables",
     name: "DataTables",
     category: "components",
-    signals: [{ label: "DataTables isDataTable and tables API", when: dataTables }],
+    signals: [{ label: "DataTables table lookup API", when: dataTables }],
     version: [
       {
         label: "DataTables API version",
@@ -208,7 +258,18 @@ export const libraryApiDefinitions: Definition[] = [
       },
     ],
   },
-  browserApi("tippy", "Tippy.js", "components", "tippy", ["setDefaultProps", "createSingleton"]),
+  {
+    id: "tippy",
+    name: "Tippy.js",
+    category: "components",
+    when: () =>
+      hasMethods(win, "tippy") &&
+      (hasMethods(win, "tippy.createSingleton") ||
+        hasMethods(win, "tippy.setDefaults") ||
+        !!readProp(win, "tippy.browser")),
+    signals: [{ global: "tippy" }],
+    version: [globalVersion("tippy.version")],
+  },
   {
     id: "mediaelement",
     name: "MediaElement.js",
@@ -217,14 +278,7 @@ export const libraryApiDefinitions: Definition[] = [
     signals: [{ global: "MediaElement" }],
     version: [globalVersion("mejs.version")],
   },
-  browserApi(
-    "videojs",
-    "Video.js",
-    "components",
-    "videojs",
-    ["getPlayer", "registerPlugin"],
-    "VERSION",
-  ),
+  browserApi("videojs", "Video.js", "components", "videojs", ["getPlayers"], "VERSION"),
   {
     id: "howler",
     name: "Howler.js",
@@ -232,10 +286,13 @@ export const libraryApiDefinitions: Definition[] = [
     when: () => hasMethods(win, "Howler.volume", "Howl.prototype.play"),
     signals: [{ global: "Howler" }, { global: "Howl" }],
   },
-  browserApi("shaka-player", "Shaka Player", "components", "shaka", [
-    "Player",
-    "polyfill.installAll",
-  ]),
+  {
+    ...browserApi("shaka-player", "Shaka Player", "components", "shaka", [
+      "Player",
+      "polyfill.installAll",
+    ]),
+    version: [embeddedVersion("shaka.Player.version")],
+  },
   browserApi(
     "codemirror",
     "CodeMirror",
@@ -295,7 +352,16 @@ export const libraryApiDefinitions: Definition[] = [
     ["HubConnectionBuilder", "HubConnection"],
     "VERSION",
   ),
-  browserApi("mathjs", "Math.js", "other", "math", ["evaluate", "parse", "createUnit"], "version"),
+  {
+    id: "mathjs",
+    name: "Math.js",
+    category: "other",
+    when: () =>
+      hasMethods(win, "math.parse", "math.createUnit") &&
+      (hasMethods(win, "math.evaluate") || hasMethods(win, "math.eval")),
+    signals: [{ global: "math.createUnit" }],
+    version: [globalVersion("math.version")],
+  },
   {
     id: "jquery-typeahead",
     name: "Twitter typeahead.js",

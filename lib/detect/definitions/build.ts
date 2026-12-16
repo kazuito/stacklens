@@ -38,7 +38,7 @@ function isSameSite(host: string): boolean {
 type RuntimeScope = "page" | "widget" | "unknown";
 
 const WIDGET_CHUNKS =
-  /^(?:webpackChunk(?:StripeJSouter|_klaviyo_onsite_modules|_rebuy|ConcertAds|_marfeel_marfeel_sdk|_osano_cmp_consent_manager|_termly_web_resource_blocker|_segment_analytics_next|_segment_analytics_signals|om_api_js|vector_pixel)|webpackChunk:NRBA-\d+\.\d+\.\d+\.PROD|webpackJsonpPFJukebox|webpackJsonp_name_Integration|rspackChunk(?:jwplayer|fireball|_clerk_clerk_js|_clerk_ui))$/;
+  /^(?:webpackChunk(?:StripeJSouter|_klaviyo_onsite_modules|_rebuy|ConcertAds|_marfeel_marfeel_sdk|_osano_cmp_consent_manager|_termly_web_resource_blocker|_segment_analytics_next|_segment_analytics_signals|om_api_js|vector_pixel|_am5|tsparticles)|webpackChunk:NRBA-\d+\.\d+\.\d+\.PROD|webpackJsonpFusionCharts|webpackJsonpPFJukebox|webpackJsonp_name_Integration|rspackChunk(?:jwplayer|fireball|_clerk_clerk_js|_clerk_ui))$/;
 
 function runtimeScope(key: string, publicPath: unknown): RuntimeScope {
   if (WIDGET_CHUNKS.test(key)) return "widget";

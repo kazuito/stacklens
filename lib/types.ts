@@ -7,7 +7,7 @@ export type LibraryCategory =
   "styling" | "components" | "animation" | "graphics" | "state" | "build" | "analytics" | "other";
 
 /** What the server does for the page. Headers don't prove the order a response passed through them. */
-export type ServerTier = "cdn" | "proxy" | "platform" | "server";
+export type ServerTier = "cdn" | "proxy" | "platform" | "server" | "app";
 
 /** What on the page matched a detector, shown when hovering a finding */
 export type Evidence = (

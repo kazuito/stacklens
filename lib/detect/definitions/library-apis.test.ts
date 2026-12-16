@@ -13,18 +13,19 @@ it.each([
   [
     "underscore",
     "_",
-    Object.assign(() => {}, { restArguments: fn, mixin: fn, VERSION: "1.13.7" }),
-    "1.13.7",
+    Object.assign(() => {}, { pluck: fn, mixin: fn, template: fn, VERSION: "1.8.3" }),
+    "1.8.3",
   ],
   ["lazysizes", "lazySizes", { loader: { unveil: fn }, init: fn }],
   ["twemoji", "twemoji", { parse: fn, convert: { toCodePoint: fn } }],
-  ["axios", "axios", { create: fn, isAxiosError: fn, VERSION: "1.9.0" }, "1.9.0"],
+  ["axios", "axios", { create: fn, isCancel: fn, VERSION: "1.9.0" }, "1.9.0"],
   ["dayjs", "dayjs", { isDayjs: fn, extend: fn }],
   ["ramda", "R", { curryN: fn, assocPath: fn, transduce: fn }],
   ["immutable", "Immutable", { Map: fn, List: fn, fromJS: fn, version: "5.1.2" }, "5.1.2"],
   ["dexie", "Dexie", { exists: fn, getDatabaseNames: fn, semVer: "4.1.0" }, "4.1.0"],
   ["papaparse", "Papa", { parse: fn, unparse: fn }],
   ["clipboard", "ClipboardJS", { isSupported: fn, prototype: { onClick: fn } }],
+  ["clipboard", "Clipboard", { isSupported: fn, prototype: { onClick: fn } }],
   ["hammer", "Hammer", { Manager: fn, Recognizer: fn, VERSION: "2.0.8" }, "2.0.8"],
   ["zepto", "Zepto", { zepto: { init: fn, qsa: fn } }],
   ["loadable-components", "__LOADABLE_LOADED_CHUNKS__", []],
@@ -42,17 +43,20 @@ it.each([
   ["tinymce", "tinymce", { init: fn, get: fn, majorVersion: "7", minorVersion: "4.1" }, "7.4.1"],
   ["ckeditor", "CKEDITOR", { replace: fn, replaceAll: fn, version: "4.22.1" }, "4.22.1"],
   ["ckeditor", "CKEDITOR", { ClassicEditor: { create: fn }, Editor: fn }],
+  ["ckeditor", "CKEDITOR_VERSION", "41.4.2", "41.4.2"],
   ["quill", "Quill", { register: fn, import: fn, version: "2.0.3" }, "2.0.3"],
   ["froala", "FroalaEditor", { RegisterCommand: fn, DefineIcon: fn, VERSION: "4.0.1" }, "4.0.1"],
   ["ace", "ace", { edit: fn, createEditSession: fn, version: "1.15.2" }, "1.15.2"],
   ["dropzone", "Dropzone", { discover: fn, forElement: fn, version: "5.9.3" }, "5.9.3"],
   ["filepond", "FilePond", { create: fn, setOptions: fn, registerPlugin: fn }],
-  ["select2", "jQuery", { fn: { select2: { amd: { define: fn, require: fn } } } }],
+  ["select2", "jQuery", { fn: { select2: Object.assign(() => {}, { amd: { define: fn } }) } }],
+  ["select2", "jQuery", { fn: { select2: Object.assign(() => {}, { defaults: {} }) } }],
   ["selectize", "Selectize", { prototype: { addOption: fn, setValue: fn } }],
   ["fancybox", "Fancybox", { show: fn, bind: fn, version: "5.0.1" }, "5.0.1"],
   ["fancybox", "jQuery", { fancybox: { open: fn, close: fn, version: "3.5.7" } }, "3.5.7"],
   ["lightbox2", "lightbox", { option: fn, changeImage: fn, start: fn }],
   ["photoswipe", "PhotoSwipe", { prototype: { init: fn, close: fn } }],
+  ["photoswipe", "PhotoSwipeLightbox", { prototype: { loadAndOpen: fn } }],
   ["sweetalert2", "Swal", { fire: fn, mixin: fn, version: "11.0.0" }, "11.0.0"],
   [
     "datatables",
@@ -61,9 +65,20 @@ it.each([
     "2.3.0",
   ],
   ["datatables", "DataTable", { tables: fn, isDataTable: fn, version: "3.1.8" }, "3.1.8"],
-  ["tippy", "tippy", { setDefaultProps: fn, createSingleton: fn }],
-  ["videojs", "videojs", { getPlayer: fn, registerPlugin: fn, VERSION: "8.0.0" }, "8.0.0"],
-  ["shaka-player", "shaka", { Player: fn, polyfill: { installAll: fn } }],
+  ["datatables", "jQuery", { fn: { dataTable: { fnIsDataTable: fn, version: "1.9.4" } } }, "1.9.4"],
+  ["tippy", "tippy", Object.assign(() => {}, { setDefaultProps: fn, createSingleton: fn })],
+  ["tippy", "tippy", Object.assign(() => {}, { setDefaults: fn, version: "4.3.5" }), "4.3.5"],
+  ["tippy", "tippy", Object.assign(() => {}, { browser: {}, version: "2.6.0" }), "2.6.0"],
+  ["videojs", "videojs", { getPlayers: fn, VERSION: "5.20.4" }, "5.20.4"],
+  [
+    "shaka-player",
+    "shaka",
+    {
+      Player: Object.assign(() => {}, { version: "v4.12.5-uncompiled" }),
+      polyfill: { installAll: fn },
+    },
+    "4.12.5",
+  ],
   ["codemirror", "CodeMirror", { fromTextArea: fn, defineMode: fn, version: "5.65.16" }, "5.65.16"],
   [
     "jszip",
@@ -88,6 +103,7 @@ it.each([
     { HubConnectionBuilder: fn, HubConnection: fn, VERSION: "8.0.1" },
     "8.0.1",
   ],
+  ["mathjs", "math", { eval: fn, parse: fn, createUnit: fn, version: "5.10.3" }, "5.10.3"],
   ["mathjs", "math", { evaluate: fn, parse: fn, createUnit: fn, version: "14.2.0" }, "14.2.0"],
 ] satisfies [string, string, unknown, string?][])(
   "recognizes %s through %s",
@@ -131,7 +147,13 @@ it("checks paired audio globals", () => {
 it("rejects namesakes, configuration objects, Lodash and invalid versions", () => {
   vi.stubGlobal(
     "_",
-    Object.assign(() => {}, { VERSION: "4.17.21", runInContext: fn, restArguments: fn, mixin: fn }),
+    Object.assign(() => {}, {
+      VERSION: "4.17.21",
+      runInContext: fn,
+      pluck: fn,
+      mixin: fn,
+      template: fn,
+    }),
   );
   vi.stubGlobal("MathJax", { tex: {}, version: "3.0.0" });
   vi.stubGlobal("axios", { VERSION: "1.2.3", create: fn });
@@ -142,6 +164,18 @@ it("rejects namesakes, configuration objects, Lodash and invalid versions", () =
   expect(findings().size).toBe(0);
   vi.stubGlobal("tinymce", { init: fn, get: fn, majorVersion: "8", minorVersion: "2 secret" });
   expect(findings().get("tinymce")?.version).toBeUndefined();
+});
+
+it("recognizes PhotoSwipe 4, whose constructor has an empty prototype", () => {
+  vi.stubGlobal("PhotoSwipe", () => {});
+  expect(findings().size).toBe(0);
+  vi.stubGlobal("PhotoSwipeUI_Default", () => {});
+  expect(findings().get("photoswipe")?.confidence).toBe("certain");
+});
+
+it("does not read a CKEditor version from a foreign CKEDITOR object", () => {
+  vi.stubGlobal("CKEDITOR", { version: "4.0.0" });
+  expect(findings().size).toBe(0);
 });
 
 it("recognizes Loadable Components from the SSR chunk list", () => {

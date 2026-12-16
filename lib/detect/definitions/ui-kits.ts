@@ -1,11 +1,23 @@
 import { type Definition, type DetectContext, derive } from "../definition";
-import { cssVar, globalVersion, hasMethods, readProp, win } from "../page";
+import {
+  apiVersion,
+  cssVar,
+  globalVersion,
+  hasMethods,
+  readProp,
+  versionString,
+  win,
+} from "../page";
 
-const stylesheetUrls = derive(() =>
-  [...document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"][href]')]
+const stylesheetUrls = derive(() => [
+  ...[...document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"][href]')]
     .filter((link) => !link.disabled)
     .map((link) => link.href),
-);
+  // `@import` inside a stylesheet leaves no link element
+  ...(performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+    .filter((entry) => entry.initiatorType === "css")
+    .map((entry) => entry.name),
+]);
 
 function stylesheet(label: string, pattern: RegExp) {
   return {
@@ -20,7 +32,10 @@ export const uiKitDefinitions: Definition[] = [
     name: "Google Fonts",
     category: "styling",
     signals: [
-      stylesheet("Google Fonts stylesheet", /^https?:\/\/fonts\.googleapis\.com\/css2?(?:[?#]|$)/i),
+      stylesheet(
+        "Google Fonts stylesheet",
+        /^https?:\/\/fonts\.googleapis\.com\/(?:css2?|icon)(?:[?#]|$)/i,
+      ),
     ],
   },
   {
@@ -59,7 +74,7 @@ export const uiKitDefinitions: Definition[] = [
       { selector: '.bi[class*="bi-"]', likely: true },
       stylesheet(
         "Bootstrap Icons stylesheet",
-        /^https?:\/\/cdn\.jsdelivr\.net\/npm\/bootstrap-icons(?:@[\d.]+)?\/font\/bootstrap-icons(?:\.min)?\.css(?:[?#]|$)/,
+        /^https?:\/\/(?:cdn\.jsdelivr\.net\/npm\/bootstrap-icons(?:@[\d.]+)?|cdnjs\.cloudflare\.com\/ajax\/libs\/bootstrap-icons\/[\d.]+)\/font\/bootstrap-icons(?:\.min)?\.css(?:[?#]|$)/,
       ),
     ],
   },
@@ -96,9 +111,17 @@ export const uiKitDefinitions: Definition[] = [
     id: "materialize",
     name: "Materialize",
     category: "components",
-    when: () => hasMethods(win, "M.AutoInit", "M.Modal.init"),
-    signals: [{ global: "M.AutoInit" }],
-    version: [globalVersion("M.version")],
+    signals: [
+      {
+        when: () => hasMethods(win, "M.AutoInit", "M.Modal.init"),
+        label: "M.AutoInit and M.Modal",
+      },
+      {
+        when: () => hasMethods(win, "Materialize.toast", "Materialize.updateTextFields"),
+        label: "Materialize.toast and updateTextFields",
+      },
+    ],
+    version: [apiVersion("M.version", "M.AutoInit", "M.Modal.init")],
   },
   {
     id: "angular-material",
@@ -115,6 +138,7 @@ export const uiKitDefinitions: Definition[] = [
     name: "Naive UI",
     category: "components",
     signals: [{ selector: 'style[cssr-id^="n-"]', likely: true }],
+    version: [apiVersion("naive.version", "naive.create", "naive.useMessage")],
   },
   { id: "vant", name: "Vant", category: "components", version: [globalVersion("vant.version")] },
   {
@@ -152,6 +176,7 @@ export const uiKitDefinitions: Definition[] = [
           hasMethods(win, "FlowbiteInstances.getInstances", "FlowbiteInstances.getInstance"),
         label: "Flowbite instance manager",
       },
+      { when: () => hasMethods(win, "initFlowbite"), label: "window.initFlowbite" },
     ],
   },
   {
@@ -169,19 +194,22 @@ export const uiKitDefinitions: Definition[] = [
     id: "shoelace",
     name: "Shoelace",
     category: "components",
-    signals: [
-      { selector: "html[data-shoelace-version]" },
-      { selector: "sl-button, sl-dialog, sl-icon", likely: true },
+    signals: [{ selector: "sl-button, sl-dialog, sl-icon", likely: true }],
+    version: [
+      {
+        label: "Version of the registered Shoelace elements",
+        read: () =>
+          ["sl-button", "sl-icon", "sl-dialog"]
+            .map((tag) => versionString(readProp(customElements.get(tag), "version")))
+            .find(Boolean),
+      },
     ],
   },
   {
     id: "web-awesome",
     name: "Web Awesome",
     category: "components",
-    signals: [
-      { selector: "html[data-web-awesome-version]" },
-      { selector: "wa-button, wa-dialog, wa-icon", likely: true },
-    ],
+    signals: [{ selector: "wa-button, wa-dialog, wa-icon", likely: true }],
   },
   {
     id: "govuk-frontend",
@@ -191,6 +219,7 @@ export const uiKitDefinitions: Definition[] = [
       { when: () => hasMethods(win, "GOVUKFrontend.initAll"), label: "GOVUKFrontend.initAll API" },
       { className: /^govuk-frontend-supported$/ },
     ],
+    version: [apiVersion("GOVUKFrontend.version", "GOVUKFrontend.initAll")],
   },
   {
     id: "uswds",
@@ -208,13 +237,25 @@ export const uiKitDefinitions: Definition[] = [
         label: "DevExpress DevExtreme bundle flag",
       },
     ],
+    version: [
+      {
+        label: "window.DevExpress.VERSION",
+        read: () =>
+          readProp(win, "DevExpress._DEVEXTREME_BUNDLE_INITIALIZED") === true
+            ? versionString(readProp(win, "DevExpress.VERSION"))
+            : undefined,
+      },
+    ],
   },
   {
     id: "mudblazor",
     name: "MudBlazor",
     category: "components",
     signals: [
-      { script: /^https?:\/\/[^?#]+\/_content\/MudBlazor\/MudBlazor(?:\.min)?\.js(?:[?#]|$)/i },
+      {
+        script:
+          /^https?:\/\/[^?#]+\/_content\/MudBlazor\/MudBlazor(?:\.min)?(?:\.[a-z\d]{10})?\.js(?:[?#]|$)/i,
+      },
     ],
   },
 ];

@@ -47,9 +47,12 @@ const FORK_STEP = { x: 100, room: 120 };
 const NAME_LINE = 16;
 const ROLE_LINE = 14;
 const HEADING = 34;
+/** Raised labels centered left of this would run into the heading */
+const HEADING_REACH = 132;
 const PADDING = { top: 12, bottom: 14 };
 
 const SLABS: Record<HopKind, number> = {
+  app: 2,
   server: 3,
   platform: 2,
   proxy: 1,
@@ -63,7 +66,7 @@ const SLABS: Record<HopKind, number> = {
  * An unknown origin stands in when no header names one.
  */
 export function routeHops(servers: ServerFinding[]): Hop[] {
-  const hops = (["server", "platform", "proxy", "cdn"] as const).flatMap((tier): Hop[] => {
+  const hops = (["app", "server", "platform", "proxy", "cdn"] as const).flatMap((tier): Hop[] => {
     const found = servers.filter((server) => server.tier === tier);
     return found.length ? [hopOf(tier, found)] : [];
   });
@@ -122,7 +125,10 @@ export function layoutRoute(hops: Hop[]): RouteLayout {
     ...nodes.map((node) => {
       const machineTop = node.y - TILE.halfHeight - machineHeight(node.kind);
       return node.raised
-        ? (node.column > 0 ? PADDING.top : HEADING) + labelHeight(node) + LABEL_GAP - machineTop
+        ? (node.x < HEADING_REACH ? HEADING : PADDING.top) +
+            labelHeight(node) +
+            LABEL_GAP -
+            machineTop
         : HEADING - machineTop;
     }),
   );

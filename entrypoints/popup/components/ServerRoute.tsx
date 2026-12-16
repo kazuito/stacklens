@@ -22,6 +22,7 @@ import { Logo } from "./Logo";
 import { Version } from "./Version";
 
 const ROLE: Record<HopKind, string> = {
+  app: "Application",
   server: "Web server",
   platform: "Hosting",
   cdn: "CDN",
@@ -31,6 +32,7 @@ const ROLE: Record<HopKind, string> = {
 };
 
 const PLURAL: Record<HopKind, string> = {
+  app: "application servers",
   server: "web servers",
   platform: "hosting platforms",
   cdn: "CDNs",

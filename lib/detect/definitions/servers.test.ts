@@ -169,7 +169,7 @@ describe("server definitions", () => {
   });
 
   it("lists definitions from CDN to web server", () => {
-    const order = ["cdn", "proxy", "platform", "server"];
+    const order = ["cdn", "proxy", "platform", "server", "app"];
     const tiers = serverDefinitions.map((item) => ("tier" in item ? order.indexOf(item.tier) : -1));
 
     expect(tiers).toEqual(tiers.toSorted((a, b) => a - b));
@@ -232,6 +232,8 @@ describe("explicit server and platform markers", () => {
     ["sucuri", "x-sucuri-id", "private"],
     ["ddos-guard", "server", "ddos-guard"],
     ["kong", "via", "1.1 kong/3.5.0, 1.1 edge"],
+    ["kong", "via", "1.1 kong/3.14.0.0-enterprise-edition"],
+    ["hypercorn", "server", "hypercorn-h11"],
     ["wordpress-vip", "x-powered-by", "WordPress VIP"],
     ["hostinger", "platform", "Hostinger"],
     ["flywheel", "x-fw-server", "Flywheel/4.1"],
@@ -273,6 +275,18 @@ describe("explicit server and platform markers", () => {
       "passenger 6.0.22",
     ]);
     expect(summary({ via: "kong/3.1.0" })).toEqual(["kong 3.1.0"]);
+  });
+  it("keeps application runtimes apart from the web server in front of them", () => {
+    const tiers = (headers: Record<string, string>) =>
+      detect(headers).map(({ id, tier, confidence }) => [id, tier, confidence]);
+    expect(tiers({ server: "Microsoft-IIS/10.0", "x-powered-by": "ASP.NET" })).toEqual([
+      ["iis", "server", "certain"],
+      ["aspnet", "app", "likely"],
+    ]);
+    expect(tiers({ "x-powered-by": "Express, ASP.NET" })).toEqual([
+      ["aspnet", "app", "likely"],
+      ["express", "app", "certain"],
+    ]);
   });
   it("rejects partial tokens", () => {
     expect(

@@ -1,5 +1,5 @@
 import type { Definition } from "../definition";
-import { globalVersion, hasMethods, readProp, win } from "../page";
+import { apiVersion, globalVersion, hasMethods, readProp, win } from "../page";
 
 function dojoVersion() {
   const version = readProp(win, "dojo.version");
@@ -29,11 +29,17 @@ export const runtimeDefinitions: Definition[] = [
     signals: [
       { when: () => hasMethods(win, "Blazor.start"), label: "Blazor.start" },
       {
-        script: /^https?:\/\/[^?#]+\/_framework\/blazor\.webassembly\.js(?:[?#]|$)/,
+        script: /^https?:\/\/[^?#]+\/_framework\/blazor\.webassembly(?:\.[a-z\d]+)?\.js(?:[?#]|$)/,
         mode: "WebAssembly",
       },
-      { script: /^https?:\/\/[^?#]+\/_framework\/blazor\.server\.js(?:[?#]|$)/, mode: "Server" },
-      { script: /^https?:\/\/[^?#]+\/_framework\/blazor\.web\.js(?:[?#]|$)/, mode: "Web" },
+      {
+        script: /^https?:\/\/[^?#]+\/_framework\/blazor\.server(?:\.[a-z\d]+)?\.js(?:[?#]|$)/,
+        mode: "Server",
+      },
+      {
+        script: /^https?:\/\/[^?#]+\/_framework\/blazor\.web(?:\.[a-z\d]+)?\.js(?:[?#]|$)/,
+        mode: "Web",
+      },
     ],
   },
   {
@@ -73,11 +79,19 @@ export const runtimeDefinitions: Definition[] = [
     role: "runtime",
     signals: [
       { global: "Vaadin.Flow" },
+      { script: /^https?:\/\/[^?#]+\/vaadinBootstrap\.js(?:[?#]|$)/, likely: true },
+    ],
+  },
+  {
+    id: "vaadin-components",
+    name: "Vaadin components",
+    category: "components",
+    when: (ctx) => !ctx.has("vaadin"),
+    signals: [
       {
         when: () => Array.isArray(readProp(win, "Vaadin.registrations")),
         label: "Vaadin component registrations",
       },
-      { script: /^https?:\/\/[^?#]+\/vaadinBootstrap\.js(?:[?#]|$)/, likely: true },
     ],
   },
   {
@@ -121,6 +135,14 @@ export const runtimeDefinitions: Definition[] = [
           readProp(win, "__LEPTOS_RESOURCE_RESOLVERS"),
         label: "Leptos resolved resources and resolvers",
       },
+      {
+        when: () =>
+          ["__PENDING_RESOURCES", "__RESOLVED_RESOURCES", "__RESOURCE_RESOLVERS"].every((key) => {
+            const value = readProp(win, key);
+            return value && typeof value === "object" && !(value instanceof Element);
+          }),
+        label: "Leptos pending and resolved resources and resolvers",
+      },
     ],
   },
   {
@@ -154,7 +176,8 @@ export const runtimeDefinitions: Definition[] = [
     id: "zone-js",
     name: "Zone.js",
     category: "other",
-    when: () => hasMethods(win, "Zone.root.fork", "Zone.current.run"),
+    // Angular reports it as a mode
+    when: (ctx) => !ctx.has("angular") && hasMethods(win, "Zone.root.fork", "Zone.current.run"),
     signals: [{ global: "Zone.root" }],
   },
   {
@@ -168,7 +191,6 @@ export const runtimeDefinitions: Definition[] = [
       },
       { selector: ".framework7-root .view.view-main", likely: true },
     ],
-    version: [globalVersion("Framework7.version")],
   },
   {
     id: "dojo",
@@ -211,6 +233,8 @@ export const runtimeDefinitions: Definition[] = [
     role: "meta",
     signals: [
       { selector: '.stApp[data-testid="stApp"]' },
+      { selector: '.stApp [data-testid="stAppViewContainer"]' },
+      { windowKey: "webpackChunkstreamlit_" },
       {
         when: () => Array.isArray(readProp(win, "webpackChunk_streamlit_app")),
         label: "Streamlit webpack chunks",
@@ -263,14 +287,21 @@ export const runtimeDefinitions: Definition[] = [
         label: "Swagger UI bundle with API presets",
       },
     ],
-    version: [globalVersion("versions.swaggerUi.version")],
+    version: [
+      globalVersion("versions.swaggerUI.version"),
+      globalVersion("versions.swaggerUi.version"),
+    ],
   },
   {
     id: "redoc",
     name: "ReDoc",
     category: "components",
-    when: () => hasMethods(win, "Redoc.init"),
-    signals: [{ global: "Redoc.init" }],
-    version: [globalVersion("Redoc.version")],
+    signals: [
+      { when: () => hasMethods(win, "Redoc.init"), label: "Redoc.init API" },
+      {
+        script: /^https?:\/\/cdn\.redoc\.ly\/redoc\/[^?#]+\/redoc\.standalone\.js(?:[?#]|$)/i,
+      },
+    ],
+    version: [apiVersion("Redoc.version", "Redoc.init")],
   },
 ];

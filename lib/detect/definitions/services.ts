@@ -1,5 +1,13 @@
 import { type Definition, derive, type Signal } from "../definition";
-import { globalVersion, hasMethods, readProp, scriptMatch, versionString, win } from "../page";
+import {
+  embeddedVersion,
+  globalVersion,
+  hasMethods,
+  readProp,
+  scriptMatch,
+  versionString,
+  win,
+} from "../page";
 
 function api(path: string, ...methods: string[]): Signal {
   return {
@@ -70,7 +78,7 @@ export const serviceDefinitions: Definition[] = [
     signals: [
       scopedScript(
         "fundingchoicesmessages.google.com script",
-        /^https?:\/\/fundingchoicesmessages\.google\.com\/(?:f|i|p)\/[\w-]+(?:[?#]|$)/,
+        /^https?:\/\/fundingchoicesmessages\.google\.com\/(?:f|i|p)\/[\w-]+=*(?:[?#]|$)/,
       ),
       { selector: 'iframe[name="googlefcPresent"], iframe[name="googlefcLoaded"]' },
     ],
@@ -95,9 +103,12 @@ export const serviceDefinitions: Definition[] = [
     name: "Criteo",
     category: "analytics",
     signals: [
-      { script: /^https?:\/\/(?:static|dynamic)\.criteo\.net\/js\/ld\/ld\.js(?:[?#]|$)/ },
+      {
+        script:
+          /^https?:\/\/(?:static\.criteo\.net|dynamic\.criteo\.com)\/js\/ld\/ld\.js(?:[?#]|$)/,
+      },
       { script: /^https?:\/\/static\.criteo\.net\/js\/ld\/publishertag\.js(?:[?#]|$)/ },
-      api("Criteo", "RequestBids", "SetDFP"),
+      api("Criteo", "RequestBids", "SetDFPKeyValueTargeting"),
     ],
   },
   {
@@ -145,6 +156,7 @@ export const serviceDefinitions: Definition[] = [
         script:
           /^https?:\/\/app\.usercentrics\.eu\/browser-ui\/(\d+\.\d+\.\d+)\/index\.module\.js(?:[?#]|$)/,
       },
+      { script: /^https?:\/\/web\.cmp\.usercentrics\.eu\/ui\/v\/(\d+\.\d+\.\d+)\// },
     ],
   },
   {
@@ -152,12 +164,16 @@ export const serviceDefinitions: Definition[] = [
     name: "iubenda",
     category: "other",
     signals: [
-      { script: /^https?:\/\/cdn\.iubenda\.com\/cs\/iubenda_cs\.js(?:[?#]|$)/ },
+      {
+        script: /^https?:\/\/cdn\.iubenda\.com\/cs\/(?:(?:beta|stable)\/)?iubenda_cs\.js(?:[?#]|$)/,
+      },
       scopedScript(
-        "cdn.iubenda.com autoblocking script",
-        /^https?:\/\/cdn\.iubenda\.com\/cs\/autoblocking\/\d+\.js(?:[?#]|$)/,
+        "iubenda site script",
+        /^https?:\/\/(?:cdn\.iubenda\.com\/cs|cs\.iubenda\.com)\/(?:autoblocking|sync)\/\d+\.js(?:[?#]|$)/,
       ),
+      api("_iub.cs.api", "openPreferences"),
     ],
+    version: [globalVersion("_iub.cs.VERSION")],
   },
   {
     id: "didomi",
@@ -176,7 +192,7 @@ export const serviceDefinitions: Definition[] = [
     name: "Axeptio",
     category: "other",
     signals: [
-      { script: /^https?:\/\/static\.axept\.io\/sdk\.js(?:[?#]|$)/ },
+      { script: /^https?:\/\/static\.axept\.io\/(?:tcf\/)?sdk(?:-slim)?\.js(?:[?#]|$)/ },
       api("axeptioSDK", "on", "openCookies"),
     ],
   },
@@ -188,7 +204,7 @@ export const serviceDefinitions: Definition[] = [
       api("klaro", "getManager", "show"),
       {
         script:
-          /^https?:\/\/cdn\.kiprotect\.com\/klaro\/(?:latest|v?\d+\.\d+\.\d+)\/klaro(?:-no-css)?\.js(?:[?#]|$)/,
+          /^https?:\/\/cdn\.kiprotect\.com\/klaro\/(?:latest|v?\d+\.\d+(?:\.\d+)?)\/klaro(?:-no-css)?\.js(?:[?#]|$)/,
       },
     ],
   },
@@ -198,10 +214,10 @@ export const serviceDefinitions: Definition[] = [
     category: "other",
     signals: [
       scopedScript(
-        "consent.cookiefirst.com banner.js",
-        /^https?:\/\/consent\.cookiefirst\.com\/(?:sites\/[\w.-]+\/)?banner\.js(?:[?#]|$)/,
+        "consent.cookiefirst.com script",
+        /^https?:\/\/consent\.cookiefirst\.com\/(?:sites\/[\w.-]+\/)?(?:banner|consent)\.js(?:[?#]|$)/,
       ),
-      api("CookieFirst", "acceptAllCategories", "changeCategory"),
+      api("CookieFirst", "acceptAllCategories", "acceptCategory"),
     ],
   },
   {
@@ -233,7 +249,10 @@ export const serviceDefinitions: Definition[] = [
     category: "analytics",
     signals: [
       { script: /^https?:\/\/tools\.luckyorange\.com\/core\/lo\.js(?:[?#]|$)/ },
-      { script: /^https?:\/\/d\.luckyorange\.com\/w\.js(?:[?#]|$)/ },
+      {
+        script:
+          /^https?:\/\/(?:d\.luckyorange\.com|d10lpsik1i8c69\.cloudfront\.net)\/w\.js(?:[?#]|$)/,
+      },
     ],
   },
   {
@@ -242,7 +261,7 @@ export const serviceDefinitions: Definition[] = [
     category: "analytics",
     signals: [
       { script: /^https?:\/\/web-sdk\.smartlook\.com\/recorder\.js(?:[?#]|$)/ },
-      { script: /^https?:\/\/recorder\.smartlook\.com\/recorder\.js(?:[?#]|$)/ },
+      { script: /^https?:\/\/rec\.smartlook\.com\/recorder\.js(?:[?#]|$)/ },
     ],
   },
   {
@@ -305,7 +324,7 @@ export const serviceDefinitions: Definition[] = [
         "try.abtasty.com tag",
         /^https?:\/\/try\.abtasty\.com\/[a-f\d]{32}\.js(?:[?#]|$)/i,
       ),
-      api("ABTasty", "getTestsOnPage", "getCampaignsOnPage"),
+      api("ABTasty", "getTestsOnPage", "getCampaignHistory"),
     ],
   },
   {
@@ -321,9 +340,10 @@ export const serviceDefinitions: Definition[] = [
     category: "analytics",
     signals: [
       scopedScript(
-        "Kameleoon hosted kameleoon.js",
-        /^https?:\/\/[\w-]+\.kameleoon\.(?:com|eu)\/kameleoon\.js(?:[?#]|$)/,
+        "Kameleoon hosted engine",
+        /^https?:\/\/[\w-]+\.kameleoon\.(?:com|eu|io)\/(?:kameleoon|engine)\.js(?:[?#]|$)/,
       ),
+      api("Kameleoon.API.Core", "enableLegalConsent", "runWhenConditionTrue"),
     ],
     version: [globalVersion("Kameleoon.Gatherer.SCRIPT_VERSION")],
   },
@@ -357,7 +377,7 @@ export const serviceDefinitions: Definition[] = [
       api("pendo", "initialize", "getVersion"),
       api("pendo", "initialize", "identify"),
     ],
-    version: [globalVersion("pendo.VERSION")],
+    version: [embeddedVersion("pendo.VERSION")],
   },
   {
     id: "braze",
@@ -370,7 +390,7 @@ export const serviceDefinitions: Definition[] = [
     version: [
       {
         script:
-          /^https?:\/\/js\.appboycdn\.com\/web-sdk\/(\d+\.\d+\.\d+)\/(?:braze|appboy)(?:\.core|\.no-amd)?(?:\.min)?\.js(?:[?#]|$)/,
+          /^https?:\/\/js\.appboycdn\.com\/web-sdk\/(\d+\.\d+(?:\.\d+)?)\/(?:braze|appboy)(?:\.core|\.no-amd)?(?:\.min)?\.js(?:[?#]|$)/,
       },
     ],
   },
@@ -384,6 +404,7 @@ export const serviceDefinitions: Definition[] = [
           /^https?:\/\/cdn\.onesignal\.com\/sdks\/(?:web\/v\d+\/)?OneSignalSDK(?:\.page)?\.js(?:[?#]|$)/,
       },
       api("OneSignal", "init", "showSlidedownPrompt"),
+      api("OneSignal", "init", "Slidedown.promptPush"),
     ],
   },
   {
@@ -393,7 +414,7 @@ export const serviceDefinitions: Definition[] = [
     signals: [
       {
         script:
-          /^https?:\/\/d2wy8f7a9ursnm\.cloudfront\.net\/v\d+\/bugsnag(?:\.min)?\.js(?:[?#]|$)/,
+          /^https?:\/\/d2wy8f7a9ursnm\.cloudfront\.net\/v\d+(?:\.\d+){0,2}\/bugsnag(?:\.min)?\.js(?:[?#]|$)/,
       },
       api("Bugsnag", "start", "notify", "addOnError"),
     ],
@@ -412,7 +433,7 @@ export const serviceDefinitions: Definition[] = [
       api("appInsights", "addTelemetryInitializer", "trackPageView", "trackException"),
       {
         script:
-          /^https?:\/\/(?:js\.monitor\.azure\.com|az416426\.vo\.msecnd\.net)\/scripts\/(?:b|a)\/ai\.(?:\d+|applicationinsights-web)(?:\.gbl)?(?:\.min)?\.js(?:[?#]|$)/,
+          /^https?:\/\/(?:js\d?(?:\.cdn)?\.monitor\.azure\.com|js\d?\.cdn\.applicationinsights\.io|az416426\.vo\.msecnd\.net)\/(?:scripts\/[ab]|next)\/ai\.\d+(?:\.\d+){0,2}(?:\.gbl)?(?:\.min)?\.js(?:[?#]|$)/,
       },
     ],
   },
@@ -462,7 +483,7 @@ export const serviceDefinitions: Definition[] = [
         "code.tidio.co chat script",
         /^https?:\/\/code\.tidio\.co\/[a-z\d]{32}\.js(?:[?#]|$)/i,
       ),
-      api("tidioChatApi", "open", "close", "sendMessage"),
+      api("tidioChatApi", "open", "close", "messageFromVisitor"),
     ],
   },
   {
@@ -471,8 +492,8 @@ export const serviceDefinitions: Definition[] = [
     category: "other",
     signals: [
       scopedScript(
-        "code.jivosite.com widget",
-        /^https?:\/\/code\.jivosite\.com\/widget\/[\w-]+(?:[?#]|$)/,
+        "JivoChat widget",
+        /^https?:\/\/code\.(?:jivosite\.com|jivo\.ru)\/widget\/[\w-]+(?:[?#]|$)/,
       ),
       api("jivo_api", "open", "close", "sendMessage"),
     ],
@@ -529,8 +550,11 @@ export const serviceDefinitions: Definition[] = [
     name: "PayPal SDK",
     category: "other",
     signals: [
-      { script: /^https?:\/\/www\.(?:sandbox\.)?paypal\.com\/sdk\/js(?:[?#]|$)/ },
-      api("paypal", "Buttons", "Marks"),
+      {
+        script:
+          /^https?:\/\/(?:www\.)?(?:sandbox\.)?paypal\.com\/(?:sdk\/js|web-sdk\/v\d+\/core)(?:[?#]|$)/,
+      },
+      api("paypal", "Buttons", "getCorrelationID"),
     ],
   },
   {
@@ -539,6 +563,8 @@ export const serviceDefinitions: Definition[] = [
     category: "other",
     version: [
       globalVersion("algoliasearch.version"),
+      globalVersion("algoliasearch.apiClientVersion"),
+      globalVersion("algoliasearch/lite.apiClientVersion"),
       globalVersion("__algolia.algoliasearch.version"),
     ],
   },

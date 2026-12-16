@@ -716,6 +716,7 @@ const SAME_LOGO: Record<string, string> = {
   "bunny-fonts": "bunny",
   "react-native-web": "react",
   ionicons: "ionic",
+  "vaadin-components": "vaadin",
   "jquery-migrate": "jquery",
   "jquery-pjax": "jquery",
   "jquery-validation": "jquery",

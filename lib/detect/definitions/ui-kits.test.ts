@@ -7,6 +7,11 @@ const detect = () => runAll(uiKitDefinitions).libraries;
 describe("UI kits", () => {
   it.each([
     ["google-fonts", "https://fonts.googleapis.com/css2?family=Example"],
+    ["google-fonts", "https://fonts.googleapis.com/icon?family=Material+Icons"],
+    [
+      "bootstrap-icons",
+      "https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css",
+    ],
     ["bunny-fonts", "https://fonts.bunny.net/css?family=example"],
     ["adobe-fonts", "https://use.typekit.net/abc1234.css"],
     [
@@ -19,6 +24,23 @@ describe("UI kits", () => {
       confidence: "certain",
       evidence: [{ kind: "check" }],
     });
+  });
+  it("finds fonts imported by a stylesheet, but not those fetched by scripts", () => {
+    const entry = (name: string, initiatorType: string) =>
+      ({ name, initiatorType }) as PerformanceResourceTiming;
+    vi.spyOn(performance, "getEntriesByType").mockReturnValue([
+      entry("https://fonts.googleapis.com/css2?family=Example", "css"),
+      entry("https://fonts.bunny.net/css?family=example", "fetch"),
+    ]);
+    expect([...detect().keys()]).toEqual(["google-fonts"]);
+  });
+  it("reads the version from Shoelace's element classes", () => {
+    vi.spyOn(customElements, "get").mockImplementation((tag) =>
+      tag === "sl-icon"
+        ? (Object.assign(() => {}, { version: "2.20.1" }) as unknown as CustomElementConstructor)
+        : undefined,
+    );
+    expect(detect().get("shoelace")).toMatchObject({ version: "2.20.1", confidence: "certain" });
   });
   it("rejects preconnects, lookalike hosts and redirects", () => {
     document.head.innerHTML = `<link rel="preconnect" href="https://fonts.googleapis.com/css2">
@@ -35,6 +57,7 @@ describe("UI kits", () => {
     ["web-awesome", "<wa-button></wa-button>"],
     ["govuk-frontend", '<div class="govuk-frontend-supported"></div>'],
     ["mudblazor", '<script src="/_content/MudBlazor/MudBlazor.min.js"></script>'],
+    ["mudblazor", '<script src="/_content/MudBlazor/MudBlazor.min.a1b2c3d4e5.js"></script>'],
   ])("recognizes %s markup", (id, html) => {
     document.body.innerHTML = html;
     expect([...detect().keys()]).toEqual([id]);
@@ -54,6 +77,8 @@ describe("UI kits", () => {
   it.each([
     ["material-design-lite", "componentHandler", { upgradeElement: vi.fn(), upgradeDom: vi.fn() }],
     ["flowbite", "FlowbiteInstances", { getInstances: vi.fn(), getInstance: vi.fn() }],
+    ["flowbite", "initFlowbite", vi.fn()],
+    ["materialize", "Materialize", { toast: vi.fn(), updateTextFields: vi.fn() }],
     ["preline", "HSStaticMethods", { autoInit: vi.fn() }],
     ["uswds", "uswdsPresent", true],
     ["devextreme", "DevExpress", { _DEVEXTREME_BUNDLE_INITIALIZED: true }],
@@ -63,6 +88,9 @@ describe("UI kits", () => {
   });
   it.each([
     ["uikit", "UIkit", { version: "3.1.2" }],
+    ["naive-ui", "naive", { version: "3.1.2", create: vi.fn(), useMessage: vi.fn() }],
+    ["govuk-frontend", "GOVUKFrontend", { version: "3.1.2", initAll: vi.fn() }],
+    ["devextreme", "DevExpress", { VERSION: "3.1.2", _DEVEXTREME_BUNDLE_INITIALIZED: true }],
     ["kendo-ui", "kendo", { version: "3.1.2" }],
     ["layui", "layui", { v: "3.1.2" }],
     ["materialize", "M", { version: "3.1.2", AutoInit: vi.fn(), Modal: { init: vi.fn() } }],
@@ -74,6 +102,9 @@ describe("UI kits", () => {
   it("ignores other M globals and malformed version numbers", () => {
     vi.stubGlobal("M", { version: "1.2.3" });
     vi.stubGlobal("UIkit", { version: "version 1" });
+    vi.stubGlobal("DevExpress", { VERSION: "24.1.6" });
+    vi.stubGlobal("GOVUKFrontend", { version: "5.7.1" });
+    vi.stubGlobal("naive", { version: "2.41.0" });
     expect(detect().size).toBe(0);
   });
 });

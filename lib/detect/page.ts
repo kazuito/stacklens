@@ -100,6 +100,27 @@ export function globalVersion(path: string) {
   return { global: path, semver: true } as const;
 }
 
+/** A version that only counts when the API it belongs to is there, for globals other code could set */
+export function apiVersion(path: string, ...methods: string[]) {
+  return {
+    label: `window.${path}`,
+    read: () => (hasMethods(win, ...methods) ? versionString(readProp(win, path)) : undefined),
+  };
+}
+
+/** For globals that wrap the number in other text, such as "v3.18.3 GA" or "Release 2.13.1" */
+export function embeddedVersion(path: string, ...methods: string[]) {
+  return {
+    label: `window.${path}`,
+    read: () => {
+      const value = readProp(win, path);
+      return typeof value === "string" && hasMethods(win, ...methods)
+        ? value.match(/^(?:v|Release )?(\d+(?:\.\d+)+(?:-(?:alpha|beta|rc)[\da-z.-]*)?)/i)?.[1]
+        : undefined;
+    },
+  };
+}
+
 export function hasComment(pattern: RegExp): boolean {
   const walker = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {

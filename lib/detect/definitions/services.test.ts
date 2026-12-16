@@ -13,6 +13,7 @@ describe("service SDKs", () => {
     ["funding-choices", "fundingchoicesmessages.google.com/f/private-token"],
     ["funding-choices", "fundingchoicesmessages.google.com/i/987654321"],
     ["criteo", "static.criteo.net/js/ld/ld.js"],
+    ["criteo", "dynamic.criteo.com/js/ld/ld.js"],
     ["taboola", "cdn.taboola.com/libtrc/private-token/loader.js"],
     ["taboola", "cdn.taboola.com/libtrc/unip/987654321/tfa.js"],
     ["outbrain", "widgets.outbrain.com/outbrain.js"],
@@ -21,37 +22,53 @@ describe("service SDKs", () => {
     ["usercentrics", "app.usercentrics.eu/browser-ui/3.116.0/index.module.js"],
     ["usercentrics", "app.usercentrics.eu/browser-ui/latest/loader.js"],
     ["iubenda", "cdn.iubenda.com/cs/iubenda_cs.js"],
+    ["usercentrics", "web.cmp.usercentrics.eu/ui/v/4.37.0/index.js"],
+    ["iubenda", "cdn.iubenda.com/cs/stable/iubenda_cs.js"],
+    ["iubenda", "cs.iubenda.com/autoblocking/987654321.js"],
+    ["iubenda", "cs.iubenda.com/sync/987654321.js"],
     ["didomi", "sdk.privacy-center.org/private-token/loader.js"],
     ["axeptio", "static.axept.io/sdk.js"],
+    ["axeptio", "static.axept.io/tcf/sdk.js"],
+    ["klaro", "cdn.kiprotect.com/klaro/v0.7/klaro.js"],
     ["klaro", "cdn.kiprotect.com/klaro/latest/klaro.js"],
     ["cookiefirst", "consent.cookiefirst.com/sites/private-token/banner.js"],
+    ["cookiefirst", "consent.cookiefirst.com/sites/private-token/consent.js"],
     ["crazy-egg", "script.crazyegg.com/pages/scripts/987654321/0001.js"],
     ["mouseflow", "cdn.mouseflow.com/projects/98765432-1234-1234-1234-123456789abc.js"],
     ["lucky-orange", "tools.luckyorange.com/core/lo.js"],
+    ["lucky-orange", "d10lpsik1i8c69.cloudfront.net/w.js"],
+    ["smartlook", "rec.smartlook.com/recorder.js"],
     ["smartlook", "web-sdk.smartlook.com/recorder.js"],
     ["statcounter", "secure.statcounter.com/counter/counter.js"],
     ["treasure-data", "cdn.treasuredata.com/sdk/3.0/td.min.js"],
     ["karte", "cdn-edge.karte.io/private-token/edge.js"],
     ["ab-tasty", "try.abtasty.com/9876543210abcdef9876543210abcdef.js"],
     ["kameleoon", "private-token.kameleoon.eu/kameleoon.js"],
+    ["kameleoon", "private-token.kameleoon.io/engine.js"],
     ["launchdarkly", "app.launchdarkly.com/snippets/ldclient.min.js"],
     ["pendo", "cdn.pendo.io/agent/static/private-token/pendo.js"],
     ["braze", "js.appboycdn.com/web-sdk/5.2.0/braze.min.js"],
     ["onesignal", "cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"],
     ["bugsnag", "d2wy8f7a9ursnm.cloudfront.net/v7/bugsnag.min.js"],
     ["application-insights", "js.monitor.azure.com/scripts/b/ai.3.gbl.min.js"],
+    ["application-insights", "js.cdn.monitor.azure.com/scripts/b/ai.3.3.9.gbl.min.js"],
+    ["application-insights", "js.cdn.applicationinsights.io/scripts/b/ai.2.min.js"],
+    ["bugsnag", "d2wy8f7a9ursnm.cloudfront.net/v7.25.0/bugsnag.min.js"],
     ["zendesk", "static.zdassets.com/ekr/snippet.js"],
     ["tawk-to", "embed.tawk.to/private-token/default"],
     ["crisp", "client.crisp.chat/l.js"],
     ["livechat", "cdn.livechatinc.com/tracking.js"],
     ["tidio", "code.tidio.co/9876543210abcdef9876543210abcdef.js"],
     ["jivochat", "code.jivosite.com/widget/private-token"],
+    ["jivochat", "code.jivo.ru/widget/private-token"],
     ["drift", "js.driftt.com/include/987654321/private-token.js"],
     ["google-identity-services", "accounts.google.com/gsi/client"],
     ["facebook-sdk", "connect.facebook.net/en_US/sdk.js"],
     ["stripe-js", "js.stripe.com/v3/"],
     ["stripe-js", "js.stripe.com/clover/stripe.js"],
     ["paypal-sdk", "www.paypal.com/sdk/js"],
+    ["paypal-sdk", "sandbox.paypal.com/sdk/js"],
+    ["paypal-sdk", "www.paypal.com/web-sdk/v6/core"],
   ])("identifies %s from %s without disclosing IDs", (id, path) => {
     document.head.innerHTML = `<script src="https://${path}?key=secret#token"></script>`;
     const findings = services();
@@ -66,6 +83,10 @@ describe("service SDKs", () => {
   it.each([
     ["adobe-target", "adobe", { target: { VERSION: "2.10.2" } }, "2.10.2"],
     ["algolia", "algoliasearch", Object.assign(vi.fn(), { version: "4.23.1" }), "4.23.1"],
+    ["algolia", "algoliasearch", Object.assign(vi.fn(), { apiClientVersion: "5.29.0" }), "5.29.0"],
+    ["algolia", "algoliasearch/lite", { apiClientVersion: "5.29.0" }, "5.29.0"],
+    ["pendo", "pendo", { VERSION: "2.354.1_prod-io" }, "2.354.1"],
+    ["iubenda", "_iub", { cs: { VERSION: "1.112.0" } }, "1.112.0"],
     ["clerk", "Clerk", { openSignIn: vi.fn(), openSignUp: vi.fn(), version: "5.0.0" }, "5.0.0"],
     [
       "prebid",
@@ -76,6 +97,30 @@ describe("service SDKs", () => {
   ] as const)("reads the %s version from %s", (id, name, sdk, version) => {
     vi.stubGlobal(name, sdk);
     expect(services().get(id)).toMatchObject({ version, confidence: "certain" });
+  });
+
+  it.each([
+    ["braze", "js.appboycdn.com/web-sdk/7.2/braze.min.js", "7.2"],
+    ["usercentrics", "web.cmp.usercentrics.eu/ui/v/4.37.0/index.js", "4.37.0"],
+  ])("reads the %s version from %s", (id, path, version) => {
+    document.head.innerHTML = `<script src="https://${path}"></script>`;
+    expect(services().get(id)?.version).toBe(version);
+  });
+
+  it.each([
+    ["criteo", "Criteo", { RequestBids: vi.fn(), SetDFPKeyValueTargeting: vi.fn() }],
+    ["cookiefirst", "CookieFirst", { acceptAllCategories: vi.fn(), acceptCategory: vi.fn() }],
+    [
+      "kameleoon",
+      "Kameleoon",
+      { API: { Core: { enableLegalConsent: vi.fn(), runWhenConditionTrue: vi.fn() } } },
+    ],
+    ["onesignal", "OneSignal", { init: vi.fn(), Slidedown: { promptPush: vi.fn() } }],
+    ["paypal-sdk", "paypal", { Buttons: vi.fn(), getCorrelationID: vi.fn() }],
+    ["ab-tasty", "ABTasty", { getTestsOnPage: vi.fn(), getCampaignHistory: vi.fn() }],
+  ])("recognizes the current %s API", (id, name, sdk) => {
+    vi.stubGlobal(name, sdk);
+    expect([...services().keys()]).toEqual([id]);
   });
 
   it("uses the SDK registered by a custom Prebid build without naming its customer", () => {

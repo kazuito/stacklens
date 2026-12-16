@@ -16,6 +16,11 @@ it.each([
   ["gitbook", "GitBook 3.2.3", "3.2.3"],
   ["mkdocs", "mkdocs-1.6.1, mkdocs-material-9.5.50", "1.6.1"],
   ["eleventy", "Eleventy v3.1.2", "3.1.2"],
+  ["eleventy", "Eleventy (Build Awesome) v4.0.0", "4.0.0"],
+  ["hugo", "Hugo 0.152.0+extended", "0.152.0"],
+  ["hugo", "Hugo 0.121.0-DEV", "0.121.0-DEV"],
+  ["jekyll", "Jekyll v4.0.0.pre.alpha1", "4.0.0"],
+  ["mintlify", "Mintlify", undefined],
   ["hexo", "Hexo 7.3.0", "7.3.0"],
   ["gridsome", "Gridsome v0.7.23", "0.7.23"],
   ["zola", "Zola", undefined],
@@ -40,6 +45,7 @@ it.each([
   ["bitrix", "x-powered-cms", "Bitrix Site Manager details"],
   ["craft-cms", "x-powered-by", "Craft CMS, PHP"],
   ["shopware", "sw-version-id", "private"],
+  ["shopware", "sw-language-id", "private"],
   ["statamic", "x-powered-by", "Statamic"],
   ["bubble", "x-bubble-perf", "private"],
 ])(
@@ -56,7 +62,12 @@ it.each([
   ["magento", '<script type="text/x-magento-init"></script>'],
   ["tilda", '<div class="t-records" data-tilda-project-id="123"></div>'],
   ["sphinx", '<div class="sphinxsidebar"><div class="sphinxsidebarwrapper"></div></div>'],
-  ["bigcommerce", '<meta name="platform" content="BigCommerce">'],
+  ["sphinx", '<script src="../_static/documentation_options.js?v=1"></script>'],
+  ["bigcommerce", '<meta name="platform" content="bigcommerce.stencil">'],
+  [
+    "duda",
+    '<div id="dm"><div class="dmBody"></div></div><script src="https://static.cdn-website.com/mnlt/production/1/app.js"></script>',
+  ],
   [
     "duda",
     '<div id="dm"><div class="dmBody"></div></div><script src="https://dd-cdn.multiscreensite.com/app.js"></script>',
@@ -64,6 +75,34 @@ it.each([
 ])("recognizes %s markup", (id, markup) => {
   document.body.innerHTML = markup;
   expect(detect().frameworks.get(id)?.role).toBe("meta");
+});
+
+it("recognizes Sphinx from the content root on the html element", () => {
+  document.documentElement.setAttribute("data-content_root", "./");
+  expect(detect().has("sphinx")).toBe(true);
+  document.documentElement.removeAttribute("data-content_root");
+});
+
+it("recognizes Magento theme assets without naming the theme", () => {
+  document.head.innerHTML =
+    '<script src="/static/version1700000000/frontend/Private/theme/en_US/app.js"></script>';
+  const finding = detect().frameworks.get("magento");
+  expect(finding?.confidence).toBe("certain");
+  expect(JSON.stringify(finding)).not.toContain("Private");
+});
+
+it("recognizes a Shopware storefront but not a shop that only uses the name", () => {
+  document.head.innerHTML = '<meta name="application-name" content="Shopware">';
+  vi.stubGlobal("PluginManager", { register: vi.fn(), getPluginInstances: vi.fn() });
+  expect(detect().has("shopware")).toBe(false);
+  vi.stubGlobal("salesChannelId", "private");
+  expect(detect().has("shopware")).toBe(true);
+});
+
+it("leaves Zensical's Material helpers to its own generator", () => {
+  document.head.innerHTML = '<meta name="generator" content="zensical-0.0.67">';
+  for (const key of ["__md_get", "__md_set", "__md_hash"]) vi.stubGlobal(key, vi.fn());
+  expect(detect().has("mkdocs")).toBe(false);
 });
 
 it("detects Docsify and Weebly globals", () => {
@@ -86,6 +125,7 @@ it("does not attribute an Ecwid integration or Builder.io component to the whole
 it("rejects similar generators, headers, domains and scripts in queries", () => {
   document.head.innerHTML = `
     <meta name="generator" content="HugoPress">
+    <meta name="generator" content="Hugo.js 1.0">
     <meta name="generator" content="Ghostwriter">
     <meta name="generator" content="Studio.Design.Test">
     <meta name="generator" content="jekyll-theme">

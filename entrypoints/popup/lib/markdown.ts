@@ -25,6 +25,7 @@ const TIER_LABEL: Record<ServerTier, string> = {
   proxy: "proxy",
   platform: "hosting",
   server: "web server",
+  app: "application",
 };
 
 function findingLines({ name, version, modes, confidence, evidence }: Finding, kind?: string) {

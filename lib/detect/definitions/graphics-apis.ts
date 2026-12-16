@@ -1,5 +1,13 @@
 import type { Definition } from "../definition";
-import { globalVersion, hasMethods, readProp, win } from "../page";
+import {
+  apiVersion,
+  embeddedVersion,
+  globalVersion,
+  hasMethods,
+  readProp,
+  versionString,
+  win,
+} from "../page";
 import { browserApi } from "./library-apis";
 
 export const graphicsApiDefinitions: Definition[] = [
@@ -15,24 +23,32 @@ export const graphicsApiDefinitions: Definition[] = [
     id: "animejs",
     name: "anime.js",
     category: "animation",
-    when: () =>
-      hasMethods(win, "anime.timeline", "anime.stagger") ||
-      hasMethods(win, "anime.animate", "anime.createTimeline"),
-    signals: [{ global: "anime" }],
-    version: [globalVersion("anime.version")],
+    signals: [
+      {
+        when: () =>
+          hasMethods(win, "anime.timeline", "anime.random") ||
+          hasMethods(win, "anime.animate", "anime.createTimeline"),
+        label: "anime timeline API",
+      },
+    ],
+    version: [
+      // Version 4 registers itself here even when it is bundled
+      globalVersion("AnimeJS.0.version"),
+      apiVersion("anime.version", "anime.timeline", "anime.random"),
+    ],
   },
   {
     id: "particlesjs",
     name: "particles.js",
     category: "animation",
     when: () =>
-      hasMethods(win, "particlesJS", "particlesJS.load") && Array.isArray(readProp(win, "pJSDom")),
+      hasMethods(win, "particlesJS", "particlesJS.load") &&
+      Array.isArray(readProp(win, "pJSDom")) &&
+      // tsParticles offers the same API for compatibility and adds this method
+      !hasMethods(win, "particlesJS.setOnClickHandler"),
     signals: [{ global: "particlesJS.load" }, { global: "pJSDom" }],
   },
-  browserApi("swup", "Swup", "animation", "Swup", [
-    "prototype.enable",
-    "prototype.shouldIgnoreVisit",
-  ]),
+  browserApi("swup", "Swup", "animation", "Swup", ["prototype.enable", "prototype.destroy"]),
   browserApi(
     "scrollmagic",
     "ScrollMagic",
@@ -47,30 +63,28 @@ export const graphicsApiDefinitions: Definition[] = [
     name: "Keen Slider",
     category: "components",
     when: () => hasMethods(win, "KeenSlider"),
-    signals: [{ selector: ".keen-slider .keen-slider__slide", likely: true }],
+    signals: [{ selector: ".keen-slider .keen-slider__slide" }],
   },
   {
     id: "tiny-slider",
     name: "Tiny Slider",
     category: "components",
     when: () => hasMethods(win, "tns"),
-    signals: [{ selector: ".tns-outer .tns-slider", likely: true }],
+    signals: [{ selector: ".tns-outer .tns-slider" }],
   },
   {
     id: "scrollreveal",
     name: "ScrollReveal",
     category: "animation",
-    when: () => hasMethods(win, "ScrollReveal", "ScrollReveal.isSupported"),
-    signals: [{ global: "ScrollReveal.isSupported" }],
+    when: () =>
+      hasMethods(win, "ScrollReveal.isSupported") ||
+      hasMethods(win, "ScrollReveal.prototype.isSupported"),
+    signals: [{ global: "ScrollReveal" }],
   },
-  browserApi(
-    "apexcharts",
-    "ApexCharts",
-    "graphics",
-    "ApexCharts",
-    ["prototype.render", "prototype.updateSeries"],
-    "version",
-  ),
+  browserApi("apexcharts", "ApexCharts", "graphics", "ApexCharts", [
+    "prototype.render",
+    "prototype.updateSeries",
+  ]),
   {
     id: "amcharts",
     name: "amCharts",
@@ -89,6 +103,7 @@ export const graphicsApiDefinitions: Definition[] = [
         when: () => hasMethods(win, "am5.Root.new", "am5.Chart"),
       },
     ],
+    version: [apiVersion("am5.registry.version", "am5.Root.new")],
   },
   {
     id: "google-charts",
@@ -125,17 +140,20 @@ export const graphicsApiDefinitions: Definition[] = [
         when: () => hasMethods(win, "OpenLayers.Map", "OpenLayers.Layer"),
       },
     ],
+    version: [
+      apiVersion("ol.util.VERSION", "ol.Map", "ol.View"),
+      embeddedVersion("OpenLayers.VERSION_NUMBER", "OpenLayers.Map", "OpenLayers.Layer"),
+    ],
   },
-  browserApi("mapkit", "MapKit JS", "graphics", "mapkit", ["Map", "Coordinate", "init"], "version"),
+  browserApi("mapkit", "MapKit JS", "graphics", "mapkit", ["init"], "version"),
   browserApi("konva", "Konva", "graphics", "Konva", ["Stage", "Layer"], "version"),
-  browserApi(
-    "p5",
-    "p5.js",
-    "graphics",
-    "p5",
-    ["prototype.createCanvas", "prototype.createVector"],
-    "VERSION",
-  ),
+  {
+    ...browserApi("p5", "p5.js", "graphics", "p5", [
+      "prototype.createCanvas",
+      "prototype.createVector",
+    ]),
+    version: [globalVersion("p5.VERSION"), globalVersion("p5.prototype.VERSION")],
+  },
   browserApi(
     "matter",
     "Matter.js",
@@ -156,14 +174,10 @@ export const graphicsApiDefinitions: Definition[] = [
     "version",
   ),
   browserApi("paper", "Paper.js", "graphics", "paper", ["Path", "Project", "setup"], "version"),
-  browserApi(
-    "canvasjs",
-    "CanvasJS",
-    "graphics",
-    "CanvasJS",
-    ["Chart", "addColorSet"],
-    "Chart.version",
-  ),
+  {
+    ...browserApi("canvasjs", "CanvasJS", "graphics", "CanvasJS", ["Chart", "addColorSet"]),
+    version: [embeddedVersion("CanvasJS.Chart.version")],
+  },
   browserApi(
     "bokeh",
     "Bokeh",
@@ -172,8 +186,19 @@ export const graphicsApiDefinitions: Definition[] = [
     ["embed.embed_item", "embed.embed_items"],
     "version",
   ),
-  browserApi("fusioncharts", "FusionCharts", "graphics", "FusionCharts", [
-    "ready",
-    "addEventListener",
-  ]),
+  {
+    ...browserApi("fusioncharts", "FusionCharts", "graphics", "FusionCharts", [
+      "ready",
+      "addEventListener",
+    ]),
+    version: [
+      {
+        label: "window.FusionCharts.version",
+        read: () => {
+          const parts = readProp(win, "FusionCharts.version");
+          return Array.isArray(parts) ? versionString(parts.join(".")) : undefined;
+        },
+      },
+    ],
+  },
 ];

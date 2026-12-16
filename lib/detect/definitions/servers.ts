@@ -19,7 +19,7 @@ function serverHeader(
   };
 }
 
-const kongVersion = /(?<![^,\s])kong\/(\d+(?:\.\d+)+)(?=\s|,|$)/i;
+const kongVersion = /(?<![^,\s])kong\/(\d+(?:\.\d+)+)(?:-enterprise-edition)?(?=\s|,|$)/i;
 const passengerVersion = /\bPhusion Passenger(?:\(R\))?(?:[ /](\d+(?:\.\d+)+))?(?=\s|,|$)/i;
 
 const varnishVersion = /\bVarnish\/(\d+(?:\.\d+)+)(?=\))/;
@@ -276,71 +276,15 @@ export const serverDefinitions: Definition[] = [
     tier: "platform",
     signals: [{ header: "cache-provider", pattern: /^CLOUDWAYS-CACHE-DE$/i, likely: true }],
   },
-  {
-    id: "aspnet",
-    name: "ASP.NET",
-    tier: "server",
-    signals: [{ header: "x-powered-by", pattern: /^ASP\.NET(?=,|$)/i }],
-    version: [{ header: "x-aspnet-version", pattern: /^(\d+(?:\.\d+)+)$/ }],
-  },
-  {
-    id: "express",
-    name: "Express",
-    tier: "server",
-    signals: [{ header: "x-powered-by", pattern: /^Express$/i }],
-  },
-  {
-    id: "koa",
-    name: "Koa",
-    tier: "server",
-    signals: [{ header: "x-powered-by", pattern: /^Koa$/i }],
-  },
-  {
-    id: "hono",
-    name: "Hono",
-    tier: "server",
-    signals: [{ header: "x-powered-by", pattern: /^Hono$/i }],
-  },
-  {
-    id: "ktor",
-    name: "Ktor",
-    tier: "server",
-    signals: [
-      { header: "x-engine", pattern: /^Ktor$/i },
-      { header: "server", pattern: /^Ktor\/debug$/i },
-    ],
-  },
-  {
-    id: "tomcat",
-    name: "Apache Tomcat",
-    tier: "server",
-    signals: [
-      { header: "server", pattern: /^Apache-Coyote(?=\/|$)/, likely: true },
-      { header: "x-powered-by", pattern: /\bTomcat(?=-|,|$)/ },
-    ],
-  },
-  {
-    id: "passenger",
-    name: "Phusion Passenger",
-    tier: "server",
-    signals: [
-      { header: "server", pattern: passengerVersion },
-      { header: "x-powered-by", pattern: passengerVersion },
-    ],
-    version: [
-      { header: "server", pattern: passengerVersion },
-      { header: "x-powered-by", pattern: passengerVersion },
-    ],
-  },
   serverHeader("server", "kestrel", "Kestrel", /^Kestrel$/i),
   serverHeader("server", "angie", "Angie", /^Angie(?:\/(\d+(?:\.\d+)+))?$/i),
   serverHeader("server", "uvicorn", "Uvicorn", /^uvicorn(?:\/(\d+(?:\.\d+)+))?$/i),
   serverHeader("server", "lighttpd", "lighttpd", /^lighttpd(?:\/(\d+(?:\.\d+)+))?$/i),
   serverHeader("server", "jetty", "Jetty", /^Jetty(?:\((\d+(?:\.\d+)+)(?:\.v\d+)?\))?$/i),
   serverHeader("server", "cowboy", "Cowboy", /^Cowboy$/i),
-  serverHeader("server", "opengse", "OpenGSE", /^GSE$/),
+  serverHeader("server", "opengse", "Google Servlet Engine", /^GSE$/),
   serverHeader("server", "gws", "Google Web Server", /^gws$/i),
-  serverHeader("server", "hypercorn", "Hypercorn", /^Hypercorn(?:-h\d)?$/i),
+  serverHeader("server", "hypercorn", "Hypercorn", /^Hypercorn(?:-h\d+)?$/i),
   serverHeader("server", "webrick", "WEBrick", /^WEBrick(?:\/(\d+(?:\.\d+)+))?(?=\s|$)/i),
   serverHeader(
     "server",
@@ -357,4 +301,61 @@ export const serverDefinitions: Definition[] = [
   serverHeader("server", "litespeed", "LiteSpeed", /^LiteSpeed$/i),
   serverHeader("server", "caddy", "Caddy", /^Caddy$/),
   serverHeader("server", "gunicorn", "Gunicorn", /^gunicorn(?:\/([\d.]+))?$/),
+  {
+    id: "aspnet",
+    name: "ASP.NET",
+    tier: "app",
+    // IIS adds x-powered-by to every response, whatever the application is written in
+    signals: [{ header: "x-powered-by", pattern: /(?<![^,\s])ASP\.NET(?=,|$)/i, likely: true }],
+    version: [{ header: "x-aspnet-version", pattern: /^(\d+(?:\.\d+)+)$/ }],
+  },
+  {
+    id: "express",
+    name: "Express",
+    tier: "app",
+    signals: [{ header: "x-powered-by", pattern: /(?<![^,\s])Express(?=,|$)/i }],
+  },
+  {
+    id: "koa",
+    name: "Koa",
+    tier: "app",
+    signals: [{ header: "x-powered-by", pattern: /^Koa$/i }],
+  },
+  {
+    id: "hono",
+    name: "Hono",
+    tier: "app",
+    signals: [{ header: "x-powered-by", pattern: /^Hono$/i }],
+  },
+  {
+    id: "ktor",
+    name: "Ktor",
+    tier: "app",
+    signals: [
+      { header: "x-engine", pattern: /^Ktor$/i },
+      { header: "server", pattern: /^Ktor\/debug$/i },
+    ],
+  },
+  {
+    id: "tomcat",
+    name: "Apache Tomcat",
+    tier: "app",
+    signals: [
+      { header: "server", pattern: /^Apache-Coyote(?=\/|$)/, likely: true },
+      { header: "x-powered-by", pattern: /\bTomcat(?=-|,|$)/ },
+    ],
+  },
+  {
+    id: "passenger",
+    name: "Phusion Passenger",
+    tier: "app",
+    signals: [
+      { header: "server", pattern: passengerVersion },
+      { header: "x-powered-by", pattern: passengerVersion },
+    ],
+    version: [
+      { header: "server", pattern: passengerVersion },
+      { header: "x-powered-by", pattern: passengerVersion },
+    ],
+  },
 ];

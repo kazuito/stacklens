@@ -12,6 +12,7 @@ it.each([
   ["gwt", "__gwt_activeModules", { app: {} }],
   ["turbolinks", "Turbolinks", { visit: fn, start: fn }],
   ["vaadin", "Vaadin", { Flow: {} }],
+  ["vaadin-components", "Vaadin", { registrations: [] }],
   ["stencil", "stencil", { inspect: fn }],
   ["sapper", "__SAPPER__", { baseUrl: "" }],
   ["leptos", "__LEPTOS_PENDING_RESOURCES", []],
@@ -47,6 +48,41 @@ it.each([
     modes: [mode],
     evidence: [{ kind: "script", url: `/demo/_framework/blazor.${file}.js` }],
   });
+});
+
+it("recognizes fingerprinted Blazor scripts and ReDoc's module build", () => {
+  document.head.innerHTML = `<script src="/_framework/blazor.web.a1b2c3d4e5.js"></script>
+    <script type="module" src="https://cdn.redoc.ly/redoc/latest/redoc.standalone.js"></script>`;
+  const result = detect();
+  expect(result.frameworks.get("blazor")?.modes).toEqual(["Web"]);
+  expect(result.has("redoc")).toBe(true);
+});
+
+it("reports Vaadin once when Flow runs the page", () => {
+  vi.stubGlobal("Vaadin", { Flow: {}, registrations: [] });
+  const result = detect();
+  expect([...result.frameworks.keys(), ...result.libraries.keys()]).toEqual(["vaadin"]);
+});
+
+it("leaves Zone.js to Angular's own mode", () => {
+  document.body.setAttribute("ng-version", "18.1.2");
+  vi.stubGlobal("Zone", { root: { fork: fn }, current: { run: fn } });
+  const result = runAll();
+  expect(result.frameworks.get("angular")?.modes).toContain("Zone.js");
+  expect(result.has("zone-js")).toBe(false);
+});
+
+it("recognizes the unprefixed Leptos resource globals only together", () => {
+  vi.stubGlobal("__PENDING_RESOURCES", []);
+  vi.stubGlobal("__RESOLVED_RESOURCES", {});
+  expect(detect().has("leptos")).toBe(false);
+  vi.stubGlobal("__RESOURCE_RESOLVERS", []);
+  expect(detect().has("leptos")).toBe(true);
+});
+
+it.each(["swaggerUI", "swaggerUi"])("reads the Swagger UI version from versions.%s", (key) => {
+  vi.stubGlobal("versions", { [key]: { version: "5.30.2" } });
+  expect(detect().libraries.get("swagger-ui")?.version).toBe("5.30.2");
 });
 
 it("reads exact versions from Scully, Dojo and ReDoc", () => {

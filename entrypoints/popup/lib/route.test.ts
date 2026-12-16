@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { server } from "@/test/report";
 import {
+  LABEL_GAP,
   layoutRoute,
   machineHeight,
   type PlacedHop,
@@ -12,6 +13,7 @@ import {
 
 const varnish = server({ id: "varnish", tier: "proxy" });
 const nginx = server({ id: "nginx", tier: "server" });
+const express = server({ id: "express", tier: "app" });
 const vercel = server({ id: "vercel", tier: "platform" });
 const cloudflare = server({ id: "cloudflare", tier: "cdn" });
 const fastly = server({ id: "fastly", tier: "cdn", confidence: "likely" });
@@ -22,6 +24,11 @@ const kinds = (...servers: Parameters<typeof routeHops>[0]) =>
 describe("routeHops", () => {
   it("runs from the origin to the browser whatever the report's order", () => {
     expect(kinds(cloudflare, vercel, nginx)).toEqual(["server", "platform", "cdn", "browser"]);
+  });
+
+  it("puts the application behind the web server instead of forking", () => {
+    expect(kinds(nginx, express)).toEqual(["app", "server", "browser"]);
+    expect(layoutRoute(routeHops([nginx, express])).fork).toBeUndefined();
   });
 
   it("places a proxy between hosting and the CDN", () => {
@@ -63,6 +70,8 @@ describe("layoutRoute", () => {
     [[nginx]],
     [[nginx, vercel, varnish, cloudflare]],
     [[nginx, vercel, varnish, cloudflare, fastly]],
+    [[express, nginx, vercel, varnish, cloudflare]],
+    [[express, nginx, vercel, varnish, cloudflare, fastly]],
     [[cloudflare, vercel]],
     [[cloudflare, vercel, nginx]],
     [[cloudflare, fastly]],
@@ -77,6 +86,15 @@ describe("layoutRoute", () => {
       expect(y - machineHeight(kind) - TILE.halfHeight).toBeGreaterThan(0);
       expect(y + TILE.halfHeight).toBeLessThan(height);
     }
+  });
+
+  it("keeps the raised label of a six-hop route below the heading", () => {
+    const [, second] = layout(express, nginx, vercel, varnish, cloudflare).nodes;
+    const labelHeight = 30;
+    const top =
+      (second?.y ?? 0) - TILE.halfHeight - machineHeight("server") - LABEL_GAP - labelHeight;
+    expect(second?.raised).toBe(true);
+    expect(top).toBeGreaterThanOrEqual(34);
   });
 
   it("keeps a single line without a fork", () => {
