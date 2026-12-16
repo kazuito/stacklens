@@ -602,6 +602,7 @@ const ICONS: Record<string, IconModule> = {
 
 /** Logos with dark fills and no dark variant; the popup inverts them on dark backgrounds */
 const INVERT_ON_DARK = new Set([
+  "marked",
   "jimdo",
   "didomi",
   "glide",
