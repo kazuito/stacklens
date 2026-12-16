@@ -8,7 +8,7 @@ Notable changes to StackLens. The format follows [Keep a Changelog](https://keep
 
 - **Share image.** The bottom of the popup shows the page's share image with its icon, title and description.
 - **HTTP version.** Served by shows the HTTP version the page was loaded over, and Copy as Markdown lists it.
-- **3D icon.** Turn it on in the `…` menu to show the top framework's logo as a piece of matte metal you can grab and spin. It's off by default.
+- **3D logo.** Turn it on in the `…` menu to show the top framework's logo as a piece of matte metal you can grab and spin. It's off by default.
 - New detectors:
   - MediaWiki, HubSpot CMS, Remix 3 and TanStack Redact
   - nuqs, Popper, hCaptcha, Sift and Transcend Consent

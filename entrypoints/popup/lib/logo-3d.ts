@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
 
+/** The name v0.1.3 saved the choice under; renaming it would reset the setting */
 const STORAGE_KEY = "icon-3d";
 const listeners = new Set<() => void>();
 
-function storedIcon3d() {
+function storedLogo3d() {
   try {
     return localStorage.getItem(STORAGE_KEY) === "on";
   } catch {
@@ -11,14 +12,14 @@ function storedIcon3d() {
   }
 }
 
-let enabled = storedIcon3d();
+let enabled = storedLogo3d();
 
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
   return () => listeners.delete(onChange);
 }
 
-export function setIcon3d(next: boolean) {
+export function setLogo3d(next: boolean) {
   enabled = next;
   try {
     localStorage.setItem(STORAGE_KEY, next ? "on" : "off");
@@ -26,6 +27,6 @@ export function setIcon3d(next: boolean) {
   for (const notify of listeners) notify();
 }
 
-export function useIcon3d() {
+export function useLogo3d() {
   return useSyncExternalStore(subscribe, () => enabled);
 }
