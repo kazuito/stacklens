@@ -275,3 +275,13 @@ describe("Element component families", () => {
     expect(runAll(componentDefinitions).libraries.get("element-ui")?.version).toBe("2.15.14");
   });
 });
+
+describe("Radix UI", () => {
+  it.each([
+    ["Primitives", '<button id="radix-:r1:"></button>'],
+    ["Themes", '<div class="radix-themes"><button id="radix-:r1:"></button></div>'],
+  ])("tells %s apart", (mode, html) => {
+    document.body.innerHTML = html;
+    expect(runAll(componentDefinitions).libraries.get("radix")?.modes).toEqual([mode]);
+  });
+});

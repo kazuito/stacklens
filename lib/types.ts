@@ -1,5 +1,6 @@
 export type Confidence = "certain" | "likely";
 export const WIDGET_MODE = "Widget";
+export const PRIMITIVES_MODE = "Primitives";
 
 export type FrameworkRole = "meta" | "router" | "runtime";
 

@@ -1,3 +1,4 @@
+import { PRIMITIVES_MODE } from "@/lib/types";
 import { type Definition, derive } from "../definition";
 import { cssVar, globalVersion, hasMethods, readProp, versionString, win } from "../page";
 import { vueMajor } from "./vue";
@@ -43,7 +44,7 @@ export const componentDefinitions: Definition[] = [
     name: "Radix UI",
     category: "components",
     signals: [{ idPrefix: "radix-" }, { attribute: /^data-radix-/ }],
-    modes: () => [document.querySelector(".radix-themes") ? "Radix Themes" : "Primitives"],
+    modes: () => [document.querySelector(".radix-themes") ? "Themes" : PRIMITIVES_MODE],
   },
   {
     id: "base-ui",

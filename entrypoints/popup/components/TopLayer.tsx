@@ -4,6 +4,7 @@ import javascript from "@thesvg/icons/javascript";
 import type { FrameworkFinding } from "@/lib/types";
 import { cn } from "../lib/cn";
 import { useLogo3d } from "../lib/logo-3d";
+import { versionLabel } from "../lib/version";
 import { Badge, LikelyBadge } from "./Badge";
 import { FindingLink } from "./FindingLink";
 import { errorTile } from "./InspectError";
@@ -49,7 +50,7 @@ export function TopLayer({ finding }: { finding: FrameworkFinding }) {
           className="mx-auto mt-0.5 w-fit max-w-full truncate font-mono text-label text-fg-faint"
           title={finding.version}
         >
-          {/^\d/.test(finding.version) ? `v${finding.version}` : finding.version}
+          {versionLabel(finding.version)}
         </p>
       )}
       {hasBadges && (

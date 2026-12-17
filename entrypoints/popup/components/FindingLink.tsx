@@ -4,6 +4,7 @@ import { homepageFor } from "@/lib/links";
 import type { Finding } from "@/lib/types";
 import { cn } from "../lib/cn";
 import { type EvidencePart, evidenceParts, splitTail, visibleEvidence } from "../lib/evidence";
+import { versionLabel } from "../lib/version";
 import { LikelyBadge } from "./Badge";
 
 const evidenceCard = PreviewCard.createHandle<Finding>();
@@ -100,8 +101,12 @@ function Evidence({ finding, onExpand }: { finding: Finding; onExpand: (side: Si
         <span className="min-w-0 truncate">Why {finding.name}</span>
         {likely && <LikelyBadge />}
       </p>
-      {finding.modes.length > 0 && (
-        <p className="mt-0.5 text-meta text-fg-faint">{finding.modes.join(", ")}</p>
+      {(finding.version || finding.modes.length > 0) && (
+        <p className="mt-0.5 text-meta wrap-break-word text-fg-faint">
+          {finding.version && <span className="font-mono">{versionLabel(finding.version)}</span>}
+          {finding.version && finding.modes.length > 0 && " · "}
+          {finding.modes.join(", ")}
+        </p>
       )}
       <ul className="mt-2 flex flex-col gap-1.5">
         {shown.map((evidence) => (
@@ -119,7 +124,7 @@ function Evidence({ finding, onExpand }: { finding: Finding; onExpand: (side: Si
               )}
               {evidence.version && (
                 <span className="ml-1 whitespace-nowrap font-mono text-fg-faint">
-                  → {/^\d/.test(evidence.version) ? `v${evidence.version}` : evidence.version}
+                  → {versionLabel(evidence.version)}
                 </span>
               )}
               {evidence.likely && <span className="ml-1 text-fg-faint">(heuristic)</span>}
