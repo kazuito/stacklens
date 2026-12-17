@@ -161,7 +161,6 @@ import moon from "@thesvg/icons/moon";
 import motion from "@thesvg/icons/motion";
 import mudblazor from "@thesvg/icons/mudblazor";
 import mui from "@thesvg/icons/mui";
-import netlify from "@thesvg/icons/netlify";
 import newRelic from "@thesvg/icons/new-relic";
 import nextjs from "@thesvg/icons/nextjs";
 import nextra from "@thesvg/icons/nextra";
@@ -587,7 +586,6 @@ const ICONS: Record<string, IconModule> = {
   "google-cloud": googleCloud,
   gunicorn,
   heroku,
-  netlify,
   nginx,
   pantheon: {
     ...pantheon,
@@ -640,6 +638,7 @@ const INVERT_ON_DARK = new Set([
 
   "fly",
   "heroku",
+  "netlify",
   "read-the-docs",
   "render",
   "apollo",
