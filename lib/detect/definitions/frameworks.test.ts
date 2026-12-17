@@ -1,6 +1,6 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: DOM expandos are untyped by nature
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runAll } from "@/test/context";
 import { frameworkDefinitions } from "./frameworks";
 
@@ -118,6 +118,40 @@ describe("HubSpot CMS", () => {
 
     document.head.innerHTML = '<meta name="generator" content="HubSpot Theme Builder">';
     expect(detectFrameworks().has("hubspot-cms")).toBe(false);
+  });
+});
+
+describe("Solid", () => {
+  afterEach(() => {
+    delete (document as any)._$DX_DELEGATE;
+  });
+
+  it("is likely from the event registry DOM Expressions keeps on document", () => {
+    (document as any)._$DX_DELEGATE = new Set(["click", "input"]);
+
+    expect(detectFrameworks().frameworks.get("solid")).toMatchObject({
+      confidence: "likely",
+      evidence: [{ kind: "check", label: "DOM Expressions event registry on document" }],
+    });
+  });
+
+  it("is certain once hydration state confirms it", () => {
+    (document as any)._$DX_DELEGATE = new Set(["click"]);
+    vi.stubGlobal("_$HY", { events: [], completed: new WeakSet(), r: {} });
+
+    expect(detectFrameworks().frameworks.get("solid")?.confidence).toBe("certain");
+  });
+
+  it("ignores a lookalike key that is not a Set", () => {
+    (document as any)._$DX_DELEGATE = ["click"];
+
+    expect(detectFrameworks().has("solid")).toBe(false);
+  });
+
+  it("is likely from hydration keys alone", () => {
+    document.body.innerHTML = '<div data-hk="0-0-0"></div>';
+
+    expect(detectFrameworks().frameworks.get("solid")?.confidence).toBe("likely");
   });
 });
 

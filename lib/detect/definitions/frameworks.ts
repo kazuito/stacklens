@@ -130,6 +130,11 @@ export const frameworkDefinitions: Definition[] = [
     signals: [
       { global: "_$HY", mode: "SSR + hydration" },
       { selector: "[data-hk]", likely: true, mode: "SSR + hydration" },
+      {
+        when: () => readProp(document, "_$DX_DELEGATE") instanceof Set,
+        label: "DOM Expressions event registry on document",
+        likely: true,
+      },
     ],
   },
   {
