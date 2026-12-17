@@ -496,6 +496,7 @@ const HOMEPAGES: Record<string, string> = {
   twemoji: "https://github.com/jdecked/twemoji",
   "twitter-flight": "https://flightjs.github.io/",
   typo3: "https://typo3.org/",
+  "ui-sdk": "https://ui-sdk.dev",
   uikit: "https://getuikit.com/",
   umami: "https://umami.is",
   umi: "https://umijs.org",

@@ -124,6 +124,76 @@ describe("shadcn/ui", () => {
     document.body.innerHTML = '<button data-slot="button">Open</button>';
     expect(detectShadcn()).toBeUndefined();
   });
+
+  it.each(["card", "badge", "alert", "skeleton", "kbd", "input-group-addon"])(
+    "is likely from its %s on UI SDK",
+    (slot) => {
+      vi.stubGlobal(Symbol.for("ui-sdk.layers@2"), {});
+      document.body.innerHTML = `<div data-slot="${slot}"></div>`;
+      expect(detectShadcn()).toMatchObject({ confidence: "likely" });
+      expect(runAll(definitions).libraries.get("shadcn")).toBeUndefined();
+    },
+  );
+
+  it("stays likely on Radix when only an id resembles UI SDK's", () => {
+    document.body.innerHTML =
+      '<h2 id="ui-sdk-overview">UI SDK</h2><button data-slot="button" id="radix-:r1:">Open</button>';
+    expect(detectShadcn()).toMatchObject({ confidence: "likely" });
+  });
+
+  it("is not reported for the data-slot attributes UI SDK writes itself", () => {
+    vi.stubGlobal(Symbol.for("ui-sdk.layers@2"), {});
+    document.body.innerHTML =
+      '<button data-slot="button">Open</button><div data-slot="alert-dialog-content" data-base-ui-portal=""></div>';
+    expect(detectShadcn()).toBeUndefined();
+  });
+});
+
+describe("UI SDK", () => {
+  const detectUiSdk = () => runAll(componentDefinitions).libraries.get("ui-sdk");
+
+  it.each(["ui-sdk.layers@2", "ui-sdk.label-ids@1", "ui-sdk.future-state@9"])(
+    "is certain from its shared state under %s",
+    (key) => {
+      vi.stubGlobal(Symbol.for(key), {});
+      expect(detectUiSdk()).toMatchObject({
+        confidence: "certain",
+        evidence: [{ kind: "check", label: "UI SDK's shared state on window" }],
+      });
+    },
+  );
+
+  it.each([
+    '<button id="ui-sdk-_R_96db_-trigger">Open</button>',
+    '<div role="progressbar" aria-labelledby="ui-sdk-_R_0_-label"></div>',
+  ])("is likely from its id prefix alone in %s", (html) => {
+    document.body.innerHTML = html;
+    expect(detectUiSdk()).toMatchObject({ confidence: "likely" });
+  });
+
+  it.each(["ui-sdk.devtools@1", "ui-sdk.devtools@2", "ui-sdk.settings"])(
+    "is not reported for %s, which UI SDK doesn't set itself",
+    (key) => {
+      vi.stubGlobal(Symbol.for(key), { emit: vi.fn() });
+      expect(detectUiSdk()).toBeUndefined();
+    },
+  );
+
+  it("is certain when its state sits beside the devtools hook", () => {
+    vi.stubGlobal(Symbol.for("ui-sdk.devtools@1"), { emit: vi.fn() });
+    vi.stubGlobal(Symbol.for("ui-sdk.devtools.history@1"), {});
+    expect(detectUiSdk()).toMatchObject({ confidence: "certain" });
+  });
+
+  it("is not reported for an unregistered symbol", () => {
+    vi.stubGlobal(Symbol("ui-sdk.layers@2"), {});
+    expect(detectUiSdk()).toBeUndefined();
+  });
+
+  it("is not reported for the cascade layer shadcn/ui's stylesheet declares", () => {
+    document.head.innerHTML = "<style>@layer ui-sdk;</style>";
+    expect(detectUiSdk()).toBeUndefined();
+  });
 });
 
 describe("Popper", () => {

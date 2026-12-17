@@ -24,6 +24,19 @@ const isSonnerSection = (element: Element) =>
   element.matches("section[aria-live]") &&
   [...element.children].every((child) => child.matches("[data-sonner-toaster]"));
 
+const UI_SDK_STATE_KEY = /^ui-sdk\.(?!devtools@)[a-z.-]+@\d+$/;
+
+/** UI SDK keeps the state its copies share on `window` under registered symbols; inspectors set the devtools hook */
+const hasUiSdkState = () =>
+  Object.getOwnPropertySymbols(win).some((symbol) =>
+    UI_SDK_STATE_KEY.test(Symbol.keyFor(symbol) ?? ""),
+  );
+
+/** UI SDK writes data-slot too, but ships no part with these names; an app can still define one */
+const SHADCN_STYLED_SLOTS = ["card", "badge", "alert", "skeleton", "kbd", "input-group-addon"]
+  .map((slot) => `[data-slot="${slot}"]`)
+  .join();
+
 export const componentDefinitions: Definition[] = [
   {
     id: "radix",
@@ -37,6 +50,15 @@ export const componentDefinitions: Definition[] = [
     name: "Base UI",
     category: "components",
     signals: [{ idPrefix: "base-ui-" }, { attribute: /^data-base-ui-/ }],
+  },
+  {
+    id: "ui-sdk",
+    name: "UI SDK",
+    category: "components",
+    signals: [
+      { when: hasUiSdkState, label: "UI SDK's shared state on window" },
+      { idPrefix: "ui-sdk-", likely: true },
+    ],
   },
   {
     id: "reka-ui",
@@ -155,10 +177,17 @@ export const componentDefinitions: Definition[] = [
     signals: [
       {
         when: (ctx) =>
+          !hasUiSdkState() &&
           (ctx.has("radix") || ctx.has("base-ui") || ctx.has("react-aria")) &&
           ctx.has("tailwind") &&
           document.querySelector("[data-slot]"),
         label: "data-slot attributes with Radix, Base UI or React Aria and Tailwind",
+        likely: true,
+      },
+      {
+        when: (ctx) =>
+          ctx.has("ui-sdk") && ctx.has("tailwind") && document.querySelector(SHADCN_STYLED_SLOTS),
+        label: "shadcn/ui data-slot names with UI SDK and Tailwind",
         likely: true,
       },
     ],

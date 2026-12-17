@@ -743,6 +743,7 @@ const STAND_INS: Record<string, IconModule | string> = {
   "google-identity-services": google,
   gws: google,
   opengse: google,
+  "ui-sdk": "vercel",
   aspnet: dotnet,
   kestrel: dotnet,
   signalr: dotnet,
