@@ -412,6 +412,7 @@ const HOMEPAGES: Record<string, string> = {
   rspack: "https://rspack.rs",
   rspress: "https://rspress.dev",
   rudderstack: "https://www.rudderstack.com",
+  rune: "https://github.com/anomalyco/rune",
   rxjs: "https://rxjs.dev",
   "salesforce-commerce-cloud": "https://www.salesforce.com/commerce/b2c-ecommerce/",
   sapper: "https://sapper.svelte.dev",

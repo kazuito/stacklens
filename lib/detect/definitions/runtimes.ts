@@ -146,6 +146,16 @@ export const runtimeDefinitions: Definition[] = [
     ],
   },
   {
+    id: "rune",
+    name: "Rune",
+    role: "runtime",
+    signals: [
+      { selector: "canvas[data-rune-canvas]" },
+      { selector: "[data-rune-a11y]" },
+      { selector: "[data-rune-static]" },
+    ],
+  },
+  {
     id: "storybook",
     name: "Storybook",
     category: "components",

@@ -80,6 +80,24 @@ it("recognizes the unprefixed Leptos resource globals only together", () => {
   expect(detect().has("leptos")).toBe(true);
 });
 
+it.each([
+  ["running canvas", '<canvas data-rune-canvas=""></canvas>'],
+  ["accessibility mirror", '<div data-rune-a11y="" role="document"></div>'],
+  ["static first frame", "<main data-rune-static></main>"],
+])("recognizes Rune from its %s", (_, html) => {
+  document.body.innerHTML = html;
+  expect(detect().frameworks.get("rune")).toMatchObject({
+    name: "Rune",
+    role: "runtime",
+    confidence: "certain",
+  });
+});
+
+it("ignores canvases and attributes that aren't Rune's", () => {
+  document.body.innerHTML = '<canvas data-engine="three.js"></canvas><div data-rune="x"></div>';
+  expect(detect().has("rune")).toBe(false);
+});
+
 it.each(["swaggerUI", "swaggerUi"])("reads the Swagger UI version from versions.%s", (key) => {
   vi.stubGlobal("versions", { [key]: { version: "5.30.2" } });
   expect(detect().libraries.get("swagger-ui")?.version).toBe("5.30.2");
