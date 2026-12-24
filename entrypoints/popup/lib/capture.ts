@@ -1,5 +1,8 @@
 import { toBlob } from "html-to-image";
 
+const TRANSPARENT_PIXEL =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 /** html-to-image copies computed styles onto an <svg> but not onto the shapes inside it */
 function inlineSvgPaint(node: HTMLElement) {
   for (const shape of node.querySelectorAll<SVGElement>("svg *")) {
@@ -42,6 +45,8 @@ async function renderPng(node: HTMLElement) {
   try {
     const blob = await toBlob(copy, {
       backgroundColor: getComputedStyle(document.body).backgroundColor,
+      // Without it, one share image or icon that CORS blocks makes the whole capture fail
+      imagePlaceholder: TRANSPARENT_PIXEL,
     });
     if (!blob) throw new Error("Couldn't render the image.");
     return blob;
