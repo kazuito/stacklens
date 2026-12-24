@@ -210,6 +210,36 @@ describe("WordPress", () => {
   });
 });
 
+describe("Fumadocs", () => {
+  it.each([
+    "nd-docs-layout",
+    "nd-home-layout",
+    "nd-notebook-layout",
+    "nd-flux-layout",
+    "nd-subnav",
+    "nd-tocnav",
+  ])("is certain from the #%s element of its layouts", (id) => {
+    document.body.innerHTML = `<div id="${id}"></div>`;
+
+    expect(detectFrameworks().frameworks.get("fumadocs")).toMatchObject({
+      role: "meta",
+      confidence: "certain",
+    });
+  });
+
+  it("is certain from its theme on a page with a custom layout", () => {
+    document.documentElement.style.setProperty("--color-fd-background", "#fff");
+
+    expect(detectFrameworks().frameworks.get("fumadocs")?.confidence).toBe("certain");
+  });
+
+  it("ignores #nd-nav, which v0.dev uses without Fumadocs", () => {
+    document.body.innerHTML = '<header id="nd-nav"></header>';
+
+    expect(detectFrameworks().has("fumadocs")).toBe(false);
+  });
+});
+
 describe("Drupal", () => {
   it("reports older versions with settings nested on the Drupal runtime", () => {
     vi.stubGlobal("Drupal", { attachBehaviors: () => {}, settings: {} });

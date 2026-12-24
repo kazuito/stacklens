@@ -156,6 +156,7 @@ const HOMEPAGES: Record<string, string> = {
   frontity: "https://frontity.org",
   fullpage: "https://alvarotrigo.com/fullPage/",
   fullstory: "https://www.fullstory.com",
+  fumadocs: "https://www.fumadocs.dev",
   "funding-choices": "https://developers.google.com/funding-choices",
   fusioncharts: "https://www.fusioncharts.com/",
   gatsby: "https://www.gatsbyjs.com",

@@ -29,6 +29,7 @@ const BUILT_ON: Record<string, string> = {
   frontity: "react",
   umi: "react",
   nextra: "react",
+  fumadocs: "react",
   docusaurus: "react",
   framer: "react",
   "react-router": "react",

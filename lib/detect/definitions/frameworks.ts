@@ -487,6 +487,20 @@ export const frameworkDefinitions: Definition[] = [
     signals: [{ className: /^nextra-/ }, { global: "__nextra_pageContext__" }],
   },
   {
+    id: "fumadocs",
+    name: "Fumadocs",
+    role: "meta",
+    signals: [
+      { selector: "#nd-docs-layout" },
+      { selector: "#nd-home-layout" },
+      { selector: "#nd-notebook-layout" },
+      { selector: "#nd-flux-layout" },
+      { selector: "#nd-subnav" },
+      { selector: "#nd-tocnav" },
+      { cssVar: "--color-fd-background" },
+    ],
+  },
+  {
     id: "vuepress",
     name: "VuePress",
     role: "meta",
