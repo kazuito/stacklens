@@ -23,6 +23,7 @@ export const animationDefinitions: Definition[] = [
           "latestValues" in value.visualElement,
         label: "Motion context with a visual element",
       },
+      { global: "MotionIsMounted" },
       { global: "MotionHandoffAnimation" },
       { attribute: /^data-projection-id$/ },
       {
