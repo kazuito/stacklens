@@ -102,7 +102,6 @@ import hcaptcha from "@thesvg/icons/hcaptcha";
 import headlessUi from "@thesvg/icons/headless-ui";
 import heap from "@thesvg/icons/heap";
 import heroku from "@thesvg/icons/heroku";
-import heroui from "@thesvg/icons/heroui";
 import hexo from "@thesvg/icons/hexo";
 import highcharts from "@thesvg/icons/highcharts";
 import honeybadger from "@thesvg/icons/honeybadger";
@@ -319,7 +318,6 @@ const ICONS: Record<string, IconModule> = {
   "google-fonts": googleFonts,
   "govuk-frontend": govUkBadge,
   gridsome,
-  heroui,
   hexo,
   hono,
   hostinger,
@@ -601,6 +599,7 @@ const ICONS: Record<string, IconModule> = {
 /** Logos with dark fills and no dark variant; the popup inverts them on dark backgrounds */
 const INVERT_ON_DARK = new Set([
   "aos",
+  "heroui",
   "marked",
   "jimdo",
   "didomi",

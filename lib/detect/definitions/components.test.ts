@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { runAll } from "@/test/context";
+import { component, renderTree } from "@/test/react-fiber";
 import { definitions } from ".";
 import { componentDefinitions } from "./components";
 
@@ -105,6 +106,45 @@ describe("React Aria", () => {
   });
 });
 
+describe("HeroUI", () => {
+  const detectHeroUi = () => runAll(componentDefinitions).libraries.get("heroui");
+  const setVariables = (...names: string[]) => {
+    for (const name of names) document.documentElement.style.setProperty(name, "red");
+  };
+
+  it("is version 3 from its unprefixed theme variables", () => {
+    setVariables("--snow", "--eclipse", "--cursor-interactive");
+    expect(detectHeroUi()).toBeUndefined();
+    setVariables("--cursor-disabled");
+    expect(detectHeroUi()).toMatchObject({ confidence: "certain", version: "3.x" });
+  });
+
+  it.each(["heroui", "nextui"])("is version 2 from both --%s color variables", (prefix) => {
+    setVariables(`--${prefix}-primary`);
+    expect(detectHeroUi()).toBeUndefined();
+    setVariables(`--${prefix}-background`);
+    expect(detectHeroUi()).toMatchObject({ confidence: "certain", version: "2.x" });
+  });
+
+  it.each(["HeroUI.Button", "HeroUI.Card.Header", "NextUI.Navbar"])(
+    "is found without a version from the component name %s",
+    (name) => {
+      renderTree([component({ displayName: name })]);
+      const heroui = detectHeroUi();
+      expect(heroui).toMatchObject({ confidence: "certain" });
+      expect(heroui?.version).toBeUndefined();
+    },
+  );
+
+  it.each(["HeroUIProvider", "HeroUI - CodeBlock", "MyHeroUI.Button"])(
+    "is not found from the component name %s",
+    (name) => {
+      renderTree([component({ displayName: name })]);
+      expect(detectHeroUi()).toBeUndefined();
+    },
+  );
+});
+
 describe("shadcn/ui", () => {
   const detectShadcn = () =>
     runAll(definitions, {
@@ -118,6 +158,42 @@ describe("shadcn/ui", () => {
   ])("is likely from data-slot elements built on %s with Tailwind", (_, html) => {
     document.body.innerHTML = html;
     expect(detectShadcn()).toMatchObject({ confidence: "likely" });
+  });
+
+  describe("on a HeroUI page", () => {
+    const setHeroUiTheme = () => {
+      for (const name of ["--snow", "--eclipse", "--cursor-interactive", "--cursor-disabled"])
+        document.documentElement.style.setProperty(name, "red");
+    };
+    const heroUiCard =
+      '<div data-slot="card"><button data-slot="button" data-rac=""></button></div>';
+
+    it("is not reported for the slots HeroUI writes itself", () => {
+      setHeroUiTheme();
+      document.body.innerHTML = heroUiCard;
+      expect(detectShadcn()).toBeUndefined();
+    });
+
+    it.each([
+      "card-action",
+      "dialog-trigger",
+      "dropdown-menu-trigger",
+      "input-group-addon",
+      "sidebar-wrapper",
+    ])("is likely from its %s", (slot) => {
+      setHeroUiTheme();
+      document.body.innerHTML = `${heroUiCard}<div data-slot="${slot}"></div>`;
+      expect(detectShadcn()).toMatchObject({ confidence: "likely" });
+    });
+
+    it("needs a slot neither library ships when UI SDK is there too", () => {
+      setHeroUiTheme();
+      vi.stubGlobal(Symbol.for("ui-sdk.layers@2"), {});
+      document.body.innerHTML = heroUiCard;
+      expect(detectShadcn()).toBeUndefined();
+      document.body.innerHTML = `${heroUiCard}<div data-slot="input-group-addon"></div>`;
+      expect(detectShadcn()).toMatchObject({ confidence: "likely" });
+    });
   });
 
   it("is not reported for data-slot elements without a known primitive library", () => {

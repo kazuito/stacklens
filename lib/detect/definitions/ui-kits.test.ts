@@ -68,12 +68,6 @@ describe("UI kits", () => {
     document.body.setAttribute("ng-version", "18.1.2");
     expect(runAll().libraries.get("angular-material")?.confidence).toBe("likely");
   });
-  it("recognizes both HeroUI color tokens under the same prefix", () => {
-    document.documentElement.style.setProperty("--heroui-primary", "blue");
-    expect(detect().has("heroui")).toBe(false);
-    document.documentElement.style.setProperty("--heroui-background", "white");
-    expect(detect().has("heroui")).toBe(true);
-  });
   it.each([
     ["material-design-lite", "componentHandler", { upgradeElement: vi.fn(), upgradeDom: vi.fn() }],
     ["flowbite", "FlowbiteInstances", { getInstances: vi.fn(), getInstance: vi.fn() }],

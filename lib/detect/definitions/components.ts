@@ -33,10 +33,21 @@ const hasUiSdkState = () =>
     UI_SDK_STATE_KEY.test(Symbol.keyFor(symbol) ?? ""),
   );
 
+const slotSelector = (slots: string[]) => slots.map((slot) => `[data-slot="${slot}"]`).join();
+
 /** UI SDK writes data-slot too, but ships no part with these names; an app can still define one */
-const SHADCN_STYLED_SLOTS = ["card", "badge", "alert", "skeleton", "kbd", "input-group-addon"]
-  .map((slot) => `[data-slot="${slot}"]`)
-  .join();
+const SHADCN_STYLED_SLOTS = ["card", "badge", "alert", "skeleton", "kbd", "input-group-addon"];
+
+/** data-slot names of shadcn/ui parts that HeroUI, which also writes data-slot, names differently */
+const SHADCN_SLOTS_OUTSIDE_HEROUI = [
+  "card-action",
+  "dialog-trigger",
+  "dropdown-menu-trigger",
+  "input-group-addon",
+  "sidebar-wrapper",
+];
+
+const HEROUI_3_TOKENS = ["--snow", "--eclipse", "--cursor-interactive", "--cursor-disabled"];
 
 export const componentDefinitions: Definition[] = [
   {
@@ -172,6 +183,35 @@ export const componentDefinitions: Definition[] = [
     signals: [{ selector: "ion-app" }, { global: "Ionic" }],
   },
   {
+    id: "heroui",
+    name: "HeroUI",
+    category: "components",
+    signals: [
+      {
+        when: () => HEROUI_3_TOKENS.every((name) => cssVar(name)),
+        label: "HeroUI 3 theme variables (--snow, --eclipse, --cursor-*)",
+        version: "3.x",
+      },
+      {
+        when: () =>
+          ["--heroui-", "--nextui-"].some((prefix) =>
+            ["primary", "background"].every(
+              (key) => cssVar(prefix + key) || cssVar(prefix + key, document.body),
+            ),
+          ),
+        label: "HeroUI or NextUI primary and background CSS variables",
+        version: "2.x",
+      },
+      {
+        when: (ctx) =>
+          [...(ctx.tree?.componentNames ?? [])].some((name) =>
+            /^(?:HeroUI|NextUI)\.[A-Z]/.test(name),
+          ),
+        label: "React components named HeroUI.* or NextUI.*",
+      },
+    ],
+  },
+  {
     id: "shadcn",
     name: "shadcn/ui",
     category: "components",
@@ -181,13 +221,23 @@ export const componentDefinitions: Definition[] = [
           !hasUiSdkState() &&
           (ctx.has("radix") || ctx.has("base-ui") || ctx.has("react-aria")) &&
           ctx.has("tailwind") &&
-          document.querySelector("[data-slot]"),
+          document.querySelector(
+            ctx.has("heroui") ? slotSelector(SHADCN_SLOTS_OUTSIDE_HEROUI) : "[data-slot]",
+          ),
         label: "data-slot attributes with Radix, Base UI or React Aria and Tailwind",
         likely: true,
       },
       {
         when: (ctx) =>
-          ctx.has("ui-sdk") && ctx.has("tailwind") && document.querySelector(SHADCN_STYLED_SLOTS),
+          ctx.has("ui-sdk") &&
+          ctx.has("tailwind") &&
+          document.querySelector(
+            slotSelector(
+              ctx.has("heroui")
+                ? SHADCN_STYLED_SLOTS.filter((slot) => SHADCN_SLOTS_OUTSIDE_HEROUI.includes(slot))
+                : SHADCN_STYLED_SLOTS,
+            ),
+          ),
         label: "shadcn/ui data-slot names with UI SDK and Tailwind",
         likely: true,
       },

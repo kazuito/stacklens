@@ -1,13 +1,5 @@
 import { type Definition, type DetectContext, derive } from "../definition";
-import {
-  apiVersion,
-  cssVar,
-  globalVersion,
-  hasMethods,
-  readProp,
-  versionString,
-  win,
-} from "../page";
+import { apiVersion, globalVersion, hasMethods, readProp, versionString, win } from "../page";
 
 const stylesheetUrls = derive(() => [
   ...[...document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"][href]')]
@@ -148,22 +140,6 @@ export const uiKitDefinitions: Definition[] = [
     signals: [
       { selector: "body[arco-theme]" },
       { className: /^arco-(?:btn|input|table|menu|form|icon)(?:-|$)/, min: 2, likely: true },
-    ],
-  },
-  {
-    id: "heroui",
-    name: "HeroUI",
-    category: "components",
-    signals: [
-      {
-        when: () =>
-          ["--heroui-", "--nextui-"].some((prefix) =>
-            ["primary", "background"].every(
-              (key) => cssVar(prefix + key) || cssVar(prefix + key, document.body),
-            ),
-          ),
-        label: "HeroUI or NextUI primary and background CSS variables",
-      },
     ],
   },
   {
