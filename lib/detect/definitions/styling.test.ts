@@ -143,3 +143,38 @@ describe("Bootstrap", () => {
     });
   });
 });
+
+describe("Lucide", () => {
+  it.each([
+    ["lucide lucide-arrow-right", "certain"],
+    ["lucide lucide-ArrowRight", "certain"],
+    ["lucide-3d-box lucide", "certain"],
+    ["lucide search-icon", "likely"],
+    ["lucide lucide-icon", "likely"],
+    ["lucide my-lucide-heart", "likely"],
+  ])("recognizes SVG classes %s as %s", (classes, confidence) => {
+    document.body.innerHTML = `<svg class="${classes}" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>`;
+    expect(runAll(stylingDefinitions).libraries.get("lucide")?.confidence).toBe(confidence);
+  });
+
+  it("requires both classes on the same SVG regardless of viewBox", () => {
+    document.body.innerHTML = '<svg class="lucide"></svg><svg class="lucide-heart"></svg>';
+    expect(runAll(stylingDefinitions).libraries.has("lucide")).toBe(false);
+    document.querySelector("svg")?.classList.add("lucide-heart");
+    expect(runAll(stylingDefinitions).libraries.get("lucide")?.confidence).toBe("certain");
+  });
+
+  it("recognizes the browser API before any icons render", () => {
+    vi.stubGlobal("lucide", { createIcons: vi.fn(), createElement: vi.fn() });
+    expect(runAll(stylingDefinitions).libraries.get("lucide")?.confidence).toBe("certain");
+  });
+
+  it("ignores placeholders, unrelated SVGs and incomplete globals", () => {
+    vi.stubGlobal("lucide", { createIcons: vi.fn() });
+    document.body.innerHTML = `
+      <i data-lucide="heart" class="lucide"></i>
+      <svg class="lucide" viewBox="0 0 16 16"></svg>
+      <svg class="iconify iconify--lucide" viewBox="0 0 24 24"></svg>`;
+    expect(runAll(stylingDefinitions).libraries.has("lucide")).toBe(false);
+  });
+});

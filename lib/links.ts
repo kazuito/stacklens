@@ -275,6 +275,7 @@ const HOMEPAGES: Record<string, string> = {
   lodash: "https://lodash.com",
   logrocket: "https://logrocket.com",
   lottie: "https://lottie.airbnb.tech",
+  lucide: "https://lucide.dev/",
   "lucky-orange": "https://www.luckyorange.com/",
   magento: "https://github.com/magento/magento2",
   mantine: "https://mantine.dev",

@@ -1,5 +1,5 @@
 import type { Definition } from "../definition";
-import { type PageSnapshot, readProp, win } from "../page";
+import { hasMethods, type PageSnapshot, readProp, win } from "../page";
 
 const TAILWIND_UTILITY =
   /^(-?(m|p)[xytrblse]?-|gap-|space-[xy]-|w-|h-|min-[wh]-|max-[wh]-|size-|flex|grid|items-|justify-|self-|place-|text-|font-|leading-|tracking-|bg-|from-|to-|border|rounded|shadow|ring|opacity-|z-|inset-|top-|left-|right-|bottom-|overflow-|truncate$|hidden$|block$|inline-|absolute$|relative$|fixed$|sticky$|transition|duration-|ease-|translate-|scale-|rotate-|cursor-|select-|whitespace-|line-clamp-|aspect-)/;
@@ -34,6 +34,30 @@ export const stylingDefinitions: Definition[] = [
           }
         },
       },
+    ],
+  },
+  {
+    id: "lucide",
+    name: "Lucide",
+    category: "styling",
+    signals: [
+      {
+        label: "lucide.createIcons and lucide.createElement",
+        when: () => hasMethods(win, "lucide.createIcons", "lucide.createElement"),
+      },
+      {
+        label: "SVG with lucide and lucide-{name} classes",
+        when: () => {
+          for (const svg of document.querySelectorAll("svg.lucide")) {
+            for (const token of svg.classList) {
+              if (token !== "lucide-icon" && /^lucide-[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/.test(token))
+                return true;
+            }
+          }
+          return false;
+        },
+      },
+      { selector: 'svg.lucide[viewBox="0 0 24 24"]', likely: true },
     ],
   },
   {
