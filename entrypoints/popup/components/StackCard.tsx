@@ -83,7 +83,7 @@ export function StackCard({ open, onOpenChange, preview, report, bandRef }: Stac
               onPointerMove={tilt}
               onPointerLeave={level}
               className={cn(
-                "pointer-events-auto absolute bottom-0 left-9 w-72 group/card perspective-[900px] transition-[translate] duration-350 ease-in group-data-ending-style/print:translate-y-[102%] group-data-ending-style/print:animate-none motion-reduce:animate-none motion-reduce:transition-none",
+                "pointer-events-auto absolute bottom-0 left-9 w-72 cursor-default group/card perspective-[900px] transition-[translate] duration-350 ease-in group-data-ending-style/print:translate-y-[102%] group-data-ending-style/print:animate-none motion-reduce:animate-none motion-reduce:transition-none",
                 loaded ? "-translate-y-6.5 animate-print" : "translate-y-[102%]",
               )}
             >
