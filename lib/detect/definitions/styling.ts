@@ -1,4 +1,4 @@
-import { type Definition, derive } from "../definition";
+import { type Definition, derive, type Signal } from "../definition";
 import { hasMethods, type PageSnapshot, readProp, win } from "../page";
 
 const TAILWIND_UTILITY =
@@ -23,6 +23,14 @@ const loadedFonts = derive(() => {
   }
   return [...families];
 });
+
+function iconFont(family: string, pattern?: RegExp): Signal {
+  return {
+    label: `Loaded ${family} font`,
+    when: (ctx) =>
+      loadedFonts(ctx).some((name) => (pattern ? pattern.test(name) : name === family)),
+  };
+}
 
 function hasClassToken(selector: string, pattern: RegExp) {
   for (const element of document.querySelectorAll(selector)) {
@@ -78,11 +86,7 @@ export const stylingDefinitions: Definition[] = [
         label: "HugeiconsIcon React component",
         when: (ctx) => ctx.tree?.componentNames.has("HugeiconsIcon"),
       },
-      {
-        label: "Loaded Hugeicons stroke-rounded font",
-        when: (ctx) =>
-          loadedFonts(ctx).some((name) => /^(?:hgi|hugeicons)-stroke-rounded$/.test(name)),
-      },
+      iconFont("Hugeicons stroke-rounded", /^(?:hgi|hugeicons)-stroke-rounded$/),
     ],
   },
   {
@@ -102,13 +106,7 @@ export const stylingDefinitions: Definition[] = [
             /^icon-tabler-(?!(?:outline|filled)$)[a-z0-9]+(?:-[a-z0-9]+)*$/,
           ),
       },
-      {
-        label: "Loaded tabler-icons font",
-        when: (ctx) =>
-          loadedFonts(ctx).some((name) =>
-            /^tabler-icons(?:-filled|(?:-[23]00)?(?:-outline)?)$/.test(name),
-          ),
-      },
+      iconFont("tabler-icons", /^tabler-icons(?:-filled|(?:-[23]00)?(?:-outline)?)$/),
     ],
   },
   {
@@ -136,14 +134,85 @@ export const stylingDefinitions: Definition[] = [
         label: "React IconBase with all six Phosphor weights",
         when: (ctx) => ctx.tree?.typeMarkers.has("phosphorWeights"),
       },
+      iconFont("Phosphor icon", /^Phosphor(?:-(?:Thin|Light|Bold|Fill|Duotone))?$/),
+    ],
+  },
+  {
+    id: "feather-icons",
+    name: "Feather",
+    category: "styling",
+    signals: [
       {
-        label: "Loaded Phosphor icon font",
-        when: (ctx) =>
-          loadedFonts(ctx).some((name) =>
-            /^Phosphor(?:-(?:Thin|Light|Bold|Fill|Duotone))?$/.test(name),
-          ),
+        label: "feather.replace and feather.toSvg",
+        when: () => hasMethods(win, "feather.replace", "feather.toSvg"),
+      },
+      {
+        label: "SVG with feather and feather-{name} classes",
+        when: () => hasClassToken("svg.feather", /^feather-[a-z0-9]+(?:-[a-z0-9]+)*$/),
       },
     ],
+  },
+  {
+    id: "octicons",
+    name: "Octicons",
+    category: "styling",
+    signals: [
+      {
+        label: "SVG with octicon and octicon-{name} classes",
+        when: () => hasClassToken("svg.octicon", /^octicon-[a-z0-9]+(?:-[a-z0-9]+)*$/),
+      },
+    ],
+  },
+  {
+    id: "remix-icon",
+    name: "Remix Icon",
+    category: "styling",
+    signals: [
+      iconFont("remixicon"),
+      { selector: 'svg.remixicon[viewBox="0 0 24 24"]', likely: true },
+    ],
+  },
+  {
+    id: "boxicons",
+    name: "Boxicons",
+    category: "styling",
+    signals: [
+      iconFont("boxicons", /^boxicons(?:-filled|-brands)?$/),
+      {
+        label: "Registered box-icon element with getIconSvg",
+        when: () => hasMethods(customElements.get("box-icon"), "getIconSvg"),
+      },
+    ],
+  },
+  {
+    id: "material-icons",
+    name: "Material Icons",
+    category: "styling",
+    signals: [iconFont("Material Icons", /^Material Icons(?: Outlined| Round| Sharp| Two Tone)?$/)],
+  },
+  {
+    id: "material-symbols",
+    name: "Material Symbols",
+    category: "styling",
+    signals: [iconFont("Material Symbols", /^Material Symbols (?:Outlined|Rounded|Sharp)$/)],
+  },
+  {
+    id: "material-design-icons",
+    name: "Material Design Icons",
+    category: "styling",
+    signals: [iconFont("Material Design Icons")],
+  },
+  {
+    id: "primeicons",
+    name: "PrimeIcons",
+    category: "styling",
+    signals: [iconFont("primeicons")],
+  },
+  {
+    id: "devicon",
+    name: "Devicon",
+    category: "styling",
+    signals: [iconFont("devicon")],
   },
   {
     id: "tailwind",

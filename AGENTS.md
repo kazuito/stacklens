@@ -124,7 +124,7 @@ After touching `lib/logos.ts`, run `pnpm logos` and look at the result:
 
 ## Known gaps
 
-- Hugeicons and Phosphor React detection requires a mounted component. Server-only SVGs without identifying classes are missed. Icon fonts count only after loading. Iconify identifies the renderer, even when the glyph comes from another library.
+- Hugeicons and Phosphor React detection requires a mounted component. Server-only SVGs without identifying classes are missed. React Feather 2.0.10 renders plain SVGs without Feather classes and is missed. Icon fonts count only after loading under a recognized family name. Self-hosted fonts work if the family name is preserved. Iconify identifies the renderer, even when the glyph comes from another library.
 
 - React version is exact only when React DevTools is installed; otherwise it's inferred from the FiberRoot shape (`18` / `19+`).
 - tanstack.com reports TanStack Redact instead of React: it runs on `@tanstack/redact`, a React-compatible runtime with its own fibers and none of the `__reactFiber$` / `__reactContainer$` expandos StackLens walks, so detectors that read the fiber tree (React contexts, component and prop names) find nothing on such pages. Redact is found by the `Symbol.for("@tanstack/redact.ReactSharedInternals")` key it sets on `window`. It shows no version, because the page exposes only the React version Redact imitates (its dev builds register that with React DevTools, so `rendererVersion` skips them). The rendering popover still says "React hydration markers": Redact's server writes the same markers, and the symbol doesn't tell whether the server ran Redact or React (Next.js and Vinext keep React there).

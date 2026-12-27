@@ -202,6 +202,8 @@ describe("icon providers", () => {
   });
 
   it.each([
+    ["feather feather-arrow-up-right", "feather-icons"],
+    ["octicon-mark-github octicon", "octicons"],
     ["tabler-icon tabler-icon-star-filled", "tabler-icons"],
     ["icon-tabler icon-tabler-outline icon-tabler-3d-cube-sphere", "tabler-icons"],
     ["iconify--hugeicons iconify", "iconify"],
@@ -209,6 +211,33 @@ describe("icon providers", () => {
   ])("recognizes only the renderer for %s", (classes, id) => {
     document.body.innerHTML = `<svg class="${classes}" viewBox="0 0 24 24"></svg>`;
     expect([...runAll(stylingDefinitions).libraries.keys()]).toEqual([id]);
+  });
+
+  it("requires both Feather browser methods", () => {
+    vi.stubGlobal("feather", { replace: vi.fn() });
+    expect(runAll(stylingDefinitions).libraries.has("feather-icons")).toBe(false);
+    vi.stubGlobal("feather", { replace: vi.fn(), toSvg: vi.fn() });
+    expect(runAll(stylingDefinitions).libraries.get("feather-icons")?.confidence).toBe("certain");
+  });
+
+  it("treats Remix Icon SVG markup as likely", () => {
+    document.body.innerHTML = '<svg class="remixicon" viewBox="0 0 24 24"></svg>';
+    expect(runAll(stylingDefinitions).libraries.get("remix-icon")?.confidence).toBe("likely");
+  });
+
+  it("ignores split tokens, unrelated markup and unregistered Boxicons", () => {
+    document.body.innerHTML = `
+      <svg class="feather octicon"></svg><svg class="feather-heart octicon-star"></svg>
+      <span class="feather feather-heart"></span><i class="ri-home-line"></i>
+      <svg class="remixicon" viewBox="0 0 16 16"></svg><box-icon name="home"></box-icon>`;
+    expect(runAll(stylingDefinitions).libraries.size).toBe(0);
+    class BoxIcon extends HTMLElement {}
+    vi.spyOn(customElements, "get").mockImplementation((name) =>
+      name === "box-icon" ? BoxIcon : undefined,
+    );
+    expect(runAll(stylingDefinitions).libraries.has("boxicons")).toBe(false);
+    Object.assign(BoxIcon, { getIconSvg: vi.fn() });
+    expect(runAll(stylingDefinitions).libraries.get("boxicons")?.confidence).toBe("certain");
   });
 
   it("recognizes Iconify mask and background spans only after rendering", () => {
@@ -228,6 +257,21 @@ describe("icon providers", () => {
   });
 
   it.each([
+    ["remixicon", "remix-icon"],
+    ["boxicons", "boxicons"],
+    ["boxicons-filled", "boxicons"],
+    ["boxicons-brands", "boxicons"],
+    ["Material Icons", "material-icons"],
+    ["Material Icons Outlined", "material-icons"],
+    ["Material Icons Round", "material-icons"],
+    ["Material Icons Sharp", "material-icons"],
+    ["Material Icons Two Tone", "material-icons"],
+    ["Material Symbols Outlined", "material-symbols"],
+    ["Material Symbols Rounded", "material-symbols"],
+    ["Material Symbols Sharp", "material-symbols"],
+    ["Material Design Icons", "material-design-icons"],
+    ["primeicons", "primeicons"],
+    ["devicon", "devicon"],
     ["hgi-stroke-rounded", "hugeicons"],
     ["hugeicons-stroke-rounded", "hugeicons"],
     ["tabler-icons", "tabler-icons"],
@@ -250,6 +294,7 @@ describe("icon providers", () => {
     });
     expect(runAll(stylingDefinitions).libraries.has(id)).toBe(false);
     face.status = "loaded";
+    expect([...runAll(stylingDefinitions).libraries.keys()]).toEqual([id]);
     expect(runAll(stylingDefinitions).libraries.get(id)?.confidence).toBe("certain");
   });
 

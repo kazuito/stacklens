@@ -54,6 +54,7 @@ import d3 from "@thesvg/icons/d3";
 import datadog from "@thesvg/icons/datadog";
 import datatables from "@thesvg/icons/datatables";
 import deno from "@thesvg/icons/deno";
+import devicon from "@thesvg/icons/devicon";
 import docsify from "@thesvg/icons/docsify";
 import docusaurus from "@thesvg/icons/docusaurus";
 import dotnet from "@thesvg/icons/dotnet";
@@ -379,6 +380,7 @@ const ICONS: Record<string, IconModule> = {
   elm,
   extjs: sencha,
   handlebars: handlebarsdotjs,
+  devicon,
   iconify,
   inferno,
   jss: {
@@ -666,6 +668,8 @@ const INVERT_ON_DARK = new Set([
   "handlebars",
   "mithril",
   "hugeicons",
+  "boxicons",
+  "feather-icons",
   "phosphor-icons",
   "phaser",
   "canjs",
@@ -717,6 +721,7 @@ for (const [path, uri] of Object.entries(CUSTOM_FILES)) {
 const SAME_LOGO: Record<string, string> = {
   "element-ui": "element-plus",
   "moment-timezone": "moment",
+  primeicons: "prime",
   "bootstrap-icons": "bootstrap",
   "hostinger-cdn": "hostinger",
   "bunny-fonts": "bunny",
@@ -754,6 +759,9 @@ const STAND_INS: Record<string, IconModule | string> = {
   httpapi: microsoft,
   "cloudflare-turnstile": "cloudflare",
   "adobe-target": adobe,
+  octicons: github,
+  "material-icons": materialDesign,
+  "material-symbols": materialDesign,
   "material-design-lite": materialDesign,
   mapkit: apple,
   "traffic-server": "apache",
