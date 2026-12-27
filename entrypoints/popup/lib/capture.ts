@@ -40,13 +40,19 @@ function expandedCopy(node: HTMLElement) {
   return { copy, dispose: () => frame.remove() };
 }
 
-async function renderPng(node: HTMLElement) {
+interface ImageOptions {
+  backgroundColor?: string;
+  pixelRatio?: number;
+}
+
+async function renderPng(node: HTMLElement, options: ImageOptions) {
   const { copy, dispose } = expandedCopy(node);
   try {
     const blob = await toBlob(copy, {
       backgroundColor: getComputedStyle(document.body).backgroundColor,
       // Without it, one share image or icon that CORS blocks makes the whole capture fail
       imagePlaceholder: TRANSPARENT_PIXEL,
+      ...options,
     });
     if (!blob) throw new Error("Couldn't render the image.");
     return blob;
@@ -55,8 +61,8 @@ async function renderPng(node: HTMLElement) {
   }
 }
 
-export function copyImage(node: HTMLElement) {
-  return navigator.clipboard.write([new ClipboardItem({ "image/png": renderPng(node) })]);
+export function copyImage(node: HTMLElement, options: ImageOptions = {}) {
+  return navigator.clipboard.write([new ClipboardItem({ "image/png": renderPng(node, options) })]);
 }
 
 export function copyText(text: string) {

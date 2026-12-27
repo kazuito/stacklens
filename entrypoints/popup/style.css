@@ -20,6 +20,10 @@
   --color-info: #5b8def;
   --color-warn: #f5a623;
   --color-danger: #e5484d;
+  --color-paper: #ffffff;
+  --color-paper-fg: #171717;
+  --color-paper-muted: #737373;
+  --color-paper-line: #d4d4d4;
 
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Hiragino Sans", "Noto Sans JP",
@@ -35,6 +39,57 @@
 
   --animate-packet: packet linear infinite;
   --animate-shimmer: shimmer 1.2s linear infinite;
+  --animate-print: print 1.5s;
+  --animate-seam: seam 2s;
+
+  @keyframes seam {
+    from {
+      opacity: 0;
+      scale: 0 1;
+    }
+    8%,
+    24%,
+    42%,
+    65% {
+      opacity: 1;
+      scale: 1 1;
+    }
+    16%,
+    33% {
+      opacity: 0.7;
+    }
+  }
+
+  @keyframes print {
+    from {
+      translate: 0 102%;
+      animation-timing-function: linear(
+        0 0%,
+        0 3.9%,
+        0.111 11.1%,
+        0.111 15.0%,
+        0.222 22.2%,
+        0.222 26.1%,
+        0.333 33.3%,
+        0.333 37.2%,
+        0.444 44.4%,
+        0.444 48.3%,
+        0.556 55.6%,
+        0.556 59.4%,
+        0.667 66.7%,
+        0.667 70.6%,
+        0.778 77.8%,
+        0.778 81.7%,
+        0.889 88.9%,
+        0.889 92.8%,
+        1 100.0%
+      );
+    }
+    82% {
+      translate: 0 0;
+      animation-timing-function: ease-out;
+    }
+  }
 
   @keyframes packet {
     from {

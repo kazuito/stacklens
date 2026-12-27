@@ -1,11 +1,12 @@
 import { Menu } from "@base-ui/react/menu";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useRef } from "react";
 import type { Report } from "@/lib/types";
 import { copyImage, copyText } from "../lib/capture";
 import { cn } from "../lib/cn";
 import { setLogo3d, useLogo3d } from "../lib/logo-3d";
 import { reportToMarkdown } from "../lib/markdown";
 import { THEMES, type Theme, useTheme } from "../lib/theme";
+import { useCopy } from "../lib/useCopy";
 import { IconButton } from "./IconButton";
 
 const REPO_URL = "https://github.com/kazuito/stacklens";
@@ -18,26 +19,11 @@ const item =
 const popup =
   "origin-(--transform-origin) rounded-lg border border-line bg-bg p-1 text-label shadow-lg shadow-black/8 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-black/50";
 
-type CopyState = "idle" | "copied" | "failed";
-
 export function MoreMenu({ report }: { report?: Report }) {
   const { theme, setTheme } = useTheme();
   const logo3d = useLogo3d();
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const [copyState, setCopyState] = useState<CopyState>("idle");
-
-  useEffect(() => {
-    if (copyState === "idle") return;
-    const timer = setTimeout(() => setCopyState("idle"), 1500);
-    return () => clearTimeout(timer);
-  }, [copyState]);
-
-  const run = (copy: () => Promise<void>) => {
-    copy().then(
-      () => setCopyState("copied"),
-      () => setCopyState("failed"),
-    );
-  };
+  const { state: copyState, run } = useCopy();
 
   const copyMarkdown = () => report && run(() => copyText(reportToMarkdown(report)));
   const copyAsImage = () => {

@@ -61,7 +61,9 @@ export function ReportView({ report, onRescan, rescanning }: ReportViewProps) {
             <ScanTime report={report} />
           </div>
         )}
-        {report.preview && <SharePreview key={report.preview.image} preview={report.preview} />}
+        {report.preview && (
+          <SharePreview key={report.preview.image} preview={report.preview} report={report} />
+        )}
       </StaleContent>
       <EvidenceCard />
     </main>

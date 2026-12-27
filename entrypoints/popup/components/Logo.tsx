@@ -11,10 +11,12 @@ interface LogoProps {
   id: string;
   name: string;
   size: keyof typeof SIZE;
+  /** Always the logo for light backgrounds, whatever the theme */
+  light?: boolean;
   className?: string;
 }
 
-export function Logo({ id, name, size, className }: LogoProps) {
+export function Logo({ id, name, size, light = false, className }: LogoProps) {
   const logo = logoFor(id);
   const { box, fallback } = SIZE[size];
 
@@ -25,11 +27,19 @@ export function Logo({ id, name, size, className }: LogoProps) {
           "grid flex-none place-items-center font-semibold text-fg-muted",
           box,
           fallback,
+          light && "bg-paper-line text-paper-fg",
           className,
         )}
         aria-hidden="true"
       >
         {name.charAt(0)}
+      </span>
+    );
+  }
+  if (light) {
+    return (
+      <span className={cn("block flex-none", box, className)}>
+        <img src={logo.light} alt="" className="block size-full object-contain" />
       </span>
     );
   }
