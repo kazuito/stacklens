@@ -2,6 +2,25 @@
 
 Notable changes to StackLens. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.5] - 2026-12-27
+
+### Added
+
+- StackLens now detects UI SDK, Rune, Fumadocs and HeroUI 3.
+- StackLens can also recognize shadcn/ui components built with UI SDK.
+
+### Changed
+
+- Library chips show shorter versions, such as `3.0-β`. Hover over a chip to see the full version.
+- More libraries have logos, and several icons are easier to see at small sizes. Netlify now uses its latest logo.
+
+### Fixed
+
+- Solid detection now covers more pages that render entirely in the browser.
+- StackLens no longer mistakes HeroUI’s own components for shadcn/ui.
+- Motion remains detectable after its last component disappears on sites using Motion 11.12 or later.
+- Copy as image still works when an image fails to load.
+
 ## [0.1.4] - 2026-12-17
 
 ### Added
@@ -113,6 +132,7 @@ First release.
 - **Light and dark themes**, following the system or set by hand.
 - **Private by design.** Runs only when you open the popup, with nothing but the `activeTab` and `scripting` permissions. Nothing leaves your browser.
 
+[0.1.5]: https://github.com/kazuito/stacklens/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/kazuito/stacklens/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/kazuito/stacklens/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/kazuito/stacklens/compare/v0.1.1...v0.1.2
