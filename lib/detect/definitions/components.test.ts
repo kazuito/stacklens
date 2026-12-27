@@ -361,3 +361,78 @@ describe("Radix UI", () => {
     expect(runAll(componentDefinitions).libraries.get("radix")?.modes).toEqual([mode]);
   });
 });
+
+describe("design systems", () => {
+  it.each(["data-astryx-theme", "data-astryx-pressable"])(
+    "recognizes %s without a class name",
+    (name) => {
+      document.body.innerHTML = `<div ${name}="custom"></div>`;
+      expect(runAll(componentDefinitions).libraries.get("astryx")).toMatchObject({
+        confidence: "certain",
+        evidence: [{ kind: "attribute", name }],
+      });
+    },
+  );
+
+  it.each([
+    ["astryx", "astryx-avatar astryx-badge"],
+    ["carbon", "bx--header bx--header__global"],
+    ["patternfly", "pf-c-page pf-c-button"],
+    ["carbon", "cds--btn cds--btn--ghost"],
+    ["patternfly", "pf-v6-c-button pf-v6-c-button__text"],
+  ])("treats multiple distinct %s classes as heuristic evidence", (id, classes) => {
+    document.body.innerHTML = `<div class="${classes}"></div>`;
+    expect(runAll(componentDefinitions).libraries.get(id)).toMatchObject({ confidence: "likely" });
+  });
+
+  it.each([
+    ["carbon", "cds--btn", "--cds-button-primary", "--cds-support-error"],
+    [
+      "patternfly",
+      "pf-v6-c-button",
+      "--pf-t--global--color--brand--default",
+      "--pf-t--global--background--color--primary--default",
+    ],
+    [
+      "patternfly",
+      "pf-v5-c-button",
+      "--pf-v5-global--primary-color--100",
+      "--pf-v5-global--BackgroundColor--100",
+    ],
+    [
+      "patternfly",
+      "pf-c-button",
+      "--pf-global--primary-color--100",
+      "--pf-global--BackgroundColor--100",
+    ],
+  ])(
+    "requires both theme variables on a matching %s component for certainty",
+    (id, token, first, second) => {
+      const element = document.createElement("button");
+      document.body.append(element);
+      element.style.setProperty(first, "red");
+      element.style.setProperty(second, "blue");
+      expect(runAll(componentDefinitions).libraries.has(id)).toBe(false);
+      element.className = token;
+      expect(runAll(componentDefinitions).libraries.get(id)?.confidence).toBe("certain");
+      element.style.removeProperty(second);
+      expect(runAll(componentDefinitions).libraries.has(id)).toBe(false);
+    },
+  );
+
+  it("checks later instances of the same class inside a scoped theme", () => {
+    document.body.innerHTML = `
+      <button class="cds--btn"></button>
+      <section>
+        <button class="cds--btn" style="--cds-button-primary: red; --cds-support-error: blue"></button>
+      </section>`;
+    expect(runAll(componentDefinitions).libraries.get("carbon")?.confidence).toBe("certain");
+  });
+
+  it("ignores unrelated attributes and repeated single classes", () => {
+    document.body.innerHTML =
+      '<div data-astryx-demo class="astryx-avatar cds--btn pf-v6-c-button"></div>'.repeat(2);
+    const { libraries } = runAll(componentDefinitions);
+    for (const id of ["astryx", "carbon", "patternfly"]) expect(libraries.has(id)).toBe(false);
+  });
+});

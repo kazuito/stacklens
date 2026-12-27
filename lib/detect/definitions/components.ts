@@ -1,7 +1,28 @@
 import { PRIMITIVES_MODE } from "@/lib/types";
-import { type Definition, derive } from "../definition";
+import { type Definition, type DetectContext, derive } from "../definition";
 import { cssVar, globalVersion, hasMethods, readProp, versionString, win } from "../page";
 import { vueMajor } from "./vue";
+
+const carbonClass = /^(?:cds|bx)--[a-z][a-z0-9_-]*$/;
+const patternFlyClass = /^pf-(?:v\d+-)?c-[a-z][a-z0-9_-]*$/;
+
+function themedComponent(pattern: RegExp, ...pairs: [string, string][]) {
+  return ({ snapshot }: DetectContext) => {
+    if (![...snapshot.classTokens].some((token) => pattern.test(token))) return false;
+    let sampled = 0;
+    for (const element of snapshot.elements) {
+      const classes = Element.prototype.getAttribute.call(element, "class");
+      if (!classes?.split(/[\t\n\f\r ]+/).some((token) => pattern.test(token))) continue;
+      const style = getComputedStyle(element);
+      if (
+        pairs.some(([a, b]) => style.getPropertyValue(a).trim() && style.getPropertyValue(b).trim())
+      )
+        return true;
+      if (++sampled === 4) break;
+    }
+    return false;
+  };
+}
 
 const elementFamily = derive((ctx) => {
   if (
@@ -169,6 +190,50 @@ export const componentDefinitions: Definition[] = [
     name: "PrimeReact / PrimeVue",
     category: "components",
     signals: [{ className: /^p-component$/ }],
+  },
+  {
+    id: "astryx",
+    name: "Astryx",
+    category: "components",
+    signals: [
+      {
+        attribute:
+          /^data-astryx-(?:theme|theme-colors|pressable|layer-root|field-frame|focus-owner)$/,
+      },
+      { className: /^astryx-[a-z][a-z0-9-]*$/, min: 2, likely: true },
+    ],
+  },
+  {
+    id: "carbon",
+    name: "Carbon Design System",
+    category: "components",
+    signals: [
+      { className: carbonClass, min: 2, likely: true },
+      {
+        when: themedComponent(carbonClass, ["--cds-button-primary", "--cds-support-error"]),
+        label: "Carbon class with --cds-button-primary and --cds-support-error",
+      },
+    ],
+  },
+  {
+    id: "patternfly",
+    name: "PatternFly",
+    category: "components",
+    signals: [
+      { className: patternFlyClass, min: 2, likely: true },
+      {
+        when: themedComponent(
+          patternFlyClass,
+          [
+            "--pf-t--global--color--brand--default",
+            "--pf-t--global--background--color--primary--default",
+          ],
+          ["--pf-v5-global--primary-color--100", "--pf-v5-global--BackgroundColor--100"],
+          ["--pf-global--primary-color--100", "--pf-global--BackgroundColor--100"],
+        ),
+        label: "PatternFly component class with PatternFly theme variables",
+      },
+    ],
   },
   {
     id: "fluent",

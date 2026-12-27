@@ -124,6 +124,7 @@ After touching `lib/logos.ts`, run `pnpm logos` and look at the result:
 
 ## Known gaps
 
+- Astryx is certain from its component or theme attributes. Carbon and PatternFly are certain when one of the first four matching elements has both expected theme variables. Class-only matches for Astryx, Carbon and PatternFly require two distinct matching classes and count as likely. Carbon 10 usually stays likely because its prebuilt CSS lacks the expected variables. Carbon Web Components can be missed when their classes appear only inside shadow roots.
 - Hugeicons and Phosphor React detection requires a mounted component. Server-only SVGs without identifying classes are missed. React Feather 2.0.10 renders plain SVGs without Feather classes and is missed. Icon fonts count only after loading under a recognized family name. Self-hosted fonts work if the family name is preserved. Iconify identifies the renderer, even when the glyph comes from another library.
 
 - React version is exact only when React DevTools is installed; otherwise it's inferred from the FiberRoot shape (`18` / `19+`).
