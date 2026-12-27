@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { runAll } from "@/test/context";
+import { component, renderTree } from "@/test/react-fiber";
 import { stylingDefinitions } from "./styling";
 
 const UTILITIES = [
@@ -176,5 +177,89 @@ describe("Lucide", () => {
       <svg class="lucide" viewBox="0 0 16 16"></svg>
       <svg class="iconify iconify--lucide" viewBox="0 0 24 24"></svg>`;
     expect(runAll(stylingDefinitions).libraries.has("lucide")).toBe(false);
+  });
+});
+
+describe("icon providers", () => {
+  it("requires all six Phosphor weights on the same IconBase component", () => {
+    const weights = new Map(
+      ["bold", "duotone", "fill", "light", "regular", "thin"].map((key) => [key, {}]),
+    );
+    const partial = new Map(weights);
+    partial.delete("duotone");
+    renderTree([
+      component({ displayName: "IconBase" }, { weights: partial }),
+      component({ displayName: "Other" }, { weights }),
+    ]);
+    expect(runAll(stylingDefinitions).libraries.has("phosphor-icons")).toBe(false);
+    partial.set("duotone", {});
+    expect(runAll(stylingDefinitions).libraries.get("phosphor-icons")?.confidence).toBe("certain");
+  });
+
+  it("recognizes Hugeicons even with no SVG classes", () => {
+    renderTree([component({ displayName: "HugeiconsIcon" })]);
+    expect(runAll(stylingDefinitions).libraries.get("hugeicons")?.confidence).toBe("certain");
+  });
+
+  it.each([
+    ["tabler-icon tabler-icon-star-filled", "tabler-icons"],
+    ["icon-tabler icon-tabler-outline icon-tabler-3d-cube-sphere", "tabler-icons"],
+    ["iconify--hugeicons iconify", "iconify"],
+    ["iconify iconify--lucide", "iconify"],
+  ])("recognizes only the renderer for %s", (classes, id) => {
+    document.body.innerHTML = `<svg class="${classes}" viewBox="0 0 24 24"></svg>`;
+    expect([...runAll(stylingDefinitions).libraries.keys()]).toEqual([id]);
+  });
+
+  it("recognizes Iconify mask and background spans only after rendering", () => {
+    document.body.innerHTML = '<span class="iconify iconify--mdi"></span>';
+    expect(runAll(stylingDefinitions).libraries.has("iconify")).toBe(false);
+    document
+      .querySelector("span")
+      ?.setAttribute("style", "--svg: url(data:image/svg+xml,...); mask-image: var(--svg)");
+    expect(runAll(stylingDefinitions).libraries.has("iconify")).toBe(true);
+  });
+
+  it("recognizes the registered Iconify web component", () => {
+    vi.spyOn(customElements, "get").mockImplementation((name) =>
+      name === "iconify-icon" ? class extends HTMLElement {} : undefined,
+    );
+    expect(runAll(stylingDefinitions).libraries.has("iconify")).toBe(true);
+  });
+
+  it.each([
+    ["hgi-stroke-rounded", "hugeicons"],
+    ["hugeicons-stroke-rounded", "hugeicons"],
+    ["tabler-icons", "tabler-icons"],
+    ["tabler-icons-filled", "tabler-icons"],
+    ["tabler-icons-outline", "tabler-icons"],
+    ["tabler-icons-200", "tabler-icons"],
+    ["tabler-icons-200-outline", "tabler-icons"],
+    ["tabler-icons-300", "tabler-icons"],
+    ["tabler-icons-300-outline", "tabler-icons"],
+    ['"Phosphor-Bold"', "phosphor-icons"],
+    ["Phosphor", "phosphor-icons"],
+  ])("requires the %s font to have loaded", (family, id) => {
+    const face = { family, status: "unloaded" };
+    Object.defineProperty(document, "fonts", {
+      configurable: true,
+      value: new Set([face, { family: `${family.replaceAll('"', "")}-other`, status: "loaded" }]),
+    });
+    onTestFinished(() => {
+      Reflect.deleteProperty(document, "fonts");
+    });
+    expect(runAll(stylingDefinitions).libraries.has(id)).toBe(false);
+    face.status = "loaded";
+    expect(runAll(stylingDefinitions).libraries.get(id)?.confidence).toBe("certain");
+  });
+
+  it("ignores generic SVGs, unregistered tags, and split classes", () => {
+    document.body.innerHTML = `
+      <svg data-slot="icon" viewBox="0 0 24 24"></svg><svg viewBox="0 0 256 256"></svg>
+      <svg class="tabler-icon iconify"></svg><svg class="tabler-icon-x iconify--mdi"></svg>
+      <svg class="icon-tabler icon-tabler-filled"></svg><iconify-icon icon="mdi:home"></iconify-icon>
+      <i class="ti ti-home"></i><i class="ph ph-heart"></i>`;
+    renderTree([component({ displayName: "IconBase" })]);
+    expect(runAll(stylingDefinitions).libraries.size).toBe(0);
   });
 });

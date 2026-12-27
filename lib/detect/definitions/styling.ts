@@ -1,4 +1,4 @@
-import type { Definition } from "../definition";
+import { type Definition, derive } from "../definition";
 import { hasMethods, type PageSnapshot, readProp, win } from "../page";
 
 const TAILWIND_UTILITY =
@@ -14,6 +14,23 @@ function looksLikeTailwindClasses(snapshot: PageSnapshot): boolean {
     else if (TAILWIND_UTILITY.test(token) || /^[\w-]+-\[[^\]]+\]$/.test(token)) utilities++;
   }
   return utilities >= 25 && variants >= 3;
+}
+
+const loadedFonts = derive(() => {
+  const families = new Set<string>();
+  for (const face of document.fonts ?? []) {
+    if (face.status === "loaded") families.add(face.family.replace(/^["']|["']$/g, ""));
+  }
+  return [...families];
+});
+
+function hasClassToken(selector: string, pattern: RegExp) {
+  for (const element of document.querySelectorAll(selector)) {
+    for (const token of element.classList) {
+      if (pattern.test(token)) return true;
+    }
+  }
+  return false;
 }
 
 export const stylingDefinitions: Definition[] = [
@@ -47,17 +64,85 @@ export const stylingDefinitions: Definition[] = [
       },
       {
         label: "SVG with lucide and lucide-{name} classes",
-        when: () => {
-          for (const svg of document.querySelectorAll("svg.lucide")) {
-            for (const token of svg.classList) {
-              if (token !== "lucide-icon" && /^lucide-[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/.test(token))
-                return true;
-            }
-          }
-          return false;
-        },
+        when: () => hasClassToken("svg.lucide", /^lucide-(?!icon$)[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/),
       },
       { selector: 'svg.lucide[viewBox="0 0 24 24"]', likely: true },
+    ],
+  },
+  {
+    id: "hugeicons",
+    name: "Hugeicons",
+    category: "styling",
+    signals: [
+      {
+        label: "HugeiconsIcon React component",
+        when: (ctx) => ctx.tree?.componentNames.has("HugeiconsIcon"),
+      },
+      {
+        label: "Loaded Hugeicons stroke-rounded font",
+        when: (ctx) =>
+          loadedFonts(ctx).some((name) => /^(?:hgi|hugeicons)-stroke-rounded$/.test(name)),
+      },
+    ],
+  },
+  {
+    id: "tabler-icons",
+    name: "Tabler Icons",
+    category: "styling",
+    signals: [
+      {
+        label: "SVG with tabler-icon and tabler-icon-{name} classes",
+        when: () => hasClassToken("svg.tabler-icon", /^tabler-icon-[a-z0-9]+(?:-[a-z0-9]+)*$/),
+      },
+      {
+        label: "SVG with icon-tabler and icon-tabler-{name} classes",
+        when: () =>
+          hasClassToken(
+            "svg.icon-tabler",
+            /^icon-tabler-(?!(?:outline|filled)$)[a-z0-9]+(?:-[a-z0-9]+)*$/,
+          ),
+      },
+      {
+        label: "Loaded tabler-icons font",
+        when: (ctx) =>
+          loadedFonts(ctx).some((name) =>
+            /^tabler-icons(?:-filled|(?:-[23]00)?(?:-outline)?)$/.test(name),
+          ),
+      },
+    ],
+  },
+  {
+    id: "iconify",
+    name: "Iconify",
+    category: "styling",
+    signals: [
+      { label: "Registered iconify-icon element", when: () => customElements.get("iconify-icon") },
+      {
+        label: "Iconify SVG or styled span with iconify--{prefix} class",
+        when: () =>
+          hasClassToken(
+            'svg.iconify, span.iconify[style*="--svg:"]',
+            /^iconify--[a-z0-9]+(?:-[a-z0-9]+)*$/,
+          ),
+      },
+    ],
+  },
+  {
+    id: "phosphor-icons",
+    name: "Phosphor Icons",
+    category: "styling",
+    signals: [
+      {
+        label: "React IconBase with all six Phosphor weights",
+        when: (ctx) => ctx.tree?.typeMarkers.has("phosphorWeights"),
+      },
+      {
+        label: "Loaded Phosphor icon font",
+        when: (ctx) =>
+          loadedFonts(ctx).some((name) =>
+            /^Phosphor(?:-(?:Thin|Light|Bold|Fill|Duotone))?$/.test(name),
+          ),
+      },
     ],
   },
   {

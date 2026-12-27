@@ -1,6 +1,6 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: React fibers are internal, untyped structures
 
-import type { PageSnapshot } from "./page";
+import { type PageSnapshot, readProp } from "./page";
 import { isWidgetRoot } from "./widgets";
 
 const FIBER_LIMIT = 40_000;
@@ -13,10 +13,22 @@ export interface ReactTree {
   contextValues: unknown[];
   /** Component display names (minified in production, but libraries often set them explicitly) */
   componentNames: Set<string>;
-  /** Marker keys found on component types, e.g. styledComponentId */
+  /** Markers identified on individual components, e.g. styledComponentId */
   typeMarkers: Set<string>;
   /** Prop names seen on composite components */
   propNames: Set<string>;
+}
+
+function hasPhosphorWeights(props: unknown): boolean {
+  const weights = readProp(props, "weights");
+  if (!weights) return false;
+  try {
+    return ["bold", "duotone", "fill", "light", "regular", "thin"].every((weight) =>
+      Map.prototype.has.call(weights, weight),
+    );
+  } catch {
+    return false;
+  }
 }
 
 function rootFromContainer(container: Element, key: string): any {
@@ -32,7 +44,8 @@ function hostRootOf(fiber: any): any {
 function collectRoots(snapshot: PageSnapshot): Map<any, Node> {
   const roots = new Map<any, Node>();
   const add = (fiber: any, container: Node) => {
-    if (fiber && !roots.has(fiber)) roots.set(fiber, container);
+    const root = readProp(fiber, "stateNode.current") ?? fiber;
+    if (root && !roots.has(root)) roots.set(root, container);
   };
   for (const key of Object.keys(document)) {
     if (key.startsWith("__reactContainer$")) add((document as any)[key], document);
@@ -90,6 +103,12 @@ export function walkReact(snapshot: PageSnapshot): ReactTree | null {
       if (type.__emotion_base || type.__emotion_styles) tree.typeMarkers.add("emotion");
       const props = fiber.memoizedProps;
       if (props && typeof props === "object") {
+        if (
+          named === "IconBase" &&
+          !tree.typeMarkers.has("phosphorWeights") &&
+          hasPhosphorWeights(props)
+        )
+          tree.typeMarkers.add("phosphorWeights");
         for (const key of Object.keys(props)) tree.propNames.add(key);
       }
     }

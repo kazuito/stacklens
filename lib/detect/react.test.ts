@@ -22,6 +22,12 @@ describe("walkReact", () => {
     expect(walk()?.roots).toEqual([root]);
   });
 
+  it("walks the current tree when the container points to an earlier render", () => {
+    const current = hostRoot([component({ displayName: "MountedIcon" })]);
+    renderTree([component({ displayName: "RemovedIcon" })], { current });
+    expect(walk()?.componentNames).toEqual(new Set(["MountedIcon"]));
+  });
+
   it("finds a root mounted on the document", () => {
     const root = hostRoot();
     (document as any).__reactContainer$doc = root;

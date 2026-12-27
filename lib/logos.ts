@@ -112,6 +112,7 @@ import howlerjs from "@thesvg/icons/howlerjs";
 import htmx from "@thesvg/icons/htmx";
 import hubspot from "@thesvg/icons/hubspot";
 import hugo from "@thesvg/icons/hugo";
+import iconify from "@thesvg/icons/iconify";
 import inertia from "@thesvg/icons/inertia";
 import inferno from "@thesvg/icons/inferno";
 import intercom from "@thesvg/icons/intercom";
@@ -179,6 +180,7 @@ import paypal from "@thesvg/icons/paypal";
 import pelican from "@thesvg/icons/pelican";
 import phaser from "@thesvg/icons/phaser";
 import phoenixFramework from "@thesvg/icons/phoenix-framework";
+import phosphorIcons from "@thesvg/icons/phosphor-icons";
 import pinia from "@thesvg/icons/pinia";
 import pinterest from "@thesvg/icons/pinterest";
 import pixijs from "@thesvg/icons/pixijs";
@@ -377,6 +379,7 @@ const ICONS: Record<string, IconModule> = {
   elm,
   extjs: sencha,
   handlebars: handlebarsdotjs,
+  iconify,
   inferno,
   jss: {
     ...jss,
@@ -385,6 +388,7 @@ const ICONS: Record<string, IconModule> = {
   meteor,
   mithril,
   moon,
+  "phosphor-icons": phosphorIcons,
   phaser,
   polymer: polymerProject,
   redwood: redwoodjs,
@@ -661,6 +665,8 @@ const INVERT_ON_DARK = new Set([
   "microsoft-uet",
   "handlebars",
   "mithril",
+  "hugeicons",
+  "phosphor-icons",
   "phaser",
   "canjs",
   "mustache",
