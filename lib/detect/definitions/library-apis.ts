@@ -1,13 +1,5 @@
 import { type Definition, derive, type LibraryDefinition } from "../definition";
-import {
-  apiVersion,
-  embeddedVersion,
-  globalVersion,
-  hasMethods,
-  readProp,
-  versionString,
-  win,
-} from "../page";
+import { apiVersion, globalVersion, hasMethods, readProp, versionString, win } from "../page";
 
 export function browserApi(
   id: string,
@@ -269,29 +261,6 @@ export const libraryApiDefinitions: Definition[] = [
         !!readProp(win, "tippy.browser")),
     signals: [{ global: "tippy" }],
     version: [globalVersion("tippy.version")],
-  },
-  {
-    id: "mediaelement",
-    name: "MediaElement.js",
-    category: "components",
-    when: () => hasMethods(win, "MediaElement") && !!readProp(win, "mejs"),
-    signals: [{ global: "MediaElement" }],
-    version: [globalVersion("mejs.version")],
-  },
-  browserApi("videojs", "Video.js", "components", "videojs", ["getPlayers"], "VERSION"),
-  {
-    id: "howler",
-    name: "Howler.js",
-    category: "other",
-    when: () => hasMethods(win, "Howler.volume", "Howl.prototype.play"),
-    signals: [{ global: "Howler" }, { global: "Howl" }],
-  },
-  {
-    ...browserApi("shaka-player", "Shaka Player", "components", "shaka", [
-      "Player",
-      "polyfill.installAll",
-    ]),
-    version: [embeddedVersion("shaka.Player.version")],
   },
   browserApi(
     "codemirror",

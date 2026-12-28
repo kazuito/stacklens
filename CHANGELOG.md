@@ -2,6 +2,21 @@
 
 Notable changes to StackLens. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- More than 30 video and audio detectors:
+  - Players such as Vidstack, Media Chrome, Mux Player, Brightcove, Bitmovin, Flowplayer, Wistia and React Player
+  - Streaming libraries such as dash.js, flv.js and mpegts.js
+  - Audio libraries such as Tone.js, wavesurfer.js and SoundManager 2
+  - Player SDKs from YouTube, Vimeo, Google Cast and Google IMA
+- StackLens now detects Video.js 10.
+
+### Changed
+
+- StackLens finds Video.js, Plyr and hls.js on more pages, including sites that bundle them.
+
 ## [0.1.5] - 2026-12-27
 
 ### Added

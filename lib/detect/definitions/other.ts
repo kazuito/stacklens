@@ -222,42 +222,6 @@ export const otherDefinitions: Definition[] = [
     ],
   },
   {
-    id: "hls-js",
-    name: "hls.js",
-    category: "other",
-    when: () => typeof readProp(win, "Hls.isSupported") === "function",
-    version: [{ global: "Hls.version" }],
-  },
-  {
-    id: "plyr",
-    name: "Plyr",
-    category: "other",
-    signals: [
-      {
-        when: () =>
-          typeof readProp(win, "Plyr.setup") === "function" &&
-          typeof readProp(win, "Plyr.supported") === "function",
-        label: "window.Plyr API",
-      },
-    ],
-  },
-  {
-    id: "jw-player",
-    name: "JW Player",
-    category: "other",
-    version: [
-      {
-        label: "window.jwplayer.version",
-        read: () => {
-          const player = readProp(win, "jwplayer");
-          const version = readProp(player, "version");
-          if (typeof player !== "function" || typeof version !== "string") return undefined;
-          return version.match(/^\d+\.\d+\.\d+(?:-[\w.]+)?(?=\+|$)/)?.[0];
-        },
-      },
-    ],
-  },
-  {
     id: "yui",
     name: "YUI",
     category: "other",

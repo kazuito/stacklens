@@ -69,16 +69,6 @@ it.each([
   ["tippy", "tippy", Object.assign(() => {}, { setDefaultProps: fn, createSingleton: fn })],
   ["tippy", "tippy", Object.assign(() => {}, { setDefaults: fn, version: "4.3.5" }), "4.3.5"],
   ["tippy", "tippy", Object.assign(() => {}, { browser: {}, version: "2.6.0" }), "2.6.0"],
-  ["videojs", "videojs", { getPlayers: fn, VERSION: "5.20.4" }, "5.20.4"],
-  [
-    "shaka-player",
-    "shaka",
-    {
-      Player: Object.assign(() => {}, { version: "v4.12.5-uncompiled" }),
-      polyfill: { installAll: fn },
-    },
-    "4.12.5",
-  ],
   ["codemirror", "CodeMirror", { fromTextArea: fn, defineMode: fn, version: "5.65.16" }, "5.65.16"],
   [
     "jszip",
@@ -127,21 +117,6 @@ it("distinguishes Chosen and Twitter typeahead from unrelated jQuery plugins", (
     },
   );
   expect([...findings().keys()]).toEqual(["chosen", "jquery-typeahead"]);
-});
-
-it("checks paired audio globals", () => {
-  vi.stubGlobal("Howler", { volume: fn });
-  vi.stubGlobal("mejs", { version: "7.0.1" });
-  expect(findings().size).toBe(0);
-  vi.stubGlobal(
-    "Howl",
-    class {
-      play() {}
-    },
-  );
-  vi.stubGlobal("MediaElement", fn);
-  expect([...findings().keys()]).toEqual(["mediaelement", "howler"]);
-  expect(findings().get("mediaelement")?.version).toBe("7.0.1");
 });
 
 it("rejects namesakes, configuration objects, Lodash and invalid versions", () => {

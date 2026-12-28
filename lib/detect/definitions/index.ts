@@ -10,6 +10,7 @@ import { frameworkDefinitions } from "./frameworks";
 import { graphicsDefinitions } from "./graphics";
 import { graphicsApiDefinitions } from "./graphics-apis";
 import { libraryApiDefinitions } from "./library-apis";
+import { mediaDefinitions } from "./media";
 import { otherDefinitions } from "./other";
 import { publishingDefinitions } from "./publishing";
 import { reactDefinitions } from "./react";
@@ -40,6 +41,7 @@ export const definitions: Definition[] = [
   ...browserRuntimeDefinitions,
   ...libraryApiDefinitions,
   ...graphicsApiDefinitions,
+  ...mediaDefinitions,
   ...serviceDefinitions,
   ...publishingDefinitions,
   ...runtimeDefinitions,

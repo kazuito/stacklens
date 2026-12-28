@@ -30,6 +30,7 @@ import babylondotjs from "@thesvg/icons/babylondotjs";
 import backbonedotjs from "@thesvg/icons/backbonedotjs";
 import baseUi from "@thesvg/icons/base-ui";
 import bigcommerce from "@thesvg/icons/bigcommerce";
+import bilibili from "@thesvg/icons/bilibili";
 import blazor from "@thesvg/icons/blazor";
 import blitz from "@thesvg/icons/blitz";
 import blogger from "@thesvg/icons/blogger";
@@ -39,12 +40,14 @@ import bugsnag from "@thesvg/icons/bugsnag";
 import builderIo from "@thesvg/icons/builder-io";
 import bulma from "@thesvg/icons/bulma";
 import bunnyNet from "@thesvg/icons/bunny-net";
+import bytedance from "@thesvg/icons/bytedance";
 import caddy from "@thesvg/icons/caddy";
 import chakraUi from "@thesvg/icons/chakra-ui";
 import chartjs from "@thesvg/icons/chartjs";
 import clarity from "@thesvg/icons/clarity";
 import clerk from "@thesvg/icons/clerk";
 import cloudflare from "@thesvg/icons/cloudflare";
+import cloudinary from "@thesvg/icons/cloudinary";
 import cloudways from "@thesvg/icons/cloudways";
 import codemirror from "@thesvg/icons/codemirror";
 import contao from "@thesvg/icons/contao";
@@ -90,6 +93,7 @@ import google from "@thesvg/icons/google";
 import googleAds from "@thesvg/icons/google-ads";
 import googleAdsense from "@thesvg/icons/google-adsense";
 import googleAnalytics from "@thesvg/icons/google-analytics";
+import googleCast from "@thesvg/icons/google-cast";
 import googleCloud from "@thesvg/icons/google-cloud";
 import googleFonts from "@thesvg/icons/google-fonts";
 import googleMaps from "@thesvg/icons/google-maps";
@@ -211,6 +215,7 @@ import reflex from "@thesvg/icons/reflex";
 import rekaUi from "@thesvg/icons/reka-ui";
 import relay from "@thesvg/icons/relay";
 import remix from "@thesvg/icons/remix";
+import remotion from "@thesvg/icons/remotion";
 import render from "@thesvg/icons/render";
 import revealdotjs from "@thesvg/icons/revealdotjs";
 import riot from "@thesvg/icons/riot";
@@ -261,6 +266,7 @@ import unocss from "@thesvg/icons/unocss";
 import vaadin from "@thesvg/icons/vaadin";
 import vercel from "@thesvg/icons/vercel";
 import vike from "@thesvg/icons/vike";
+import vimeo from "@thesvg/icons/vimeo";
 import vite from "@thesvg/icons/vite";
 import vitepress from "@thesvg/icons/vitepress";
 import vue from "@thesvg/icons/vue";
@@ -269,11 +275,13 @@ import vwo from "@thesvg/icons/vwo";
 import webAwesome from "@thesvg/icons/web-awesome";
 import webflow from "@thesvg/icons/webflow";
 import webpack from "@thesvg/icons/webpack";
+import wistia from "@thesvg/icons/wistia";
 import wix from "@thesvg/icons/wix";
 import wordpress from "@thesvg/icons/wordpress";
 import wpEngine from "@thesvg/icons/wp-engine";
 import x from "@thesvg/icons/x";
 import yandex from "@thesvg/icons/yandex";
+import youtube from "@thesvg/icons/youtube";
 import zendesk from "@thesvg/icons/zendesk";
 import zola from "@thesvg/icons/zola";
 
@@ -325,6 +333,12 @@ const ICONS: Record<string, IconModule> = {
   hono,
   hostinger,
   howler: howlerjs,
+  "cloudinary-video-player": cloudinary,
+  "google-cast": googleCast,
+  remotion,
+  "vimeo-player": vimeo,
+  wistia,
+  "youtube-player": youtube,
   hugo,
   jekyll,
   jetty: eclipseJetty,
@@ -681,6 +695,7 @@ const INVERT_ON_DARK = new Set([
   "medallia-digital",
   "tealium-iq",
   "hls-js",
+  "clappr",
   "common-room",
   "locomotive-scroll",
   "forem",
@@ -739,6 +754,8 @@ const SAME_LOGO: Record<string, string> = {
   "wix-hosting": "wix",
   "openresty-edge": "openresty",
   "marketo-munchkin": "marketo-measure",
+  "lite-youtube-embed": "youtube-player",
+  "mux-video": "mux-player",
 };
 
 /**
@@ -749,6 +766,11 @@ const STAND_INS: Record<string, IconModule | string> = {
   "funding-choices": google,
   "jquery-typeahead": twitter,
   "google-charts": google,
+  "google-ima": google,
+  aplayer: "dplayer",
+  "flv-js": bilibili,
+  "video-react": "videojs",
+  xgplayer: bytedance,
   "google-identity-services": google,
   gws: google,
   opengse: google,
