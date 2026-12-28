@@ -69,7 +69,14 @@ export function StackCard({ open, onOpenChange, preview, report, bandRef }: Stac
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange} modal="trap-focus">
+    <Dialog.Root
+      open={open}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={(opened) => {
+        if (!opened) setLoaded(false);
+      }}
+      modal="trap-focus"
+    >
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 bg-bg/65 backdrop-blur-[2px] transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
         <Dialog.Popup
