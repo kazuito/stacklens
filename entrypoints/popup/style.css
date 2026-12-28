@@ -2,6 +2,7 @@
 @source "./";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant logo-3d (&:where([data-logo-3d] *));
 
 @theme {
   --color-bg: #ffffff;

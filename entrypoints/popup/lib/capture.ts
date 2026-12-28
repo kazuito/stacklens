@@ -1,5 +1,3 @@
-import { toBlob } from "html-to-image";
-
 const TRANSPARENT_PIXEL =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
@@ -48,6 +46,7 @@ interface ImageOptions {
 async function renderPng(node: HTMLElement, options: ImageOptions) {
   const { copy, dispose } = expandedCopy(node);
   try {
+    const { toBlob } = await import("html-to-image");
     const blob = await toBlob(copy, {
       backgroundColor: getComputedStyle(document.body).backgroundColor,
       // Without it, one share image or icon that CORS blocks makes the whole capture fail

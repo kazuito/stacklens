@@ -14,6 +14,10 @@ function storedLogo3d() {
 
 let enabled = storedLogo3d();
 
+export function applyLogo3d() {
+  document.documentElement.toggleAttribute("data-logo-3d", enabled);
+}
+
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
   return () => listeners.delete(onChange);
@@ -21,6 +25,7 @@ function subscribe(onChange: () => void) {
 
 export function setLogo3d(next: boolean) {
   enabled = next;
+  applyLogo3d();
   try {
     localStorage.setItem(STORAGE_KEY, next ? "on" : "off");
   } catch {}

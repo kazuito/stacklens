@@ -15,6 +15,7 @@ Notable changes to StackLens. The format follows [Keep a Changelog](https://keep
 
 ### Changed
 
+- The popup opens faster after you click the icon, and results show up sooner.
 - StackLens finds Video.js, Plyr and hls.js on more pages, including sites that bundle them.
 
 ## [0.1.5] - 2026-12-27
