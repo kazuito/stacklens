@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
-import { type Plugin, runnerImport } from "vite";
+import { normalizePath, type Plugin, runnerImport } from "vite";
 
-const SOURCE = resolve(import.meta.dirname, "../lib/logos.ts");
+const SOURCE = normalizePath(resolve(import.meta.dirname, "../lib/logos.ts"));
 const DATA_URI = /^data:image\/(svg\+xml|png)(?:;charset=utf-8)?(;base64)?,(.*)$/s;
 
 function decode(uri: string) {
